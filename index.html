@@ -1,465 +1,1763 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <title>STICKMAN IMMORTAL: TOÀN PHỦI - ĐẠI THIÊN THẾ GIỚI</title>
-    <style>
-        /* --- CORE DESIGN SYSTEM --- */
-        :root {
-            --p: #00f2ff; --hp: #ff3344; --st: #44ff66; --exp: #ffff00;
-            --mp: #bc00ff; --hunger: #ffaa00; --thirst: #0099ff;
-            --bg: #010103; --panel: rgba(10, 10, 15, 0.98);
-        }
-
-        body, html { 
-            margin: 0; padding: 0; width: 100%; height: 100%; 
-            background: var(--bg); overflow: hidden; 
-            font-family: 'Segoe UI', 'Roboto', sans-serif; color: #e0e0e0; 
-        }
-
-        canvas { display: block; position: absolute; z-index: 1; image-rendering: pixelated; }
-
-        /* --- IMMORTAL HUD (THANH TRẠNG THÁI) --- */
-        #main-hud {
-            position: absolute; top: 25px; left: 25px; z-index: 100;
-            pointer-events: none; width: 380px;
-        }
-
-        .stat-card {
-            background: var(--panel); padding: 25px; border-radius: 8px;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            box-shadow: 0 20px 60px rgba(0,0,0,1); backdrop-filter: blur(20px);
-        }
-
-        .realm-title { font-size: 28px; font-weight: 900; color: var(--exp); letter-spacing: 3px; text-shadow: 0 0 15px var(--exp); }
-        .sub-realm { font-size: 12px; color: var(--p); letter-spacing: 5px; margin-bottom: 15px; }
-
-        .bar-group { margin-bottom: 12px; }
-        .bar-label { display: flex; justify-content: space-between; font-size: 10px; color: #777; margin-bottom: 4px; }
-        .bar-outer { width: 100%; height: 8px; background: #050505; border-radius: 4px; overflow: hidden; border: 1px solid #222; }
-        .bar-inner { height: 100%; width: 100%; transition: width 0.4s cubic-bezier(0.1, 0.7, 1.0, 0.1); }
-        
-        #hp-fill { background: linear-gradient(90deg, #ff3344, #ff6677); box-shadow: 0 0 15px var(--hp); }
-        #mp-fill { background: linear-gradient(90deg, #bc00ff, #e066ff); box-shadow: 0 0 15px var(--mp); }
-        #st-fill { background: linear-gradient(90deg, #44ff66, #88ffaa); box-shadow: 0 0 15px var(--st); }
-        #exp-fill { background: linear-gradient(90deg, #ffff00, #ffaa00); box-shadow: 0 0 15px var(--exp); }
-
-        /* --- MINI-MAP SYSTEM --- */
-        #minimap-wrapper {
-            position: absolute; top: 25px; right: 25px;
-            width: 260px; height: 260px; background: rgba(0,0,0,0.9);
-            border: 2px solid #1a1a1a; border-radius: 12px; z-index: 100; overflow: hidden;
-            box-shadow: 0 0 40px rgba(0,0,0,0.8);
-        }
-        #mm-canvas { width: 100%; height: 100%; }
-        #coord-ui { position: absolute; bottom: 10px; left: 10px; font-size: 9px; color: #555; }
-
-        /* --- NOTIFICATION & LOGS --- */
-        #log-container {
-            position: fixed; bottom: 30px; left: 30px; z-index: 100;
-            max-height: 200px; overflow: hidden; pointer-events: none;
-        }
-        .log-entry { font-family: monospace; font-size: 12px; color: #888; margin-bottom: 5px; animation: slideIn 0.3s forwards; }
-
-        /* --- TAB MENU (INVENTORY & SKILLS) --- */
-        #tab-menu {
-            position: fixed; inset: 0; background: rgba(2, 2, 4, 0.98);
-            z-index: 500; display: none; padding: 60px; 
-            grid-template-columns: 1fr 1fr 1fr; gap: 30px; backdrop-filter: blur(40px);
-        }
-        .menu-pane { background: #050507; border: 1px solid #151515; border-radius: 10px; padding: 30px; }
-
-        @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Phàm Nhân Tu Tiên: Vạn Tông Kỷ — Đại Lục Thập Nhị Tông</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080d11;
+    --gold: #d9b45b;
+    --jade: #4ecaa0;
+    --crimson: #e05252;
+    --paper: #f2e8cf;
+    --ink: #17111e;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--paper);
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  }
+  .font-serif-vn { font-family: 'Noto Serif', Georgia, serif; }
+  canvas { display: block; }
+  .xian-panel {
+    background: linear-gradient(160deg, rgba(13, 21, 26, 0.94), rgba(8, 12, 16, 0.96));
+    border: 1px solid rgba(217, 180, 91, 0.38);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.72), inset 0 0 0 1px rgba(78,202,160,0.12);
+    backdrop-filter: blur(9px);
+    border-radius: 12px;
+  }
+  .xian-btn {
+    background: linear-gradient(180deg, rgba(31, 48, 52, 0.96), rgba(15, 25, 29, 0.98));
+    border: 1px solid rgba(217, 180, 91, 0.42);
+    color: var(--paper);
+    border-radius: 8px;
+    transition: all 0.14s ease;
+    cursor: pointer;
+  }
+  .xian-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(46, 72, 76, 0.98), rgba(22, 38, 43, 0.98));
+    transform: translateY(-1px);
+  }
+  .xian-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .xian-btn-gold {
+    background: linear-gradient(180deg, #ecd07b, #9c7021);
+    border: 1px solid #faeaaf;
+    color: #161006; font-weight: 700;
+  }
+  .xian-btn-gold:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f5dc8e, #b5842c);
+    box-shadow: 0 4px 18px rgba(217, 180, 91, 0.45);
+  }
+  .xian-input {
+    background: rgba(6, 10, 14, 0.95);
+    border: 1px solid rgba(217, 180, 91, 0.36);
+    color: var(--paper);
+    border-radius: 8px; padding: 6px 10px; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .xian-input:focus { border-color: var(--jade); box-shadow: 0 0 0 2px rgba(78,202,160,0.22); }
+  .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: rgba(0,0,0,0.25); border-radius: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(217, 180, 91, 0.4); border-radius: 6px; }
+  @keyframes toastAnim {
+    0% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+    14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    86% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -12px) scale(0.97); }
+  }
+  .toast-item { animation: toastAnim 3.2s ease forwards; }
+  @keyframes soulGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(78,202,160,0.55); }
+    50% { box-shadow: 0 0 18px rgba(217,180,91,0.92); }
+  }
+  .soul-glow { animation: soulGlow 2.2s ease-in-out infinite; }
+  @keyframes bossBannerIn {
+    0% { opacity: 0; transform: translate(-50%, -18px) scale(0.92); }
+    20% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+    85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, 8px) scale(0.98); }
+  }
+  .boss-banner-anim { animation: bossBannerIn 2.6s ease forwards; }
+</style>
 </head>
 <body>
 
-<div id="main-hud">
-    <div class="stat-card">
-        <div class="realm-title" id="ui-name">TOÀN PHỦI</div>
-        <div class="sub-realm" id="ui-realm">LUYỆN KHÍ TẦNG 1</div>
-        
-        <div class="bar-group">
-            <div class="bar-label"><span>SINH MỆNH (HP)</span><span id="txt-hp">1000/1000</span></div>
-            <div class="bar-outer"><div id="hp-fill" class="bar-inner"></div></div>
-        </div>
-        <div class="bar-group">
-            <div class="bar-label"><span>LINH LỰC (MP)</span><span id="txt-mp">500/500</span></div>
-            <div class="bar-outer"><div id="mp-fill" class="bar-inner"></div></div>
-        </div>
-        <div class="bar-group">
-            <div class="bar-label"><span>THỂ LỰC (ST)</span><span id="txt-st">300/300</span></div>
-            <div class="bar-outer"><div id="st-fill" class="bar-inner"></div></div>
-        </div>
-        <div class="bar-group">
-            <div class="bar-label"><span>TU VI (EXP)</span><span id="txt-exp">0%</span></div>
-            <div class="bar-outer"><div id="exp-fill" class="bar-inner"></div></div>
-        </div>
+<canvas id="gameCanvas" class="fixed inset-0 w-full h-full"></canvas>
+
+<!-- ========================================================= -->
+<!-- 1. ACCOUNT & 4-VIEW CHARACTER CREATOR (ALWAYS FIRST)      -->
+<!-- ========================================================= -->
+<div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50 backdrop-blur-[2px]">
+  <canvas id="authBgCanvas" class="fixed inset-0 w-full h-full -z-10 opacity-90"></canvas>
+
+  <div class="w-full max-w-6xl xian-panel overflow-hidden flex flex-col max-h-[95vh]">
+    <div class="px-4 sm:px-6 py-2.5 border-b border-amber-300/25 flex items-center justify-between bg-black/45">
+      <div>
+        <h1 class="font-serif-vn text-base sm:text-xl font-extrabold tracking-wide text-amber-200">PHÀM NHÂN TU TIÊN: VẠN TÔNG KỶ — ĐẠI LỤC THẬP NHỊ TÔNG</h1>
+        <p class="text-[11px] text-emerald-200/90">Đại Lục 10800×7200 · 12 Tông Môn · 22 Yêu Quái & 6 Boss Đa Pha (Cel-Shaded) · Đồ Giám (J) · Lôi Đài C15 · Thanh Hư Lão Tổ AI</p>
+      </div>
+      <button id="authMuteBtn" class="xian-btn px-2.5 py-1 text-xs">🔊 Âm</button>
     </div>
+
+    <!-- VIEW A: LOGIN / REGISTER -->
+    <div id="loginView" class="p-4 sm:p-6 flex flex-col md:flex-row gap-5 items-center justify-center overflow-y-auto scrollbar-thin">
+      <div class="w-full md:w-[44%] space-y-3.5">
+        <div class="flex gap-2 border-b border-amber-200/20 pb-2">
+          <button id="tabLoginBtn" class="xian-btn xian-btn-gold px-4 py-1.5 text-sm">Đăng Nhập</button>
+          <button id="tabRegBtn" class="xian-btn px-4 py-1.5 text-sm">Đăng Ký</button>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs text-amber-100/85 mb-1">Tên đăng nhập (Đạo hữu)</label>
+            <input id="authUser" type="text" class="xian-input w-full text-sm" placeholder="Ví dụ: hanlap_99" />
+          </div>
+          <div>
+            <label class="block text-xs text-amber-100/85 mb-1">Mật khẩu</label>
+            <input id="authPass" type="password" class="xian-input w-full text-sm" placeholder="Ít nhất 4 ký tự" />
+          </div>
+          <div id="authPass2Wrap" class="hidden">
+            <label class="block text-xs text-amber-100/85 mb-1">Xác nhận mật khẩu</label>
+            <input id="authPass2" type="password" class="xian-input w-full text-sm" placeholder="Nhập lại mật khẩu" />
+          </div>
+          <div id="authMsg" class="text-xs text-rose-300 min-h-[16px]"></div>
+          <div class="flex flex-wrap gap-2">
+            <button id="authSubmitBtn" class="xian-btn xian-btn-gold px-5 py-2 text-sm flex-1">Đăng Nhập & Chọn Nhân Vật</button>
+            <button id="openCreatorDirectBtn" class="xian-btn px-4 py-2 text-sm border-emerald-400/50 text-emerald-200">✨ Tạo NV Ngay</button>
+          </div>
+          <button id="quickPlayBtn" class="xian-btn w-full py-1.5 text-xs text-amber-200/90">⚡ Chơi Nhanh (Vào ngay Tán Tu Cấp 1)</button>
+        </div>
+      </div>
+      <div class="w-full md:w-[56%] flex flex-col items-center justify-center p-3 rounded-xl bg-black/45 border border-amber-200/20">
+        <canvas id="introPreviewCanvas" width="460" height="230" class="w-full max-w-[460px] h-auto rounded-lg"></canvas>
+        <p class="text-[11px] text-amber-100/85 mt-2 text-center font-serif-vn">“Từ Tán Tu áo vải tại Thanh Khê Thôn, thức tỉnh Thanh Hư Lão Tổ, phi kiếm ngang dọc Đại Lục Thập Nhị Tông...”</p>
+      </div>
+    </div>
+
+    <!-- VIEW B: CHARACTER SELECT (3 SLOTS) -->
+    <div id="charSelectView" class="hidden p-5 overflow-y-auto scrollbar-thin space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-serif-vn text-lg text-amber-200">Quản Lý Nhân Vật (Tối đa 3 ô)</h2>
+          <p class="text-xs text-slate-300">Tài khoản: <span id="currentAccName" class="text-emerald-300 font-semibold"></span></p>
+        </div>
+        <button id="logoutBtn" class="xian-btn px-3 py-1.5 text-xs">Đăng Xuất</button>
+      </div>
+      <div id="charSlotsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- VIEW C: 4-VIEW CHARACTER CREATOR STUDIO -->
+    <div id="charCreateView" class="hidden p-3 sm:p-4 overflow-y-auto scrollbar-thin">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 flex flex-col items-center bg-black/45 border border-amber-200/25 rounded-xl p-3">
+          <div class="w-full flex flex-wrap justify-between items-center gap-1 mb-1.5">
+            <span class="text-[11px] text-amber-200 font-serif-vn font-bold">Xem Trước 4 Góc Nhìn</span>
+            <div class="flex gap-1.5">
+              <button id="rotateAngleBtn" class="xian-btn px-2 py-0.5 text-[10px]">🔄 Xoay Góc</button>
+              <button id="testSwingBtn" class="xian-btn px-2 py-0.5 text-[10px] border-emerald-400/50">⚔️ Thử Kiếm</button>
+            </div>
+          </div>
+          <canvas id="createPreviewCanvas" width="440" height="250" class="w-full h-auto rounded-lg bg-[#0b1216]/90 border border-white/10"></canvas>
+          <div id="createOriginPreview" class="w-full mt-2 p-2 rounded-lg bg-slate-900/75 border border-emerald-400/20 text-[10.5px] text-slate-200"></div>
+          <p class="text-[10px] text-slate-400 mt-1.5 text-center">Cấp 1–14 bắt buộc làm <b>Tán Tu</b> tại Thanh Khê Thôn. Đạt <b>Cấp 15</b> tham gia Đại Hội Luận Kiếm để mở quyền chọn <b>12 Tông Môn</b>!</p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Đạo Hiệu</label>
+              <div class="flex gap-1.5">
+                <input id="createName" type="text" maxlength="18" class="xian-input flex-1 text-xs" value="Hàn Lập" />
+                <button id="randNameBtn" class="xian-btn px-2.5 text-[11px]" title="Tên ngẫu nhiên">🎲</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Giới Tính</label>
+              <div class="flex gap-1.5">
+                <button id="genderM" class="xian-btn xian-btn-gold flex-1 py-1.5 text-[11px]">Nam</button>
+                <button id="genderF" class="xian-btn flex-1 py-1.5 text-[11px]">Nữ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Kiểu Tóc (6 kiểu)</label>
+              <div id="hairStyleBtns" class="grid grid-cols-3 gap-1"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Màu Tóc (6 màu)</label>
+              <div id="hairColorBtns" class="grid grid-cols-3 gap-1"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Biểu Cảm / Khí Chất</label>
+              <div id="faceBtns" class="grid grid-cols-4 gap-1"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Màu Áo Tán Tu (6 màu)</label>
+              <div id="robeColorBtns" class="grid grid-cols-3 gap-1"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Vũ Khí Khởi Đầu (7 dòng)</label>
+              <div id="startWeaponBtns" class="grid grid-cols-4 gap-1"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-amber-100/85 mb-0.5">Xuất Thân (4 lựa chọn)</label>
+              <div id="originBtns" class="grid grid-cols-2 gap-1"></div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-black/45 border border-amber-300/30 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-200">Quay Thiên Mệnh Linh Căn (còn <span id="rollsLeft">3</span>/3 lượt)</span>
+              <button id="rollRootBtn" class="xian-btn px-2.5 py-1 text-[11px] border-emerald-400/50">🎲 Quay Linh Căn</button>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/80 border border-emerald-400/25">
+              <div id="rootTitle" class="font-serif-vn text-xs sm:text-sm font-bold text-emerald-300"></div>
+              <div id="rootDesc" class="text-[10.5px] text-slate-300 mt-0.5"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-0.5">
+            <button id="backToSelectBtn" class="xian-btn px-4 py-2 text-xs">Quay Lại</button>
+            <button id="confirmCreateBtn" class="xian-btn xian-btn-gold flex-1 py-2 text-sm">✨ Khai Mở Tiên Lộ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div id="minimap-wrapper">
-    <canvas id="mm-canvas"></canvas>
-    <div id="coord-ui">X: 25000 / Y: 25000</div>
+<!-- ========================================================= -->
+<!-- 2. IN-GAME HUD                                            -->
+<!-- ========================================================= -->
+<div id="gameHUD" class="hidden fixed inset-0 pointer-events-none z-20">
+  <!-- Top-Left: Player Portrait + Elder Mentor -->
+  <div class="absolute top-2.5 left-2.5 pointer-events-auto flex items-start gap-2">
+    <div class="xian-panel p-2 flex items-center gap-2.5 min-w-[238px] max-w-[290px]">
+      <div class="relative shrink-0">
+        <canvas id="hudAvatarCanvas" width="56" height="56" class="w-[50px] h-[50px] rounded-full bg-slate-900 border border-amber-300/55"></canvas>
+        <div id="hudLvlBadge" class="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-amber-400 text-[10px] font-bold text-black">1</div>
+      </div>
+      <div class="flex-1 min-w-0 space-y-1">
+        <div class="flex items-center justify-between gap-1">
+          <span id="hudName" class="font-serif-vn text-xs font-bold text-amber-200 truncate">Hàn Lập</span>
+          <span id="hudRealm" class="text-[9.5px] px-1.5 py-0.5 rounded bg-emerald-950/85 border border-emerald-400/35 text-emerald-200 whitespace-nowrap">Phàm Nhân</span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-300">
+          <span id="hudSectLabel" class="truncate text-amber-100/85">Tán Tu</span>
+          <span id="hudStones" class="text-amber-200 shrink-0">💎 0</span>
+        </div>
+        <div class="flex items-center justify-between text-[9.5px]">
+          <span id="hudRepLabel" class="text-sky-300">Uy danh: 0</span>
+          <span id="hudUnspent" class="text-emerald-300 font-bold hidden">+5Đ</span>
+        </div>
+      </div>
+    </div>
+
+    <button id="elderBtn" class="xian-panel p-1.5 flex flex-col items-center justify-center w-[54px] soul-glow relative hover:scale-105 transition" title="Tâm Thức: Thanh Hư Lão Tổ">
+      <canvas id="elderPortraitCanvas" width="44" height="44" class="w-[38px] h-[38px] rounded-full bg-[#0a1418] border border-emerald-300/60"></canvas>
+      <span class="text-[9px] text-emerald-200 font-semibold mt-0.5 whitespace-nowrap">Lão Tổ</span>
+      <span id="elderUnread" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-[9px] font-bold flex items-center justify-center text-white">!</span>
+    </button>
+  </div>
+
+  <!-- Left Edge: Compact Collapsible Quest Tracker -->
+  <div id="questTrackerWrap" class="hidden md:block absolute top-[94px] left-2.5 pointer-events-auto w-[216px]">
+    <div class="xian-panel overflow-hidden">
+      <button id="questToggleBtn" class="w-full px-2.5 py-1.5 bg-black/45 border-b border-amber-200/20 flex items-center justify-between text-[10.5px] font-bold text-amber-200">
+        <span>📜 Nhiệm Vụ</span><span id="questArrow">▼</span>
+      </button>
+      <div id="questTrackerList" class="p-2 space-y-1.5 text-[10px] leading-snug max-h-[160px] overflow-y-auto scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- Cinematic Boss Entrance Overlay -->
+  <div id="bossIntroBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 pointer-events-none z-40 text-center w-[min(560px,92vw)]">
+    <div class="xian-panel px-6 py-3 border-2 border-rose-400/70 bg-gradient-to-b from-black/90 to-[#1f0a12]/90">
+      <div id="bossIntroEpithet" class="text-[11px] uppercase tracking-[0.25em] text-amber-300 font-bold"></div>
+      <div id="bossIntroTitle" class="font-serif-vn text-2xl sm:text-3xl font-extrabold text-rose-300 drop-shadow-[0_2px_12px_rgba(244,63,94,0.8)] mt-0.5"></div>
+    </div>
+  </div>
+  <button id="skipBossIntroBtn" class="hidden fixed top-44 left-1/2 -translate-x-1/2 pointer-events-auto z-50 xian-btn px-4 py-1 text-xs border-amber-300/60">Bỏ qua ⏭</button>
+
+  <!-- Zone Banner / Toast / Boss Bar / Arena -->
+  <div id="zoneBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 pointer-events-none z-30">
+    <div class="xian-panel px-5 py-2 text-center">
+      <div id="zoneBannerTitle" class="font-serif-vn text-sm sm:text-base font-bold text-amber-200"></div>
+      <div id="zoneBannerSub" class="text-[11px] text-emerald-200/85"></div>
+    </div>
+  </div>
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 pointer-events-none z-40 flex flex-col items-center gap-1.5"></div>
+  <div id="bossHud" class="hidden fixed top-12 left-1/2 -translate-x-1/2 w-[min(460px,90vw)] xian-panel px-3 py-2 pointer-events-none">
+    <div class="flex justify-between text-xs font-serif-vn mb-1">
+      <span id="bossHudName" class="text-rose-300 font-bold"></span>
+      <span id="bossHudPhase" class="text-amber-300"></span>
+    </div>
+    <div class="h-3 rounded-full bg-black/85 overflow-hidden border border-rose-400/50 relative">
+      <div id="bossHudBar" class="h-full bg-gradient-to-r from-red-900 via-rose-500 to-amber-400" style="width:100%"></div>
+      <span id="bossHudHpText" class="absolute inset-0 text-[9.5px] flex items-center justify-center font-bold text-white"></span>
+    </div>
+  </div>
+  <div id="arenaHud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 xian-panel px-4 py-1.5 text-xs font-serif-vn text-amber-200 pointer-events-none">
+    ⚔️ <span id="arenaHudText">Đại Hội Luận Kiếm</span>
+  </div>
+
+  <!-- Top-Right: Minimap + Quick Dock -->
+  <div class="absolute top-2.5 right-2.5 pointer-events-auto flex flex-col items-end gap-1.5">
+    <div class="xian-panel p-1.5">
+      <div class="relative">
+        <canvas id="minimapCanvas" width="174" height="116" class="rounded-lg border border-amber-300/35 cursor-pointer"></canvas>
+        <div id="clockBadge" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] text-amber-200">☀ Ngày</div>
+        <button id="muteBtn" class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px]">🔊</button>
+        <button id="saveGameBtn" class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px]" title="Lưu tiến trình">💾</button>
+      </div>
+      <div id="zoneMiniName" class="text-[10px] text-center text-amber-200/95 mt-1 font-semibold truncate max-w-[174px]">Thanh Khê Thôn</div>
+    </div>
+    <div class="flex flex-wrap justify-end gap-1 max-w-[260px]">
+      <button data-panel="char" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">C Nhân Vật</button>
+      <button data-panel="inv" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">I Túi Đồ</button>
+      <button data-panel="sects" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">T Tông Môn</button>
+      <button data-panel="alchemy" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">L Luyện Đan</button>
+      <button data-panel="forge" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">R Lò Rèn</button>
+      <button data-panel="pets" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">P Linh Thú</button>
+      <button data-panel="bestiary" class="menu-btn xian-btn px-2 py-1 text-[9.5px] border-rose-400/50 text-rose-200">J Đồ Giám</button>
+      <button data-panel="skills" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">K Kỹ Năng</button>
+      <button data-panel="map" class="menu-btn xian-btn px-2 py-1 text-[9.5px]">M Bản Đồ</button>
+      <button id="guideArrowBtn" class="xian-btn px-2 py-1 text-[9.5px] text-amber-200">🧭 Chỉ Đường</button>
+      <button id="switchCharBtn" class="xian-btn px-2 py-1 text-[9.5px] border-emerald-400/50 text-emerald-200">👤 Đổi NV</button>
+    </div>
+  </div>
+
+  <!-- Interact Prompt -->
+  <div id="interactPrompt" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto z-30">
+    <button id="interactPromptBtn" class="xian-btn xian-btn-gold px-4 py-1.5 text-xs shadow-xl flex items-center gap-1.5">
+      <span class="px-1.5 py-0.5 rounded bg-black/25 font-mono">E</span>
+      <span id="interactPromptText">Tương tác</span>
+    </button>
+  </div>
+
+  <!-- Bottom-Left: Chat Truyền Âm -->
+  <div id="chatWidget" class="fixed bottom-2.5 left-2.5 pointer-events-auto w-[min(320px,84vw)] z-30">
+    <div id="chatBodyWrap" class="xian-panel flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-2 py-1 bg-black/45 border-b border-amber-200/20">
+        <div class="flex gap-1 text-[10px]">
+          <button data-ctab="all" class="chat-tab xian-btn xian-btn-gold px-1.5 py-0.5">Tất Cả</button>
+          <button data-ctab="elder" class="chat-tab xian-btn px-1.5 py-0.5">Tâm Thức</button>
+          <button data-ctab="rival" class="chat-tab xian-btn px-1.5 py-0.5">Đối Thủ</button>
+          <button data-ctab="world" class="chat-tab xian-btn px-1.5 py-0.5">Thế Giới</button>
+        </div>
+        <button id="chatToggleBtn" class="text-[11px] px-1.5 text-amber-200">▼</button>
+      </div>
+      <div id="chatTargetBanner" class="hidden px-2 py-1 bg-emerald-950/70 border-b border-emerald-400/25 text-[10px] flex justify-between items-center">
+        <span id="chatTargetName" class="text-emerald-200 font-semibold"></span>
+        <button id="chatClearTarget" class="text-slate-300">✕</button>
+      </div>
+      <div id="chatMessages" class="h-[118px] overflow-y-auto scrollbar-thin p-2 space-y-1 text-[11px] leading-snug"></div>
+      <div class="px-2 pb-1 flex gap-1 overflow-x-auto scrollbar-thin">
+        <button data-q="Tôi nên đi đâu bây giờ?" class="quick-chat xian-btn px-1.5 py-0.5 text-[9.5px] whitespace-nowrap">Đi đâu?</button>
+        <button data-q="Cách đột phá cảnh giới?" class="quick-chat xian-btn px-1.5 py-0.5 text-[9.5px] whitespace-nowrap">Đột phá?</button>
+        <button data-q="Giải Đan Độc thế nào?" class="quick-chat xian-btn px-1.5 py-0.5 text-[9.5px] whitespace-nowrap">Đan độc?</button>
+        <button data-q="Tỷ thí một trận!" class="quick-chat xian-btn px-1.5 py-0.5 text-[9.5px] whitespace-nowrap">Tỷ thí!</button>
+      </div>
+      <div class="p-1.5 pt-0 flex gap-1.5">
+        <input id="chatInput" type="text" class="xian-input flex-1 text-[11px] py-1 px-2" placeholder="Enter truyền âm (gõ tiếng Việt mượt)..." />
+        <button id="chatSendBtn" class="xian-btn xian-btn-gold px-2.5 py-1 text-[11px]">Gửi</button>
+      </div>
+    </div>
+    <button id="chatMiniBtn" class="hidden xian-btn xian-btn-gold px-3 py-1.5 text-xs shadow-lg">💬 Truyền Âm Ngọc Giản</button>
+  </div>
+
+  <!-- Bottom-Center: HP/MP/Đan Độc/EXP + 5 Skill Slots + Pills + V Flight -->
+  <div class="fixed bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-auto flex flex-col items-center gap-1 max-w-[96vw]">
+    <div class="xian-panel px-2.5 py-1.5 w-full min-w-[300px] sm:min-w-[410px] space-y-1">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="relative h-3 rounded-full bg-black/80 overflow-hidden border border-rose-400/35">
+          <div id="hudHpBar" class="h-full bg-gradient-to-r from-rose-700 to-rose-400" style="width:100%"></div>
+          <span id="hudHpText" class="absolute inset-0 text-[9.5px] flex items-center justify-center font-bold text-white"></span>
+        </div>
+        <div class="relative h-3 rounded-full bg-black/80 overflow-hidden border border-sky-400/35">
+          <div id="hudMpBar" class="h-full bg-gradient-to-r from-sky-700 to-cyan-400" style="width:100%"></div>
+          <span id="hudMpText" class="absolute inset-0 text-[9.5px] flex items-center justify-center font-bold text-white"></span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="relative h-1.5 rounded-full bg-black/80 overflow-hidden" title="Tu Vi"><div id="hudExpBar" class="h-full bg-amber-400" style="width:0%"></div></div>
+        <div class="relative h-1.5 rounded-full bg-black/80 overflow-hidden" title="Đan Độc"><div id="hudToxBar" class="h-full bg-fuchsia-500" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="xian-panel px-2 py-1.5 flex items-center gap-1.5">
+      <div id="skillBar" class="flex items-center gap-1.5"></div>
+      <div class="w-[1px] h-8 bg-amber-200/20 mx-0.5"></div>
+      <button id="quickHpBtn" class="relative w-10 h-10 rounded-lg border border-rose-400/55 bg-rose-950/70 flex items-center justify-center text-base" title="Hồi Xuân Đan (Q)">🧪<span class="absolute top-0 left-1 text-[8px] text-amber-200 font-bold">Q</span><span id="quickHpCount" class="absolute bottom-0 right-1 text-[9px] text-white font-bold">0</span></button>
+      <button id="quickDetoxBtn" class="relative w-10 h-10 rounded-lg border border-emerald-400/55 bg-emerald-950/70 flex items-center justify-center text-base" title="Thanh Tâm Đan (F)">🍃<span class="absolute top-0 left-1 text-[8px] text-amber-200 font-bold">F</span><span id="quickDetoxCount" class="absolute bottom-0 right-1 text-[9px] text-white font-bold">0</span></button>
+      <button id="flyBtn" class="relative w-10 h-10 rounded-lg border border-sky-400/55 bg-sky-950/70 flex items-center justify-center text-base" title="Ngự Kiếm Phi Hành (V)">🗡️<span class="absolute top-0 left-1 text-[8px] text-amber-200 font-bold">V</span></button>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="mobileControls" class="hidden fixed bottom-28 right-3 flex-col gap-2 pointer-events-auto">
+    <button id="touchAttackBtn" class="w-14 h-14 rounded-full bg-rose-900/85 border border-amber-200/60 text-lg shadow-lg">⚔️</button>
+    <div class="flex gap-2">
+      <button id="touchDashBtn" class="w-11 h-11 rounded-full bg-emerald-900/85 border border-emerald-200/60 text-[10px]">Lướt</button>
+      <button id="touchInteractBtn" class="w-11 h-11 rounded-full bg-amber-800/85 border border-amber-200/60 text-xs font-bold">E</button>
+    </div>
+  </div>
 </div>
 
-<div id="tab-menu">
-    <div class="menu-pane">
-        <h2 style="color: var(--p)">TRẠNG THÁI</h2>
-        <div id="status-content"></div>
+<!-- ========================================================= -->
+<!-- 3. UNIVERSAL MODAL                                        -->
+<!-- ========================================================= -->
+<div id="modalOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-[3px]">
+  <div class="xian-panel w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-4 py-2.5 border-b border-amber-200/25 flex items-center justify-between bg-black/40">
+      <h2 id="modalTitle" class="font-serif-vn text-base sm:text-lg font-bold text-amber-200">Bảng</h2>
+      <button id="modalCloseBtn" class="xian-btn px-2.5 py-1 text-xs">✕ Đóng (Esc)</button>
     </div>
-    <div class="menu-pane">
-        <h2 style="color: var(--exp)">HÀNH TRANG</h2>
-        <div id="inv-content"></div>
-    </div>
-    <div class="menu-pane">
-        <h2 style="color: var(--mp)">THẦN THÔNG</h2>
-        <div id="skill-content" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;"></div>
-    </div>
+    <div id="modalBody" class="p-3 sm:p-4 overflow-y-auto scrollbar-thin flex-1"></div>
+  </div>
 </div>
 
-<div id="log-container"></div>
-<canvas id="gameCanvas"></canvas>
 <script>
-/**
- * PHẦN 2: ENGINE KIẾN TẠO THẾ GIỚI
- */
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const mmCanvas = document.getElementById('mm-canvas');
-const mmCtx = mmCanvas.getContext('2d');
+(() => {
+'use strict';
 
-const MAP_SIZE = 50000;
-const FPS_LIMIT = 244;
-const FRAME_TIME = 1000 / FPS_LIMIT;
+// =========================================================================
+// 0. CORE CONSTANTS & HELPERS
+// =========================================================================
+const W_WIDTH = 10800, W_HEIGHT = 7200;
+const TAU = Math.PI * 2;
+const INK = '#17111e';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-mmCanvas.width = 260; mmCanvas.height = 260;
+const ELEM_COLORS = { Kim:'#f4e3a1', Mộc:'#4ade80', Thủy:'#60a5fa', Băng:'#93c5fd', Hỏa:'#fb7185', Thổ:'#d9a05b', Lôi:'#c084fc', Quang:'#fef08a', Ám:'#a78bfa', Phong:'#6ee7b7', Độc:'#a3e635', 'Vô':'#cbd5e1' };
+const ELEM_BEATS = { Kim:'Mộc', Mộc:'Thổ', Thổ:'Thủy', Thủy:'Hỏa', Hỏa:'Kim' };
+const getElemMult = (a, b) => (!a||!b||a==='Vô'||b==='Vô') ? 1 : ELEM_BEATS[a]===b ? 1.25 : ELEM_BEATS[b]===a ? 0.8 : (a==='Quang'&&b==='Ám')||(a==='Ám'&&b==='Quang') ? 1.25 : 1;
 
-const player = {
-    x: 25000, y: 25000, vx: 0, vy: 0,
-    hp: 1000, maxHp: 1000, mp: 500, maxMp: 500, st: 300, maxSt: 300,
-    exp: 0, nextExp: 100, level: 1, realmIdx: 0,
-    atk: 100, def: 50, speed: 0.5, name: "TOÀN PHỦI", sect: "Tự Do",
-    skills: []
+const RARITY = [
+  { name:'Phàm', color:'#cbd5e1', beam:null },
+  { name:'Linh', color:'#4ade80', beam:'rgba(74,222,128,0.42)' },
+  { name:'Huyền', color:'#60a5fa', beam:'rgba(96,165,250,0.58)' },
+  { name:'Địa', color:'#c084fc', beam:'rgba(192,132,252,0.74)' },
+  { name:'Thiên', color:'#fbbf24', beam:'rgba(251,191,36,0.88)' },
+  { name:'Tiên', color:'#fb7185', beam:'rgba(251,113,133,0.96)' },
+];
+
+const HAIR_STYLES = ['Búi Trâm', 'Đuôi Ngựa', 'Tóc Xõa', 'Mão Ngọc', 'Song Hoàn', 'Lãng Khách'];
+const HAIR_COLORS = [
+  { name:'Đen', c:'#1a1e24' }, { name:'Bạc', c:'#cbd5e1' }, { name:'Hạt Dẻ', c:'#5c3a21' },
+  { name:'Thanh', c:'#1f3a3d' }, { name:'Đỏ Thẫm', c:'#7f1d1d' }, { name:'Kim', c:'#d9a03b' },
+];
+const FACE_STYLES = ['Ôn Nhu', 'Lạnh Lùng', 'Cương Nghị', 'Ma Mị'];
+const ROBE_PALETTES = [
+  { name:'Lam Khói', main:'#4a697a', sub:'#e2d9c5', trim:'#85b0bd', accent:'#6cd9b8' },
+  { name:'Ngọc Thanh', main:'#33786b', sub:'#e8e2d0', trim:'#78cbb8', accent:'#a8f0da' },
+  { name:'Xám Tro', main:'#4b5563', sub:'#d1d5db', trim:'#9ca3af', accent:'#bae6fd' },
+  { name:'Trắng Mộc', main:'#d4cfc2', sub:'#ffffff', trim:'#b89b5e', accent:'#fde047' },
+  { name:'Đen Huyền', main:'#23272f', sub:'#b7c0c9', trim:'#637185', accent:'#c084fc' },
+  { name:'Hồng Nhạt', main:'#9d4f63', sub:'#f8e8ec', trim:'#e5b1be', accent:'#fda4af' },
+];
+const START_WEAPONS = [
+  { id:'w_thiet_kiem', lbl:'Kiếm' }, { id:'w_dao_cun', lbl:'Đao' }, { id:'w_truong_thuong', lbl:'Thương' },
+  { id:'w_phien_tre', lbl:'Quạt' }, { id:'w_moc_truong', lbl:'Trượng' }, { id:'w_quyen_ho', lbl:'Quyền' },
+  { id:'w_cung_go', lbl:'Cung' },
+];
+const ORIGINS = [
+  { id:'son_thon', name:'Sơn Thôn', desc:'+2 Thân Pháp, +2 Thần Thức, khởi đầu thêm 3 Hồi Xuân Đan.', bonus:{agi:2,wil:2}, items:{hoi_xuan_dan:3} },
+  { id:'duoc_dong', name:'Dược Đồng', desc:'+3 Linh Lực, khởi đầu thêm 4 Thanh Linh Thảo & 1 Thanh Tâm Đan.', bonus:{int:3}, items:{thanh_linh_thao:4,thanh_tam_dan:1} },
+  { id:'gia_toc', name:'Gia Tộc Suy Tàn', desc:'+3 Thể Phách, +2 Cốt Căn, khởi đầu thêm 80 Linh Thạch.', bonus:{str:3,con:2}, stones:80 },
+  { id:'hai_tac', name:'Hải Tặc Hoàn Lương', desc:'+2 Thần Thức, +2 Linh Lực, khởi đầu thêm 1 Phá Cấm Phù.', bonus:{wil:2,int:2}, items:{pha_cam_phu:1} },
+];
+const RANDOM_NAMES = ['Hàn Lập','Lệ Phi Vũ','Mặc Phàm','Lâm Phong','Tô Thanh Tuyết','Lý Trường Sinh','Diệp Phàm','Cố Thanh','Tần Vũ','Bạch Tiểu Thuần','Mộ Dung Tuyết','Vân Tiêu'];
+
+// =========================================================================
+// 1. 12 DISTANT SECTS (CHÍNH / TRUNG / MA)
+// =========================================================================
+const SECTS = {
+  thien_kiem: { id:'thien_kiem', name:'Thiên Kiếm Tông', align:'Chính', elem:'Kim', x:6150, y:1680, color:'#f4e3a1', robe:'#e9e4d4', trim:'#d4af37', icon:'palace', leader:'Bạch Lạc Kiếm', reqLvl:15, desc:'Bắc Đô Cao Nguyên — Kiếm đạo chí tôn.', skills:['thanh_phong_kiem','kim_quang_kiem_vu','van_kiem_quy_tong'] },
+  hoang_duoc: { id:'hoang_duoc', name:'Hoàng Dược Cốc', align:'Trung', elem:'Mộc', x:5620, y:4350, color:'#4ade80', robe:'#2f6e49', trim:'#7ee787', icon:'pavilion', leader:'Dược Trần Tông Sư', reqLvl:15, desc:'Thanh Khê Cốc — Tinh thông đan độc & hồi xuân.', skills:['doc_cham_lien_hoan','van_moc_trien_than','cuu_u_doc_long_tran'] },
+  huyen_bang: { id:'huyen_bang', name:'Huyền Băng Cung', align:'Chính', elem:'Thủy', x:3050, y:4480, color:'#93c5fd', robe:'#335c7d', trim:'#bae6fd', icon:'fortress', leader:'Băng Tuyết Tiên Tử', reqLvl:15, desc:'Huyền Sơn Tây Nam — Pháo đài băng tuyết.', skills:['bang_tien','han_bang_lien_hoa','bang_phong_thien_ly'] },
+  phan_thien: { id:'phan_thien', name:'Phần Thiên Giáo', align:'Ma', elem:'Hỏa', x:9380, y:920, color:'#fb7185', robe:'#7a2021', trim:'#f59e0b', icon:'volcano', leader:'Viêm Hoàng Lão Ma', reqLvl:17, desc:'Xích Hỏa Sơn NE — Hắc thành giữa núi lửa.', skills:['hoa_cau_thuat','liet_diem_phong_bao','phan_thien_diet_the'] },
+  huyen_nhac: { id:'huyen_nhac', name:'Huyền Nhạc Tông', align:'Chính', elem:'Thổ', x:4980, y:2950, color:'#d9a05b', robe:'#8c6239', trim:'#eab308', icon:'palace', leader:'Thạch Cốt Đại Sư', reqLvl:15, desc:'Thạch Lĩnh Trung Nguyên — Thân thể bất hoại.', skills:['nham_quyen','thai_son_ap_dinh','bat_dong_minh_vuong_an'] },
+  phat_quang: { id:'phat_quang', name:'Phật Quang Sơn', align:'Chính', elem:'Quang', x:7820, y:3580, color:'#fde047', robe:'#d9a03b', trim:'#fef08a', icon:'lotus', leader:'Huệ Minh Phương Trượng', reqLvl:15, desc:'Kim Liên Bảo Tự bờ Đông — Phật quang hộ thể.', skills:['nham_quyen','thai_son_ap_dinh','bat_dong_minh_vuong_an'] },
+  thien_do:   { id:'thien_do',   name:'Thiên Đô Đạo Viện', align:'Trung', elem:'Kim', x:6800, y:1980, color:'#e2e8f0', robe:'#475569', trim:'#f59e0b', icon:'palace', leader:'Thái Hư Viện Trưởng', reqLvl:16, desc:'Thiên Đô Hoàng Thành — Học viện Ngũ Hành.', skills:['thanh_phong_kiem','kim_quang_kiem_vu','tinh_ha_kiem_tran'] },
+  sa_hai:     { id:'sa_hai',     name:'Sa Hải Thần Điện', align:'Trung', elem:'Hỏa', x:3680, y:1680, color:'#f59e0b', robe:'#a16207', trim:'#fde68a', icon:'fortress', leader:'Sa Mạc Lão Vương', reqLvl:16, desc:'Đại Mạc Hoàng Sa NW — Thần điện mái vàng.', skills:['hoa_cau_thuat','liet_diem_phong_bao','phan_thien_diet_the'] },
+  bong_lai:   { id:'bong_lai',   name:'Bồng Lai Tiên Đảo', align:'Chính', elem:'Mộc', x:9850, y:6250, color:'#6ee7b7', robe:'#2f7d6d', trim:'#a7f3d0', icon:'island', leader:'Thanh Vân Tiên Ông', reqLvl:18, desc:'Đảo Tiên ngoài khơi Biển Đông (bay V).', skills:['van_moc_trien_than','tinh_ha_kiem_tran','van_kiem_quy_tong'] },
+  huyen_minh: { id:'huyen_minh', name:'Huyền Minh Hải Các', align:'Trung', elem:'Thủy', x:8460, y:4720, color:'#38bdf8', robe:'#1e5a78', trim:'#7dd3fc', icon:'tower', leader:'Thủy Nguyệt Các Chủ', reqLvl:16, desc:'Bán đảo Đông Hải — Tháp pha lê xanh.', skills:['bang_tien','tinh_ha_kiem_tran','thien_loi_pha_gioi'] },
+  van_doc:    { id:'van_doc',    name:'Vạn Độc Môn', align:'Ma', elem:'Độc', x:6550, y:5680, color:'#a3e635', robe:'#3f4d21', trim:'#bef264', icon:'pavilion', leader:'Độc Cô Lão Tổ', reqLvl:18, desc:'Đầm Độc Nam Bộ — Độc công thiên hạ đệ nhất.', skills:['doc_cham_lien_hoan','van_moc_trien_than','cuu_u_doc_long_tran'] },
+  u_minh:     { id:'u_minh',     name:'U Minh Ma Giáo', align:'Ma', elem:'Ám', x:1480, y:5780, color:'#f43f5e', robe:'#3b0a18', trim:'#fb7185', icon:'volcano', leader:'Huyết Ma Giáo Chủ', reqLvl:20, desc:'Ma Uyên Tây Nam — Lôi hỏa ma đạo.', skills:['hoa_cau_thuat','liet_diem_phong_bao','thien_loi_pha_gioi'] },
 };
 
-const camera = { x: player.x, y: player.y, ease: 0.06, zoom: 1 };
-const world = { sects: [], trees: [], rocks: [], mobs: [], items: [], particles: [] };
-const keys = {};
+const REALMS = [
+  { name:'Phàm Nhân', minLvl:1, stages:2, pillId:null, aura:'rgba(200,210,220,0.22)' },
+  { name:'Luyện Khí', minLvl:3, stages:9, pillId:null, aura:'rgba(130,220,210,0.38)' },
+  { name:'Trúc Cơ', minLvl:15, stages:4, pillId:'truc_co_dan', aura:'rgba(64,200,180,0.58)' },
+  { name:'Kết Đan', minLvl:25, stages:4, pillId:'ket_dan_dan', aura:'rgba(240,200,90,0.72)' },
+  { name:'Nguyên Anh', minLvl:35, stages:4, pillId:'nguyen_anh_dan', aura:'rgba(192,132,252,0.82)' },
+  { name:'Hóa Thần', minLvl:45, stages:4, pillId:'hoa_than_dan', aura:'rgba(255,220,120,0.92)' },
+];
 
-// KHỞI TẠO HỆ THỐNG TÔNG MÔN & ĐỊA ĐIỂM
-function initUniverse() {
-    const sectConfigs = [
-        { n: "Lôi Đình Phái", c: "#00f2ff", m: "Lôi điện khai tâm!" },
-        { n: "Hỏa Vân Tông", c: "#ff4400", m: "Hỏa diệm trùng sinh!" },
-        { n: "Kiếm Tông", c: "#ffffff", m: "Kiếm khí trường tồn!" },
-        { n: "Minh Giới", c: "#7700ff", m: "U linh bất tử!" },
-        { n: "Thần Mộc Tông", c: "#00ff44", m: "Vạn vật sinh sôi!" },
-        { n: "Ma Giáo", c: "#bc00ff", m: "Nghịch thiên nhi hành!" },
-        { n: "Thiên Đạo Tông", c: "#ffff00", m: "Chân lý vĩnh hằng!" },
-        { n: "Huyết Nguyệt Giáo", c: "#ff0044", m: "Huyết sắc thanh tẩy!" },
-        { n: "Sơn Thạch phái", c: "#999999", m: "Vững chãi như núi!" },
-        { n: "Huyền Thủy Cung", c: "#0055ff", m: "Nhu hòa thắng cương!" }
-    ];
+const TALENTS = [
+  { id:'kiem_tam', name:'Kiếm Tâm Thông Minh', desc:'+18% bạo kích & +12% tốc đánh khi cầm Kiếm/Đao.' },
+  { id:'duoc_the', name:'Dược Thể Bách Độc', desc:'Giảm 45% Đan Độc tích tụ & +20% hiệu quả đan.' },
+  { id:'thien_sat', name:'Thiên Sát Cô Tinh', desc:'+25% sát thương khi HP dưới 60%.' },
+  { id:'linh_thu_hoa', name:'Linh Thú Thân Hòa', desc:'Linh Thú +40% sát thương.' },
+  { id:'hap_tinh', name:'Hấp Tinh Đại Pháp', desc:'Hồi 3.5% HP khi đánh trúng.' },
+  { id:'bat_dong', name:'Bất Động Minh Vương', desc:'+22% phòng thủ & +15% Max HP.' },
+  { id:'loi_kiep', name:'Lôi Kiếp Chi Thể', desc:'+25% sát thương Lôi & kháng Thiên Kiếp.' },
+  { id:'van_phap', name:'Vạn Pháp Quy Tông', desc:'Giảm 15% hồi chiêu & +15% sát thương kỹ năng.' },
+];
 
-    sectConfigs.forEach((s, i) => {
-        const dist = 15000 + Math.random() * 8000;
-        const ang = (i / 10) * Math.PI * 2;
-        const sx = 25000 + Math.cos(ang) * dist;
-        const sy = 25000 + Math.sin(ang) * dist;
-        
-        world.sects.push({ ...s, x: sx, y: sy });
-        
-        // Trưởng môn NPC
-        world.mobs.push({
-            x: sx, y: sy, name: `[TRƯỞNG MÔN] ${s.n}`,
-            color: s.c, isNPC: true, dialog: s.m, sect: s.n
-        });
-    });
-
-    // Sinh ra 5000 cây cối & 2000 tảng đá
-    for(let i=0; i<5000; i++) {
-        world.trees.push({
-            x: Math.random() * MAP_SIZE,
-            y: Math.random() * MAP_SIZE,
-            r: 40 + Math.random() * 60,
-            type: Math.random() > 0.3 ? 'pine' : 'oak'
-        });
-    }
-
-    // Sinh ra 500 Yêu thú AI (Quái vật) rải rác
-    for(let i=0; i<500; i++) {
-        world.mobs.push({
-            x: Math.random() * MAP_SIZE,
-            y: Math.random() * MAP_SIZE,
-            hp: 500, maxHp: 500,
-            name: "YÊU THÚ CẤP 1",
-            color: "#ff3344", isEnemy: true,
-            vx: 0, vy: 0
-        });
-    }
-
-    // Khởi tạo 150 Kỹ Năng
-    for(let i=1; i<=150; i++) {
-        player.skills.push({
-            name: `Thần Thông Thứ ${i}`,
-            mp: 20 + i*2, damage: 50 + i*5,
-            unlocked: i === 1
-        });
-    }
-}
-    /**
- * PHẦN 3: VẬT LÝ & TRÍ TUỆ NHÂN TẠO
- */
-function updatePhysics() {
-    let currentSpeed = player.speed;
-    // Sprint logic
-    if (keys['shift'] && player.st > 5) {
-        currentSpeed *= 2.3;
-        player.st -= 1.8;
-    } else {
-        if (player.st < player.maxSt) player.st += 0.8;
-    }
-
-    // Di chuyển người chơi
-    if(keys['w']) player.vy -= currentSpeed;
-    if(keys['s']) player.vy += currentSpeed;
-    if(keys['a']) player.vx -= currentSpeed;
-    if(keys['d']) player.vx += currentSpeed;
-
-    player.x += player.vx; player.y += player.vy;
-    player.vx *= 0.88; player.vy *= 0.88;
-
-    // Biên map
-    player.x = Math.max(100, Math.min(MAP_SIZE-100, player.x));
-    player.y = Math.max(100, Math.min(MAP_SIZE-100, player.y));
-
-    // AI Yêu Thú: Tự tìm và đuổi theo người chơi trong tầm mắt
-    world.mobs.forEach(m => {
-        if (m.isEnemy) {
-            let dx = player.x - m.x;
-            let dy = player.y - m.y;
-            let dist = Math.hypot(dx, dy);
-
-            if (dist < 800) { // Tầm nhìn 800px
-                m.vx += (dx / dist) * 0.2;
-                m.vy += (dy / dist) * 0.2;
-            } else {
-                // Di chuyển ngẫu nhiên khi nhàn rỗi
-                m.vx += (Math.random() - 0.5) * 0.1;
-                m.vy += (Math.random() - 0.5) * 0.1;
-            }
-            m.x += m.vx; m.y += m.vy;
-            m.vx *= 0.95; m.vy *= 0.95;
-
-            // Va chạm với người chơi (Gây sát thương)
-            if (dist < 40) {
-                player.hp -= 0.5;
-                player.vx += (dx/dist)*5; // Đẩy lùi
-                player.vy += (dy/dist)*5;
-            }
-        }
-    });
-
-    // Va chạm với cây cối
-    world.trees.forEach(t => {
-        let dx = player.x - t.x;
-        let dy = player.y - t.y;
-        let dist = Math.hypot(dx, dy);
-        if (dist < t.r) {
-            player.x = t.x + (dx/dist)*t.r;
-            player.y = t.y + (dy/dist)*t.r;
-        }
-    });
-
-    // Camera Lerp siêu mượt
-    camera.x += (player.x - camera.x) * camera.ease;
-    camera.y += (player.y - camera.y) * camera.ease;
-}
-    /**
- * PHẦN 4: CHIẾN ĐẤU & THĂNG CẤP
- */
-function castSkill() {
-    if (player.mp < 50) {
-        addLog("KHÔNG ĐỦ LINH LỰC!");
-        return;
-    }
-    player.mp -= 50;
-    addLog("SỬ DỤNG: THẦN THÔNG NHẤT KÍCH!");
-    
-    // Hiệu ứng hạt nổ tại vị trí người chơi
-    for(let i=0; i<30; i++) {
-        world.particles.push({
-            x: player.x, y: player.y,
-            vx: (Math.random() - 0.5) * 15,
-            vy: (Math.random() - 0.5) * 15,
-            life: 1.0, color: varToColor('--p')
-        });
-    }
-
-    // Sát thương diện rộng cho quái vật xung quanh
-    world.mobs.forEach((m, idx) => {
-        if (m.isEnemy && Math.hypot(player.x - m.x, player.y - m.y) < 300) {
-            m.hp -= 200;
-            if (m.hp <= 0) {
-                world.mobs.splice(idx, 1);
-                gainExp(200);
-                addLog("TIÊU DIỆT YÊU THÚ!");
-            }
-        }
-    });
-}
-
-function gainExp(amount) {
-    player.exp += amount;
-    const realms = ["Luyện Khí", "Trúc Cơ", "Kết Đan", "Nguyên Anh", "Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chí Tôn"];
-    
-    if (player.exp >= player.nextExp) {
-        player.exp = 0;
-        player.level++;
-        player.nextExp *= 1.5;
-        player.atk += 30;
-        player.maxHp += 100;
-        player.hp = player.maxHp;
-
-        if (player.level % 10 === 0) {
-            player.realmIdx++;
-            addLog(`ĐỘT PHÁ CẢNH GIỚI: ${realms[player.realmIdx]}!`);
-        } else {
-            addLog(`THĂNG CẤP: ${player.level}`);
-        }
-    }
-}
-
-function addLog(msg) {
-    const container = document.getElementById('log-container');
-    const div = document.createElement('div');
-    div.className = 'log-entry';
-    div.innerText = `> ${msg}`;
-    container.appendChild(div);
-    if (container.children.length > 8) container.removeChild(container.firstChild);
-    setTimeout(() => { if(div) div.style.opacity = '0'; }, 3000);
-}
-    /**
- * PHẦN 5: ENGINE ĐỒ HỌA & VÒNG LẶP CHÍNH
- */
-function drawStickman(x, y, color, name, isPlayer = false) {
-    const sx = x - camera.x + canvas.width/2;
-    const sy = y - camera.y + canvas.height/2;
-
-    if (sx < -200 || sx > canvas.width + 200 || sy < -200 || sy > canvas.height + 200) return;
-
-    ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.lineCap = "round";
-    const walk = isPlayer ? Math.sin(Date.now() * 0.015) * 15 : 0;
-
-    // Vẽ Người Que Chi Tiết
-    ctx.beginPath();
-    ctx.arc(sx, sy - 40, 12, 0, Math.PI*2); // Đầu
-    ctx.moveTo(sx, sy - 28); ctx.lineTo(sx, sy + 10); // Thân
-    ctx.moveTo(sx, sy - 18); ctx.lineTo(sx - 25, sy + walk); // Tay L
-    ctx.moveTo(sx, sy - 18); ctx.lineTo(sx + 25, sy - walk); // Tay R
-    ctx.moveTo(sx, sy + 10); ctx.lineTo(sx - 18, sy + 45 + Math.abs(walk)); // Chân L
-    ctx.moveTo(sx, sy + 10); ctx.lineTo(sx + 18, sy + 45 - Math.abs(walk)); // Chân R
-    ctx.stroke();
-
-    // Tên & Thanh máu NPC
-    ctx.fillStyle = "white"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
-    ctx.fillText(name.toUpperCase(), sx, sy - 65);
-}
-
-function drawMinimap() {
-    mmCtx.fillStyle = "black"; mmCtx.fillRect(0, 0, 260, 260);
-    const s = 260 / MAP_SIZE;
-    
-    // Vẽ Tông Môn
-    world.sects.forEach(sect => {
-        mmCtx.fillStyle = sect.color;
-        mmCtx.beginPath(); mmCtx.arc(sect.x*s, sect.y*s, 3, 0, Math.PI*2); mmCtx.fill();
-    });
-
-    // Vẽ Người Chơi (X-Ray)
-    mmCtx.fillStyle = "#00f2ff";
-    mmCtx.shadowBlur = 10; mmCtx.shadowColor = "#00f2ff";
-    mmCtx.fillRect(player.x*s - 2, player.y*s - 2, 5, 5);
-    mmCtx.shadowBlur = 0;
-}
-
-function render() {
-    ctx.fillStyle = "#020205"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Vẽ Grid Ground
-    ctx.strokeStyle = "#080812"; ctx.lineWidth = 1;
-    const gSize = 400;
-    for(let x = -camera.x % gSize; x < canvas.width; x += gSize) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-    }
-    for(let y = -camera.y % gSize; y < canvas.height; y += gSize) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
-
-    // Vẽ Cây
-    world.trees.forEach(t => {
-        const tx = t.x - camera.x + canvas.width/2;
-        const ty = t.y - camera.y + canvas.height/2;
-        if (tx > -100 && tx < canvas.width + 100) {
-            ctx.fillStyle = "#081508"; ctx.beginPath(); ctx.arc(tx, ty, t.r, 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = "#1a331a"; ctx.stroke();
-        }
-    });
-
-    // Vẽ Yêu Thú & NPC
-    world.mobs.forEach(m => drawStickman(m.x, m.y, m.color, m.name));
-    drawStickman(player.x, player.y, "#00f2ff", player.name, true);
-
-    // Vẽ Hạt Particles
-    world.particles.forEach((p, i) => {
-        p.x += p.vx; p.y += p.vy; p.life -= 0.02;
-        if (p.life <= 0) world.particles.splice(i, 1);
-        ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
-        ctx.fillRect(p.x - camera.x + canvas.width/2, p.y - camera.y + canvas.height/2, 4, 4);
-        ctx.globalAlpha = 1;
-    });
-
-    // Update UI
-    const realms = ["Luyện Khí", "Trúc Cơ", "Kết Đan", "Nguyên Anh", "Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chí Tôn"];
-    document.getElementById('ui-realm').innerText = `${realms[player.realmIdx]} TẦNG ${player.level % 10 || 10}`;
-    document.getElementById('hp-fill').style.width = (player.hp / player.maxHp * 100) + "%";
-    document.getElementById('mp-fill').style.width = (player.mp / player.maxMp * 100) + "%";
-    document.getElementById('st-fill').style.width = (player.st / player.maxSt * 100) + "%";
-    document.getElementById('exp-fill').style.width = (player.exp / player.nextExp * 100) + "%";
-    document.getElementById('coord-ui').innerText = `X: ${player.x.toFixed(0)} / Y: ${player.y.toFixed(0)}`;
-    
-    drawMinimap();
-}
-
-// Controls
-window.onkeydown = (e) => {
-    keys[e.key.toLowerCase()] = true;
-    if (e.key === 'q') castSkill();
-    if (e.key === 'Tab') {
-        e.preventDefault();
-        const m = document.getElementById('tab-menu');
-        m.style.display = m.style.display === 'grid' ? 'none' : 'grid';
-    }
+// =========================================================================
+// 2. ITEMS (60+), ALCHEMY (L) & FORGING (R)
+// =========================================================================
+const ITEMS = {
+  w_thiet_kiem:{id:'w_thiet_kiem',name:'Thiết Kiếm',cat:'weapon',wtype:'sword',r:0,atk:12,elem:'Kim',src:'Khởi đầu',desc:'Kiếm sắt phàm nhân.'},
+  w_dao_cun:{id:'w_dao_cun',name:'Đao Cùn',cat:'weapon',wtype:'blade',r:0,atk:14,elem:'Hỏa',src:'Khởi đầu',desc:'Đao sắt bản to.'},
+  w_truong_thuong:{id:'w_truong_thuong',name:'Trường Thương',cat:'weapon',wtype:'spear',r:0,atk:13,elem:'Thổ',src:'Khởi đầu',desc:'Thương gỗ đầu sắt.'},
+  w_phien_tre:{id:'w_phien_tre',name:'Quạt Tre',cat:'weapon',wtype:'fan',r:0,atk:11,elem:'Thủy',src:'Khởi đầu',desc:'Quạt tre nhẹ nhàng.'},
+  w_moc_truong:{id:'w_moc_truong',name:'Mộc Trượng',cat:'weapon',wtype:'staff',r:0,atk:12,elem:'Mộc',src:'Khởi đầu',desc:'Pháp trượng cơ bản.'},
+  w_quyen_ho:{id:'w_quyen_ho',name:'Quyền Hộ Đá',cat:'weapon',wtype:'fist',r:0,atk:13,elem:'Thổ',src:'Khởi đầu',desc:'Bao tay bọc đá.'},
+  w_cung_go:{id:'w_cung_go',name:'Cung Gỗ',cat:'weapon',wtype:'bow',r:0,atk:12,elem:'Phong',src:'Khởi đầu',desc:'Cung săn gỗ lim.'},
+  w_thanh_phong:{id:'w_thanh_phong',name:'Thanh Phong Kiếm',cat:'weapon',wtype:'sword',r:1,atk:28,elem:'Kim',src:'Rèn / Quái',desc:'Nhẹ bén như gió.'},
+  w_han_thiet:{id:'w_han_thiet',name:'Hàn Thiết Linh Kiếm',cat:'weapon',wtype:'sword',r:2,atk:48,elem:'Băng',src:'Rèn / Boss',desc:'Rèn từ hàn thiết Bắc Minh.'},
+  w_xich_viem:{id:'w_xich_viem',name:'Xích Hỏa Chiến Đao',cat:'weapon',wtype:'blade',r:3,atk:82,elem:'Hỏa',src:'Rèn / Kỳ Lân',desc:'Nóng rực dung nham.'},
+  w_thach_de_chuy:{id:'w_thach_de_chuy',name:'Hàn Tinh Cự Chùy',cat:'weapon',wtype:'fist',r:4,atk:110,elem:'Băng',src:'Hàn Tinh Cự Khôi',desc:'Uy lực chấn địa.'},
+  w_cuu_thien:{id:'w_cuu_thien',name:'Cửu Thiên Lôi Kiếm',cat:'weapon',wtype:'sword',r:5,atk:160,elem:'Lôi',src:'Rèn / Cổ Ma Lôi Long',desc:'Tiên khí trấn thế!' },
+  a_linh_giap:{id:'a_linh_giap',name:'Thanh Linh Đạo Bào',cat:'armor',r:1,def:18,hp:90,src:'Rèn / Phường Thị',desc:'Đạo bào khảm linh văn.'},
+  a_bang_giap:{id:'a_bang_giap',name:'Hàn Tinh Lân Giáp',cat:'armor',r:3,def:52,hp:290,src:'Rèn / Cự Khôi',desc:'Kháng hàn cực mạnh.'},
+  a_ma_giap:{id:'a_ma_giap',name:'Cổ Ma Lôi Giáp',cat:'armor',r:5,def:92,hp:540,src:'Cổ Ma Lôi Long',desc:'Tiên khí hộ thể.'},
+  thanh_linh_thao:{id:'thanh_linh_thao',name:'Thanh Linh Thảo',cat:'herb',r:0,src:'Thanh Khê Cốc',desc:'Dùng để luyện Hồi Xuân Đan & Trúc Cơ Đan.'},
+  huyen_bang_hoa:{id:'huyen_bang_hoa',name:'Huyền Băng Hoa',cat:'herb',r:2,src:'Tuyết Nguyên NE',desc:'Dùng để luyện Thanh Tâm Đan & Trúc Cơ Đan.'},
+  xich_diem_qua:{id:'xich_diem_qua',name:'Xích Diễm Quả',cat:'herb',r:2,src:'Xích Hỏa Sơn',desc:'Dùng để rèn Xích Hỏa Chiến Đao & luyện Kết Đan Đan.'},
+  nhan_sam:{id:'nhan_sam',name:'Ngàn Năm Nhân Sâm',cat:'herb',r:3,src:'Bí Cảnh / Rương',desc:'Dùng để luyện Nguyên Anh Đan.'},
+  doc_tam_lien:{id:'doc_tam_lien',name:'Độc Tâm Liên',cat:'herb',r:2,src:'Đầm Độc Nam Bộ',desc:'Dùng để luyện Bạo Huyết Đan.'},
+  thiet_tinh:{id:'thiet_tinh',name:'Thiết Tinh',cat:'mat',r:0,src:'Khắp lục địa',desc:'Dùng để rèn binh khí & giáp.'},
+  han_thiet:{id:'han_thiet',name:'Hàn Thiết',cat:'mat',r:1,src:'Bắc Minh / Tuyết',desc:'Dùng để rèn Hàn Thiết Linh Kiếm.'},
+  huyen_kim:{id:'huyen_kim',name:'Huyền Kim',cat:'mat',r:2,src:'Đại Mạc',desc:'Khoáng quý rèn Địa/Thiên phẩm.'},
+  hon_don_thach:{id:'hon_don_thach',name:'Hỗn Độn Thạch',cat:'mat',r:5,src:'Boss Cuối / Dị Bảo',desc:'Rèn Tiên Khí.'},
+  yeu_dan_ha:{id:'yeu_dan_ha',name:'Yêu Đan Hạ Phẩm',cat:'core',r:1,src:'Quái C1–20',desc:'Nuôi Linh Thú / Luyện đan.'},
+  yeu_dan_thuong:{id:'yeu_dan_thuong',name:'Yêu Đan Thượng Phẩm',cat:'core',r:3,src:'Quái / Boss',desc:'Luyện đan cao cấp.'},
+  boss_lang:{id:'boss_lang',name:'Lang Vương Lôi Cốt',cat:'boss',r:2,src:'Hắc Phong Lang Vương',desc:'Dùng để rèn Hàn Thiết Linh Kiếm.'},
+  boss_xa:{id:'boss_xa',name:'Bích Xà Mật Châu',cat:'boss',r:3,src:'Bích Xà Nữ Hoàng',desc:'Dùng để chế đan & giáp độc.'},
+  boss_khoi:{id:'boss_khoi',name:'Hàn Tinh Hạch',cat:'boss',r:3,src:'Hàn Tinh Cự Khôi',desc:'Dùng để rèn Hàn Tinh Lân Giáp.'},
+  boss_mat:{id:'boss_mat',name:'Huyết Nhãn Đế Đồng',cat:'boss',r:4,src:'Huyết Nhãn Ma Đồng',desc:'Dùng để chế pháp bảo ma đạo.'},
+  boss_kylan:{id:'boss_kylan',name:'Kỳ Lân Hỏa Tâm',cat:'boss',r:4,src:'Xích Hỏa Kỳ Lân',desc:'Dùng để rèn Xích Hỏa Chiến Đao.'},
+  boss_malong:{id:'boss_malong',name:'Lôi Long Đế Hồn',cat:'boss',r:5,src:'Cổ Ma Lôi Long',desc:'Dùng để rèn Cửu Thiên Lôi Kiếm!' },
+  hoi_xuan_dan:{id:'hoi_xuan_dan',name:'Hồi Xuân Đan',cat:'pill',r:0,hp:160,tox:9,src:'Luyện Đan',desc:'Hồi 160 HP (Đan Độc +9).'},
+  thanh_tam_dan:{id:'thanh_tam_dan',name:'Thanh Tâm Đan',cat:'pill',r:1,tox:-55,src:'Luyện Đan',desc:'Giải 55 Đan Độc.'},
+  tu_khi_dan:{id:'tu_khi_dan',name:'Tụ Khí Đan',cat:'pill',r:1,exp:220,tox:14,src:'Luyện Đan',desc:'Cộng 220 Tu Vi.'},
+  bao_huyet_dan:{id:'bao_huyet_dan',name:'Bạo Huyết Đan',cat:'pill',r:2,atkBuff:18,tox:20,src:'Luyện Đan',desc:'Tăng mạnh công lực tạm thời (Đan Độc +20).'},
+  truc_co_dan:{id:'truc_co_dan',name:'Trúc Cơ Đan',cat:'pill',r:2,src:'Luyện Đan / Đại Hội',desc:'Tăng tỉ lệ Trúc Cơ.'},
+  ket_dan_dan:{id:'ket_dan_dan',name:'Kết Đan Đan',cat:'pill',r:3,src:'Luyện Đan',desc:'Tăng tỉ lệ Kết Đan.'},
+  nguyen_anh_dan:{id:'nguyen_anh_dan',name:'Nguyên Anh Đan',cat:'pill',r:4,src:'Luyện Đan',desc:'Tăng tỉ lệ Nguyên Anh.'},
+  hoa_than_dan:{id:'hoa_than_dan',name:'Hóa Thần Đan',cat:'pill',r:4,src:'Luyện Đan',desc:'Tăng tỉ lệ Hóa Thần.'},
+  tay_tuy_dan:{id:'tay_tuy_dan',name:'Tẩy Tủy Đan',cat:'pill',r:3,reset:true,src:'Luyện Đan',desc:'Tẩy điểm cộng lại 5 chỉ số.'},
+  pha_cam_phu:{id:'pha_cam_phu',name:'Phá Cấm Phù',cat:'util',r:1,src:'Chế Tạo',desc:'Mở Rương Cổ khóa.'},
+  tan_quyen:{id:'tan_quyen',name:'Tàn Quyển Bí Kíp',cat:'util',r:2,src:'Bia Đá / Rương',desc:'Nâng tầng Kỹ Năng (K).'},
+  egg_wolf:{id:'egg_wolf',name:'Trứng Thanh Lang',cat:'egg',pet:'wolf',r:1,src:'Nhiệm vụ / Quái',desc:'Ấp ra Thanh Lang.'},
+  egg_fox:{id:'egg_fox',name:'Trứng Xích Hỏa Hồ',cat:'egg',pet:'fox',r:2,src:'Boss',desc:'Ấp ra Xích Hỏa Hồ.'},
+  egg_dragon:{id:'egg_dragon',name:'Trứng Tiểu Lôi Long',cat:'egg',pet:'dragon',r:5,src:'Cổ Ma Lôi Long',desc:'Thần thú cực hiếm!' },
 };
-window.onkeyup = (e) => keys[e.key.toLowerCase()] = false;
 
-function varToColor(v) { return "#00f2ff"; }
+const ALCHEMY_RECIPES = [
+  { out:'hoi_xuan_dan', amt:2, mats:{ thanh_linh_thao:2 }, stones:10 },
+  { out:'thanh_tam_dan', amt:1, mats:{ huyen_bang_hoa:1, thanh_linh_thao:1 }, stones:20 },
+  { out:'tu_khi_dan', amt:1, mats:{ thanh_linh_thao:2, yeu_dan_ha:1 }, stones:30 },
+  { out:'bao_huyet_dan', amt:1, mats:{ doc_tam_lien:1, yeu_dan_ha:1 }, stones:45 },
+  { out:'truc_co_dan', amt:1, mats:{ huyen_bang_hoa:2, thanh_linh_thao:3, yeu_dan_ha:2 }, stones:80 },
+  { out:'ket_dan_dan', amt:1, mats:{ xich_diem_qua:2, huyen_bang_hoa:2, yeu_dan_thuong:1 }, stones:180 },
+  { out:'nguyen_anh_dan', amt:1, mats:{ nhan_sam:2, yeu_dan_thuong:2 }, stones:320 },
+  { out:'hoa_than_dan', amt:1, mats:{ nhan_sam:3, xich_diem_qua:2, yeu_dan_thuong:3 }, stones:520 },
+  { out:'tay_tuy_dan', amt:1, mats:{ thanh_linh_thao:2, nhan_sam:1 }, stones:120 },
+];
+const FORGE_RECIPES = [
+  { out:'w_thanh_phong', mats:{ thiet_tinh:3, thanh_linh_thao:1 }, stones:50 },
+  { out:'a_linh_giap', mats:{ thiet_tinh:4 }, stones:60 },
+  { out:'pha_cam_phu', mats:{ thiet_tinh:1, yeu_dan_ha:1 }, stones:35 },
+  { out:'w_han_thiet', mats:{ han_thiet:4, boss_lang:1 }, stones:200 },
+  { out:'w_xich_viem', mats:{ huyen_kim:4, xich_diem_qua:2, boss_kylan:1 }, stones:360 },
+  { out:'a_bang_giap', mats:{ han_thiet:5, boss_khoi:1 }, stones:420 },
+  { out:'w_cuu_thien', mats:{ hon_don_thach:3, huyen_kim:4, boss_malong:1 }, stones:1200 },
+];
 
-let last = 0;
-function loop(t) {
-    if (t - last >= FRAME_TIME) {
-        updatePhysics();
-        render();
-        last = t;
-    }
-    requestAnimationFrame(loop);
+// =========================================================================
+// 3. SKILLS WITH 4 DRAMATIC VFX TIERS
+// =========================================================================
+const SKILLS = {
+  tram_sat:{id:'tram_sat',name:'Trảm Sắt',tier:1,elem:'Vô',mp:6,cd:1.8,dmg:1.25,range:84,kind:'rustic_slash',icon:'🗡️',color:'#9aa5b1',desc:'Bậc 1 Phàm Tục: Nhát chém sắt thô sơ.'},
+  khi_nhan:{id:'khi_nhan',name:'Khí Nhận',tier:1,elem:'Vô',mp:7,cd:2.2,dmg:1.18,range:230,kind:'dim_wave',icon:'〰️',color:'#b8c2cc',desc:'Bậc 1 Phàm Tục: Luồng khí mờ.'},
+  ne_than_phap:{id:'ne_than_phap',name:'Né Thân Pháp',tier:1,elem:'Phong',mp:5,cd:3.0,dmg:0,kind:'dash',icon:'💨',color:'#94a3b8',desc:'Bậc 1 Phàm Tục: Lướt nhanh né chiêu.'},
+  van_khi_pham:{id:'van_khi_pham',name:'Vận Khí Điều Tức',tier:1,elem:'Mộc',mp:10,cd:9.0,dmg:0,kind:'heal',val:0.26,icon:'🌿',color:'#7aa38a',desc:'Bậc 1 Phàm Tục: Hồi 26% HP.'},
+  thanh_phong_kiem:{id:'thanh_phong_kiem',name:'Thanh Phong Kiếm',tier:2,elem:'Kim',mp:14,cd:2.4,dmg:1.8,range:128,kind:'slash',icon:'⚔️',color:'#f4e3a1',desc:'Bậc 2 Linh Khí: Kiếm gió sắc nét.'},
+  doc_cham_lien_hoan:{id:'doc_cham_lien_hoan',name:'Độc Châm Liên Hoàn',tier:2,elem:'Độc',mp:15,cd:2.8,dmg:1.6,range:300,kind:'multi_proj',icon:'🍀',color:'#a3e635',desc:'Bậc 2 Linh Khí: Phóng 3 kim độc.'},
+  bang_tien:{id:'bang_tien',name:'Băng Tiễn',tier:2,elem:'Băng',mp:14,cd:2.4,dmg:1.7,range:320,kind:'proj',icon:'❄️',color:'#93c5fd',desc:'Bậc 2 Linh Khí: Tên băng xuyên phá.'},
+  hoa_cau_thuat:{id:'hoa_cau_thuat',name:'Hỏa Cầu Thuật',tier:2,elem:'Hỏa',mp:15,cd:2.6,dmg:1.9,range:300,kind:'proj',icon:'🔥',color:'#fb7185',desc:'Bậc 2 Linh Khí: Cầu lửa rực cháy.'},
+  nham_quyen:{id:'nham_quyen',name:'Nham Quyền',tier:2,elem:'Thổ',mp:14,cd:3.0,dmg:1.85,range:100,kind:'slash',icon:'👊',color:'#d9a05b',desc:'Bậc 2 Linh Khí: Đấm đá chấn động.'},
+  kim_quang_kiem_vu:{id:'kim_quang_kiem_vu',name:'Kim Quang Kiếm Vũ',tier:3,elem:'Kim',mp:28,cd:6.2,dmg:2.5,range:210,kind:'rune_ring',icon:'✨',color:'#fde047',desc:'Bậc 3 Chân Nguyên: Mưa phi kiếm rực rỡ.'},
+  van_moc_trien_than:{id:'van_moc_trien_than',name:'Vạn Mộc Triền Thân',tier:3,elem:'Mộc',mp:26,cd:6.8,dmg:2.35,range:195,kind:'rune_ring',icon:'🍃',color:'#34d399',desc:'Bậc 3 Chân Nguyên: Vòng ấn ký mộc.'},
+  han_bang_lien_hoa:{id:'han_bang_lien_hoa',name:'Hàn Băng Liên Hoa',tier:3,elem:'Băng',mp:30,cd:7.0,dmg:2.55,range:210,kind:'rune_ring',icon:'🪷',color:'#67e8f9',desc:'Bậc 3 Chân Nguyên: Sen băng nở rộ.'},
+  liet_diem_phong_bao:{id:'liet_diem_phong_bao',name:'Liệt Diễm Phong Bạo',tier:3,elem:'Hỏa',mp:32,cd:7.2,dmg:2.7,range:220,kind:'rune_ring',icon:'🌪️',color:'#f97316',desc:'Bậc 3 Chân Nguyên: Lốc lửa cuồng nộ.'},
+  thai_son_ap_dinh:{id:'thai_son_ap_dinh',name:'Thái Sơn Áp Đỉnh',tier:3,elem:'Thổ',mp:30,cd:7.4,dmg:2.75,range:210,kind:'rune_ring',icon:'⛰️',color:'#eab308',desc:'Bậc 3 Chân Nguyên: Chấn địa nứt đất.'},
+  van_kiem_quy_tong:{id:'van_kiem_quy_tong',name:'Vạn Kiếm Quy Tông',tier:4,elem:'Kim',mp:48,cd:12,dmg:4.2,range:340,kind:'ult_swords',icon:'🌟',color:'#fef08a',desc:'Bậc 4 Tiên Đạo: Trận đồ Bát Quái + 32 Cự Kiếm Vàng!' },
+  cuu_u_doc_long_tran:{id:'cuu_u_doc_long_tran',name:'Vạn Độc Liên Hoa',tier:4,elem:'Độc',mp:46,cd:13,dmg:3.9,range:290,kind:'ult_lotus',icon:'🐉',color:'#a3e635',desc:'Bậc 4 Tiên Đạo: Sen độc tím bùng nổ toàn vùng!' },
+  bang_phong_thien_ly:{id:'bang_phong_thien_ly',name:'Băng Phong Thiên Lý',tier:4,elem:'Băng',mp:48,cd:13,dmg:4.0,range:300,kind:'ult_lotus',icon:'🧊',color:'#bae6fd',desc:'Bậc 4 Tiên Đạo: Bão tuyết băng phong trời đất!' },
+  phan_thien_diet_the:{id:'phan_thien_diet_the',name:'Hỏa Long Diệt Thế',tier:4,elem:'Hỏa',mp:52,cd:14,dmg:4.5,range:310,kind:'ult_meteor',icon:'☄️',color:'#ef4444',desc:'Bậc 4 Tiên Đạo: Rồng lửa dung nham!' },
+  bat_dong_minh_vuong_an:{id:'bat_dong_minh_vuong_an',name:'Minh Vương Phật Ấn',tier:4,elem:'Quang',mp:46,cd:14,dmg:3.8,range:280,kind:'ult_lotus',icon:'🙏',color:'#fbbf24',desc:'Bậc 4 Tiên Đạo: Kim quang Phật chưởng!' },
+  thien_loi_pha_gioi:{id:'thien_loi_pha_gioi',name:'Cửu Thiên Lôi Kiếp',tier:4,elem:'Lôi',mp:50,cd:12.5,dmg:4.3,range:320,kind:'ult_lightning',icon:'⛈️',color:'#c084fc',desc:'Bậc 4 Tiên Đạo: Thiên lôi cuồng nộ!' },
+  tinh_ha_kiem_tran:{id:'tinh_ha_kiem_tran',name:'Tinh Hà Kiếm Trận',tier:4,elem:'Thủy',mp:52,cd:13,dmg:4.3,range:320,kind:'ult_swords',icon:'🌌',color:'#38bdf8',desc:'Bậc 4 Tiên Đạo: Trận đồ tinh hà!' },
+};
+
+const PET_DEFS = {
+  wolf:{name:'Thanh Lang',color:'#5eead4',elem:'Mộc',role:'Tốc độ'},
+  fox:{name:'Xích Hỏa Hồ',color:'#fb7185',elem:'Hỏa',role:'Tầm xa'},
+  beetle:{name:'Phệ Kim Trùng',color:'#facc15',elem:'Kim',role:'Xuyên giáp'},
+  turtle:{name:'Huyền Quy',color:'#38bdf8',elem:'Thủy',role:'Hộ thể'},
+  phoenix:{name:'Băng Phượng Sơ Sinh',color:'#93c5fd',elem:'Băng',role:'Đóng băng'},
+  dragon:{name:'Tiểu Lôi Long',color:'#c084fc',elem:'Lôi',role:'Thần thú tối thượng'},
+};
+
+// =========================================================================
+// 4. 22 REGULAR/ELITE MONSTERS & 6 MULTI-PHASE BOSSES (CEL-SHADED RIGS!)
+// =========================================================================
+const MONSTER_DEFS = [
+  { id:'m_boar', name:'Dã Trư Song Phủ', lvl:2, hp:90, atk:11, elem:'Thổ', exp:42, st:12, r:18, rig:'boar', c1:'#d97742', c2:'#fde68a', acc:'#7c2d12', drop:'yeu_dan_ha', biome:'Thanh Khê Cốc' },
+  { id:'m_crow', name:'Độc Y Quạ Yêu', lvl:4, hp:110, atk:14, elem:'Độc', exp:54, st:15, r:17, rig:'crow', c1:'#334155', c2:'#a3e635', acc:'#9333ea', drop:'thanh_linh_thao', biome:'Thanh Khê Cốc' },
+  { id:'m_treant', name:'Cổ Mộc Thụ Nhân', lvl:6, hp:165, atk:17, elem:'Mộc', exp:72, st:19, r:21, rig:'treant', c1:'#784e2e', c2:'#4ade80', acc:'#166534', drop:'thanh_linh_thao', biome:'Thanh Khê Cốc' },
+  { id:'m_beetle', name:'Huyền Tinh Giáp Trùng', lvl:8, hp:190, atk:20, elem:'Kim', exp:85, st:22, r:18, rig:'beetle', c1:'#3b0764', c2:'#e879f9', acc:'#fbbf24', drop:'thiet_tinh', biome:'Thạch Lĩnh' },
+  { id:'m_ice_golem', name:'Băng Tinh Nham Khôi', lvl:14, hp:340, atk:30, elem:'Băng', exp:145, st:35, r:22, rig:'golem', c1:'#38bdf8', c2:'#e0f2fe', acc:'#0284c7', drop:'han_thiet', biome:'Tuyết Nguyên' },
+  { id:'m_bull', name:'Thiết Giáp Ngưu Ma', lvl:16, hp:420, atk:36, elem:'Thổ', exp:170, st:40, r:24, rig:'bull', c1:'#7f1d1d', c2:'#d6d3d1', acc:'#fbbf24', drop:'thiet_tinh', biome:'Hắc Phong Lĩnh' },
+  { id:'m_eye', name:'Huyết Nhãn Yêu Đồng', lvl:20, hp:520, atk:44, elem:'Ám', exp:210, st:48, r:20, rig:'beholder', c1:'#991b1b', c2:'#fef08a', acc:'#fca5a5', drop:'yeu_dan_thuong', biome:'Ma Uyên' },
+  { id:'m_croc', name:'Thương Ngạc Lực Sĩ', lvl:12, hp:290, atk:26, elem:'Thủy', exp:125, st:30, r:21, rig:'croc', c1:'#2563eb', c2:'#fde68a', acc:'#1e293b', drop:'yeu_dan_ha', biome:'Đại Giang' },
+  { id:'m_imp', name:'Xích Ma Sừng Nhọn', lvl:22, hp:580, atk:48, elem:'Hỏa', exp:235, st:54, r:20, rig:'imp', c1:'#be123c', c2:'#fbbf24', acc:'#fda4af', drop:'xich_diem_qua', biome:'Xích Hỏa Sơn' },
+  { id:'m_bear', name:'Lam Hùng Béo', lvl:11, hp:310, atk:24, elem:'Thủy', exp:118, st:28, r:23, rig:'bear', c1:'#0284c7', c2:'#fdba74', acc:'#e0f2fe', drop:'yeu_dan_ha', biome:'Đại Giang' },
+  { id:'m_rhino', name:'Tử Giáp Tê Ngưu', lvl:19, hp:540, atk:42, elem:'Thổ', exp:205, st:46, r:23, rig:'rhino', c1:'#7e22ce', c2:'#f0abfc', acc:'#1e293b', drop:'huyen_kim', biome:'Đại Mạc' },
+  { id:'m_bat', name:'Huyết Dực Tiểu Yêu', lvl:15, hp:320, atk:34, elem:'Ám', exp:150, st:36, r:17, rig:'bat', c1:'#881337', c2:'#f472b6', acc:'#fde047', drop:'doc_tam_lien', biome:'Đầm Độc' },
+  { id:'m_sand', name:'Hải Sa Chiến Sĩ', lvl:17, hp:410, atk:38, elem:'Thủy', exp:175, st:42, r:19, rig:'shark', c1:'#0e7490', c2:'#f8fafc', acc:'#f59e0b', drop:'huyen_kim', biome:'Đông Hải' },
+  { id:'m_mummy', name:'Băng Thi Sa Mạc', lvl:18, hp:440, atk:40, elem:'Thổ', exp:185, st:44, r:18, rig:'mummy', c1:'#fde68a', c2:'#92400e', acc:'#22c55e', drop:'huyen_kim', biome:'Đại Mạc' },
+  { id:'m_cyclops', name:'Độc Nhãn Cự Ma', lvl:23, hp:650, atk:52, elem:'Mộc', exp:260, st:58, r:25, rig:'cyclops', c1:'#65a30d', c2:'#fef08a', acc:'#7c2d12', drop:'yeu_dan_thuong', biome:'Đầm Độc' },
+  { id:'m_knight', name:'Hàn Thiết Giáp Sĩ', lvl:25, hp:720, atk:56, elem:'Kim', exp:285, st:62, r:21, rig:'knight', c1:'#1d4ed8', c2:'#bae6fd', acc:'#fbbf24', drop:'han_thiet', biome:'Tuyết Nguyên' },
+  { id:'m_naga', name:'Xà Nhân Song Đao', lvl:21, hp:550, atk:46, elem:'Độc', exp:225, st:50, r:20, rig:'naga', c1:'#0d9488', c2:'#a3e635', acc:'#fef08a', drop:'doc_tam_lien', biome:'Đầm Độc' },
+  { id:'m_goblin', name:'Lão Quỷ Giác Khôi', lvl:9, hp:210, atk:22, elem:'Kim', exp:95, st:24, r:17, rig:'goblin', c1:'#3b82f6', c2:'#fde047', acc:'#92400e', drop:'thiet_tinh', biome:'Thanh Khê Cốc' },
+  { id:'m_turtle', name:'Hải Quy Thuẫn Binh', lvl:16, hp:480, atk:30, elem:'Thủy', exp:168, st:38, r:20, rig:'turtle', c1:'#15803d', c2:'#cbd5e1', acc:'#38bdf8', drop:'yeu_dan_ha', biome:'Đông Hải' },
+  { id:'m_bird', name:'Thanh Vũ Điểu Binh', lvl:14, hp:310, atk:31, elem:'Phong', exp:138, st:32, r:17, rig:'bird', c1:'#0284c7', c2:'#e0f2fe', acc:'#f59e0b', drop:'han_thiet', biome:'Đông Hải' },
+  { id:'m_fish', name:'Ngư Nhân Thủy Binh', lvl:13, hp:290, atk:27, elem:'Thủy', exp:128, st:30, r:18, rig:'fish', c1:'#38bdf8', c2:'#facc15', acc:'#1e3a8a', drop:'yeu_dan_ha', biome:'Đông Hải' },
+  { id:'m_woodbear', name:'Mộc Giáp Hùng Binh', lvl:10, hp:260, atk:23, elem:'Mộc', exp:108, st:26, r:21, rig:'woodbear', c1:'#92400e', c2:'#d97706', acc:'#4ade80', drop:'thanh_linh_thao', biome:'Thanh Khê Cốc' },
+];
+
+const BOSS_DEFS = [
+  { id:'boss_wolf', name:'Hắc Phong Lang Vương', epithet:'Lôi Phong Chúa Tể · Hắc Phong Lĩnh', lvl:10, hp:1600, atk:36, elem:'Phong', exp:520, st:220, r:38, rig:'boss_wolf', x:4680, y:3320, dropBoss:'boss_lang', c1:'#334155', c2:'#67e8f9', acc:'#fbbf24' },
+  { id:'boss_serpent', name:'Bích Xà Nữ Hoàng', epithet:'Vạn Độc Chi Mẫu · Đầm Độc Nam Bộ', lvl:18, hp:3400, atk:58, elem:'Độc', exp:980, st:380, r:40, rig:'boss_serpent', x:6550, y:5980, dropBoss:'boss_xa', c1:'#15803d', c2:'#c084fc', acc:'#a3e635' },
+  { id:'boss_golem', name:'Hàn Tinh Cự Khôi', epithet:'Bắc Minh Thủ Hộ · Tuyết Nguyên', lvl:24, hp:5200, atk:76, elem:'Băng', exp:1450, st:490, r:42, rig:'boss_golem', x:7680, y:1520, dropBoss:'boss_khoi', c1:'#0284c7', c2:'#e0f2fe', acc:'#7dd3fc' },
+  { id:'boss_beholder', name:'Huyết Nhãn Ma Đồng', epithet:'Ác Mộng Ma Uyên · Tây Nam', lvl:28, hp:6800, atk:92, elem:'Ám', exp:1850, st:620, r:42, rig:'boss_beholder', x:1480, y:5780, dropBoss:'boss_mat', c1:'#991b1b', c2:'#fef08a', acc:'#f43f5e' },
+  { id:'boss_qilin', name:'Xích Hỏa Kỳ Lân', epithet:'Viêm Vương Thánh Thú · Xích Hỏa Sơn', lvl:32, hp:8600, atk:110, elem:'Hỏa', exp:2400, st:820, r:42, rig:'boss_qilin', x:9100, y:1150, dropBoss:'boss_kylan', c1:'#262121', c2:'#fb923c', acc:'#fde047' },
+  { id:'boss_dragon', name:'Cổ Ma Lôi Long', epithet:'Thiên Kiếp Ma Tổ · Đỉnh Vạn Yêu', lvl:40, hp:14500, atk:145, elem:'Lôi', exp:4200, st:1600, r:46, rig:'boss_dragon', x:5250, y:2480, dropBoss:'boss_malong', c1:'#3b0764', c2:'#c084fc', acc:'#fbbf24' },
+];
+
+// =========================================================================
+// 5. CONTINENT GEOGRAPHY (10800×7200) & PAINTERLY CACHE
+// =========================================================================
+const getCoastX = y => 8450 + Math.sin(y * 0.0011) * 320 + (y > 2600 && y < 3800 ? 640 : 0) - (y > 5400 ? 520 : 0);
+const getRiverY = x => x > 8450 ? 99999 : 4600 - Math.sin((x - 1600) * 0.00072) * 540 + Math.cos(x * 0.0012) * 180;
+const getIceRiverX = y => 7900 + Math.sin(y * 0.0016) * 260;
+const RIVER_HW = 88;
+const BRIDGES = [ { x: 5250, hw: 88 }, { x: 3500, hw: 76 }, { x: 6950, hw: 78 } ];
+const isOnBridge = (x, y) => BRIDGES.some(b => Math.abs(x - b.x) < b.hw && Math.abs(y - getRiverY(b.x)) < RIVER_HW + 56);
+const isOcean = (x, y) => dist(x, y, 9850, 6250) < 420 ? false : x > getCoastX(y);
+
+const ZONES = [
+  {id:'village',name:'Thanh Khê Thôn',sub:'Thôn tân thủ · An toàn',x:5250,y:4100,r:480,town:true},
+  {id:'market',name:'Thiên Nam Phường Thị',sub:'Thương hội · Đan Lư · Lò Rèn',x:5250,y:3650,r:380,town:true},
+  {id:'arena',name:'Vạn Tông Lôi Đài',sub:'Đại Hội Luận Kiếm PvP (C15+)',x:5250,y:4820,r:420,town:true},
+  {id:'hac_phong',name:'Hắc Phong Lĩnh',sub:'Boss: Hắc Phong Lang Vương',x:4680,y:3320,r:520},
+  {id:'van_yeu',name:'Đỉnh Vạn Yêu',sub:'Boss Cuối: Cổ Ma Lôi Long',x:5250,y:2480,r:560},
+  {id:'desert',name:'Đại Mạc Hoàng Sa',sub:'Sa mạc cát vàng Tây Bắc',x:3200,y:1750,r:1300},
+  {id:'north_cap',name:'Thiên Đô Hoàng Thành',sub:'Thành quách hoàng kim phương Bắc',x:6150,y:1680,r:950},
+  {id:'snow_ne',name:'Tuyết Nguyên Đông Bắc',sub:'Boss: Hàn Tinh Cự Khôi',x:7520,y:1320,r:820},
+  {id:'volcano',name:'Xích Hỏa Sơn',sub:'Boss: Xích Hỏa Kỳ Lân',x:9380,y:920,r:780},
+  {id:'indigo_sw',name:'Huyền Sơn Tuyết Đỉnh',sub:'Núi chàm sương mù Tây Nam',x:3050,y:4480,r:1050},
+  {id:'ma_uyen',name:'Ma Uyên Tây Nam',sub:'Boss: Huyết Nhãn Ma Đồng',x:1480,y:5780,r:820},
+  {id:'nam_hoang',name:'Đầm Độc Nam Bộ',sub:'Boss: Bích Xà Nữ Hoàng',x:6550,y:5680,r:880},
+  {id:'thanh_quang',name:'Phật Quang Sơn',sub:'Chùa sen vàng bờ Đông',x:7820,y:3580,r:620},
+  {id:'dong_hai',name:'Bán Đảo Đông Hải',sub:'Huyền Minh Hải Các',x:8460,y:4720,r:560},
+  {id:'bong_lai',name:'Bồng Lai Tiên Đảo',sub:'Hải đảo ngoài khơi Đông Nam',x:9850,y:6250,r:460},
+];
+
+let continentCanvas = null;
+function buildContinentMapCache(){
+  continentCanvas = document.createElement('canvas');
+  continentCanvas.width = 1080; continentCanvas.height = 720;
+  const c = continentCanvas.getContext('2d');
+  const og = c.createLinearGradient(700, 0, 1080, 720);
+  og.addColorStop(0, '#47a1a8'); og.addColorStop(0.5, '#2b7d91'); og.addColorStop(1, '#1a566b');
+  c.fillStyle = og; c.fillRect(0, 0, 1080, 720);
+
+  c.save();
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(getCoastX(0)*0.1, 0);
+  for (let y = 0; y <= 720; y += 16) c.lineTo(getCoastX(y*10)*0.1, y);
+  c.lineTo(0, 720); c.closePath(); c.clip();
+
+  c.fillStyle = '#5c734e'; c.fillRect(0, 0, 1080, 720);
+  const paintBiome = (x, y, r, col) => {
+    const g = c.createRadialGradient(x, y, r*0.15, x, y, r);
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  };
+  paintBiome(340, 170, 260, '#cfa05b');
+  paintBiome(615, 170, 190, '#d8c492');
+  paintBiome(752, 132, 170, '#c2d8f0');
+  paintBiome(938, 92,  160, '#c94128');
+  paintBiome(305, 448, 220, '#3e476e');
+  paintBiome(148, 578, 180, '#2a1d36');
+  paintBiome(655, 568, 170, '#365e3b');
+  paintBiome(782, 358, 130, '#8a9459');
+
+  // Winding Great River
+  c.strokeStyle = '#67d1e0'; c.lineWidth = 10; c.lineCap = 'round';
+  c.beginPath();
+  for (let x = 140; x <= 880; x += 20) {
+    const ry = getRiverY(x*10)*0.1;
+    x === 140 ? c.moveTo(x, ry) : c.lineTo(x, ry);
+  }
+  c.stroke();
+  // NE Ice River
+  c.strokeStyle = '#7dd3fc'; c.lineWidth = 9;
+  c.beginPath();
+  for (let y = 0; y <= 280; y += 16) {
+    const rx = getIceRiverX(y*10)*0.1;
+    y === 0 ? c.moveTo(rx, y) : c.lineTo(rx, y);
+  }
+  c.stroke();
+  c.strokeStyle = 'rgba(20,25,35,0.28)'; c.lineWidth = 2;
+  for (let i = 0; i < 42; i++) {
+    const mx = rand(80, 820), my = rand(60, 620);
+    c.beginPath(); c.moveTo(mx-22, my+10); c.lineTo(mx, my-12); c.lineTo(mx+22, my+10); c.stroke();
+  }
+  c.restore();
+
+  c.strokeStyle = 'rgba(240,248,255,0.55)'; c.lineWidth = 4;
+  c.beginPath();
+  for (let y = 0; y <= 720; y += 16) c.lineTo(getCoastX(y*10)*0.1, y);
+  c.stroke();
+
+  c.fillStyle = '#4e917d'; c.beginPath(); c.ellipse(985, 625, 48, 30, -0.3, 0, TAU); c.fill();
+  c.strokeStyle = '#e2f8f0'; c.lineWidth = 2.5; c.stroke();
+
+  c.fillStyle = 'rgba(255,255,255,0.16)';
+  [[200,320,120],[480,280,100],[720,220,90],[360,520,130],[820,560,110]].forEach(([x,y,r])=>{
+    c.beginPath(); c.ellipse(x, y, r, r*0.35, 0, 0, TAU); c.fill();
+  });
+
+  Object.values(SECTS).forEach(s => {
+    const sx = s.x*0.1, sy = s.y*0.1;
+    c.save(); c.translate(sx, sy);
+    if (s.icon === 'lotus') { c.fillStyle='#fbbf24'; c.beginPath(); c.arc(0,-6,11,0,TAU); c.fill(); c.fillStyle='#fef08a'; c.beginPath(); c.ellipse(0,4,15,6,0,0,TAU); c.fill(); }
+    else if (s.icon === 'tower') { c.fillStyle='#38bdf8'; c.beginPath(); c.moveTo(-7,8); c.lineTo(0,-14); c.lineTo(7,8); c.closePath(); c.fill(); }
+    else if (s.icon === 'volcano') { c.fillStyle='#4ade80'; c.beginPath(); c.arc(0,0,10,0,TAU); c.fill(); c.strokeStyle='#fb7185'; c.lineWidth=2.5; c.stroke(); }
+    else if (s.icon === 'fortress') { c.fillStyle='#cbd5e1'; c.beginPath(); c.arc(0,0,11,0,TAU); c.fill(); c.fillStyle=s.color; c.beginPath(); c.arc(0,0,5,0,TAU); c.fill(); }
+    else { c.fillStyle=s.color; c.fillRect(-9,-7,18,14); }
+    c.fillStyle='#111'; c.font='bold 9px "Be Vietnam Pro"'; c.textAlign='center';
+    c.fillText(s.name, 1, 21);
+    c.fillStyle='#fef3c7'; c.fillText(s.name, 0, 20);
+    c.restore();
+  });
 }
 
-initUniverse();
-loop(0);
-</script>
-</body>
-</html>
+// =========================================================================
+// 6. WEB AUDIO SYNTH
+// =========================================================================
+const Sound = {
+  ctx:null, muted:false,
+  init(){ if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) this.ctx=new AC(); } if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); },
+  toggle(){ this.muted=!this.muted; return !this.muted; },
+  tone(f,d,t='sine',v=0.05,sl=0){
+    if(this.muted||!this.ctx) return;
+    try{ const n=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+      o.type=t; o.frequency.setValueAtTime(f,n); if(sl) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),n+d);
+      g.gain.setValueAtTime(v,n); g.gain.exponentialRampToValueAtTime(0.0001,n+d);
+      o.connect(g); g.connect(this.ctx.destination); o.start(n); o.stop(n+d);
+    }catch(e){}
+  },
+  swing(){ this.tone(240,0.12,'triangle',0.045,-120); },
+  hit(c){ this.tone(c?520:270,0.11,'sawtooth',c?0.065:0.04,-140); },
+  pick(){ this.tone(587,0.09,'sine',0.05); setTimeout(()=>this.tone(880,0.12,'sine',0.04),60); },
+  rare(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,0.22,'triangle',0.055),i*70)); },
+  thunder(){ this.tone(95,0.65,'sawtooth',0.09,-55); },
+  roar(){ this.tone(130,0.7,'sawtooth',0.09,-70); setTimeout(()=>this.tone(85,0.55,'triangle',0.08,-30),120); },
+  gong(){ [196,293,392].forEach((f,i)=>setTimeout(()=>this.tone(f,0.9,'triangle',0.06),i*55)); },
+};
+
+// =========================================================================
+// 7. ACCOUNTS & PERSISTENCE
+// =========================================================================
+const STORE = 'vtk_12sects_cel_v2';
+let currentAcc = null, currentSlot = 0;
+const loadAccs = () => { try { return JSON.parse(localStorage.getItem(STORE)||'{}'); } catch(e){ return {}; } };
+const saveAccs = a => { try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} };
+function saveGame(silent=false){
+  if(!currentAcc||!state.player) return;
+  const a=loadAccs(); if(!a[currentAcc]) return;
+  a[currentAcc].chars[currentSlot] = JSON.parse(JSON.stringify(state.player));
+  saveAccs(a);
+  if(!silent) toast('💾 Đã lưu tiến trình tu tiên!','#4ade80');
+}
+
+// =========================================================================
+// 8. GEMINI API + SMART FALLBACK
+// =========================================================================
+async function callGemini(sys, text, retries=1) {
+  const apiKey = "";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  for(let i=0;i<=retries;i++){
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}],systemInstruction:{parts:[{text:sys}]}})});
+      if(!r.ok) throw new Error(r.status);
+      const j=await r.json();
+      const out=j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if(out) return out;
+    }catch(e){ if(i===retries) return null; await new Promise(res=>setTimeout(res,600)); }
+  }
+  return null;
+}
+
+// =========================================================================
+// 9. CEL-SHADED BOLD-OUTLINE MONSTER & BOSS RIG ENGINE (WITH ANIM STATES!)
+// =========================================================================
+function drawGlintStar(ctx, x, y, r, col='#fef08a') {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = col;
+  ctx.beginPath();
+  for (let i=0; i<8; i++) {
+    const a = i * Math.PI/4, rad = i%2===0 ? r : r*0.28;
+    i===0 ? ctx.moveTo(Math.cos(a)*rad, Math.sin(a)*rad) : ctx.lineTo(Math.cos(a)*rad, Math.sin(a)*rad);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function drawCelRig(ctx, x, y, def, opt={}) {
+  const t = opt.time || 0, anim = opt.anim || 'idle', prog = opt.prog || 0;
+  const sc = opt.scale || 1, facing = opt.facing || 1;
+  const hurt = anim === 'hurt', tele = anim === 'telegraph', atk = anim === 'attack', roar = anim === 'roar';
+  const c1 = hurt ? '#ffffff' : (def.c1 || '#475569');
+  const c2 = hurt ? '#fecaca' : (def.c2 || '#fde68a');
+  const acc = hurt ? '#ffffff' : (def.acc || '#fb7185');
+  const isBoss = !!def.boss || String(def.rig||'').startsWith('boss_');
+
+  const bob = anim === 'move' ? Math.abs(Math.sin(t*11)) * -6 : Math.sin(t*3.2) * 2.6;
+  const squashX = hurt ? 1.18 : tele ? 1.1 : roar ? 1.06 : 1 + Math.sin(t*3.2)*0.025;
+  const squashY = hurt ? 0.82 : tele ? 0.9 : roar ? 1.12 : 1 - Math.sin(t*3.2)*0.025;
+  const lean = tele ? -0.18 : atk ? 0.28 : 0;
+  const limbSw = anim === 'move' ? Math.sin(t*11)*0.45 : Math.sin(t*2.5)*0.08;
+
+  ctx.save(); ctx.translate(x, y);
+  // Contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath(); ctx.ellipse(0, 6, def.r * 1.1 * sc, def.r * 0.42 * sc, 0, 0, TAU); ctx.fill();
+
+  // Boss Phase 2 / Entrance aura ring
+  if (isBoss && (opt.phase2 || anim === 'entrance')) {
+    ctx.save(); ctx.rotate(t * 1.8);
+    ctx.strokeStyle = opt.phase2 ? 'rgba(244,63,94,0.85)' : 'rgba(250,204,21,0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 2, def.r*1.55*sc, def.r*0.65*sc, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.scale(facing * sc * squashX, sc * squashY);
+  ctx.rotate(lean);
+  ctx.translate(0, bob);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = isBoss ? 3.8 : 2.8;
+
+  const r = def.r;
+  const rig = def.rig || 'boar';
+
+  if (rig === 'beholder' || rig === 'boss_beholder') {
+    // Eyestalks
+    const n = rig === 'boss_beholder' ? 8 : 6;
+    for (let i=0; i<n; i++) {
+      const a = -Math.PI*0.95 + (i/(n-1))*Math.PI*0.9 + Math.sin(t*4+i)*0.12;
+      const sx = Math.cos(a)*r*1.25, sy = -r*0.9 + Math.sin(a)*r*1.1;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a)*r*0.6, -r*0.9+Math.sin(a)*r*0.5); ctx.quadraticCurveTo(sx*0.9, sy-10, sx, sy); ctx.stroke();
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(sx, sy, isBoss?9:6.5, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(sx+1, sy, isBoss?4.5:3, 0, TAU); ctx.fill();
+    }
+    // Orb Body
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, -r*0.9, r*0.95, 0, TAU); ctx.fill(); ctx.stroke();
+    // Rim highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-r*0.1, -r*0.95, r*0.72, Math.PI*1.1, Math.PI*1.7); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = isBoss ? 3.8 : 2.8;
+    // Giant Eye
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(4, -r*0.98, r*0.48, r*0.36, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tele ? '#ef4444' : INK;
+    ctx.beginPath(); ctx.ellipse(6, -r*0.98, tele?r*0.16:r*0.1, r*0.26, 0, 0, TAU); ctx.fill();
+    // Fang mouth
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(2, -r*0.48, r*0.35, 0, Math.PI); ctx.fill(); ctx.stroke();
+    if (tele || atk) drawGlintStar(ctx, 8, -r*0.98, tele?16:22, '#f43f5e');
+  } else if (rig === 'boss_dragon') {
+    // Huge Wings
+    const flap = Math.sin(t*(roar?12:5)) * 18;
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.moveTo(-10,-30); ctx.lineTo(-r*1.9,-r*1.6+flap); ctx.lineTo(-r*1.3,-r*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10,-30); ctx.lineTo(r*1.9,-r*1.6+flap); ctx.lineTo(r*1.3,-r*0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Torso
+    ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.ellipse(0, -r*0.8, r*0.85, r*0.72, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    // Head & Lightning Horns
+    const hy = roar ? -r*1.75 : -r*1.52;
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(6, hy, r*0.52, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = acc;
+    ctx.beginPath(); ctx.moveTo(-10,hy-14); ctx.lineTo(-28,hy-44); ctx.lineTo(0,hy-18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14,hy-14); ctx.lineTo(32,hy-44); ctx.lineTo(18,hy-8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(10, hy-5, 9, 5);
+    if (tele) drawGlintStar(ctx, 20, hy, 20, '#e9d5ff');
+  } else if (rig === 'boss_serpent' || rig === 'naga') {
+    // Coiled tail
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.ellipse(0, -8, r*1.15, r*0.42, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-4, -22, r*0.85, r*0.36, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    // Hooded upper body
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.moveTo(-r*0.55,-24); ctx.quadraticCurveTo(-r*0.9,-r*1.4,0,-r*1.55); ctx.quadraticCurveTo(r*0.9,-r*1.4,r*0.55,-24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(0, -r*1.25, r*0.38, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-6, -r*1.3, 4, 0, TAU); ctx.arc(8, -r*1.3, 4, 0, TAU); ctx.fill();
+    if (rig === 'naga') {
+      ctx.save(); ctx.translate(r*0.6, -r*0.9); ctx.rotate(tele?-1.1:atk?1.2:limbSw);
+      ctx.fillStyle='#e2e8f0'; ctx.fillRect(-3,-28,6,28); ctx.strokeRect(-3,-28,6,28); ctx.restore();
+    }
+    if (tele) drawGlintStar(ctx, 0, -r*1.65, 16, '#a3e635');
+  } else if (rig === 'boss_qilin' || rig === 'boss_wolf') {
+    // Quadruped Body
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, -r*0.65, r*0.98, r*0.58, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    // Mane / Flames
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(r*0.48, -r*1.05, r*0.48, 0, TAU); ctx.fill(); ctx.stroke();
+    // Horns
+    ctx.fillStyle = acc;
+    ctx.beginPath(); ctx.moveTo(r*0.35,-r*1.4); ctx.lineTo(r*0.18,-r*1.95); ctx.lineTo(r*0.55,-r*1.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Glowing eye
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(r*0.68, -r*1.1, 4.5, 0, TAU); ctx.fill();
+    // Legs
+    ctx.fillStyle = c1;
+    ctx.fillRect(-r*0.62, -r*0.35+limbSw*8, 12, r*0.45); ctx.strokeRect(-r*0.62, -r*0.35+limbSw*8, 12, r*0.45);
+    ctx.fillRect(r*0.32, -r*0.35-limbSw*8, 12, r*0.45); ctx.strokeRect(r*0.32, -r*0.35-limbSw*8, 12, r*0.45);
+    if (tele) drawGlintStar(ctx, r*0.8, -r*1.2, 18, c2);
+  } else {
+    // Bipedal / Golem / Boar / Knight / Crow / Treant / Beetle articulated cel-shaded rig
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.roundRect(-r*0.72, -r*1.38, r*1.44, r*1.22, r*0.4); ctx.fill(); ctx.stroke();
+    // Belly patch
+    ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.ellipse(2, -r*0.68, r*0.42, r*0.36, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    // Belt / Armor accent
+    ctx.fillStyle = acc; ctx.fillRect(-r*0.68, -r*0.48, r*1.36, 7); ctx.strokeRect(-r*0.68, -r*0.48, r*1.36, 7);
+    // Head / Horns / Hat
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, -r*1.48, r*0.52, 0, TAU); ctx.fill(); ctx.stroke();
+    // Eyes
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r*0.18, -r*1.5, r*0.12, 0, TAU); ctx.arc(r*0.2, -r*1.5, r*0.12, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-r*0.15, -r*1.5, r*0.055, 0, TAU); ctx.arc(r*0.23, -r*1.5, r*0.055, 0, TAU); ctx.fill();
+    // Articulated weapon arm
+    ctx.save(); ctx.translate(r*0.72, -r*0.98);
+    ctx.rotate(tele ? -1.35 : atk ? 1.25 : roar ? -0.9 : limbSw);
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, r*0.26, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-3, -r*1.0, 6, r*0.95); ctx.strokeRect(-3, -r*1.0, 6, r*0.95);
+    if (tele) drawGlintStar(ctx, 0, -r*1.05, 13, '#fef08a');
+    ctx.restore();
+    // Smear arc during attack
+    if (atk) {
+      ctx.save(); ctx.strokeStyle = c2; ctx.lineWidth = 7; ctx.globalAlpha = 0.8;
+      ctx.beginPath(); ctx.arc(r*0.2, -r*0.9, r*1.25, -1.1, 0.9); ctx.stroke(); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+// =========================================================================
+// 10. PLAYER CHARACTER DRAWING (4-VIEW + 5-STAT BODY TRANSFORMATIONS!)
+// =========================================================================
+function drawElderPortrait(cEl, t){
+  const c=cEl.getContext('2d'), w=cEl.width, h=cEl.height;
+  c.clearRect(0,0,w,h);
+  const g=c.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);
+  g.addColorStop(0,'rgba(78,202,160,0.45)'); g.addColorStop(1,'rgba(10,20,24,0.95)');
+  c.fillStyle=g; c.fillRect(0,0,w,h);
+  const by=Math.sin(t*3)*1.2;
+  c.fillStyle='#e2f5f0'; c.beginPath(); c.arc(w/2,h*0.42+by,8.5,0,TAU); c.fill();
+  c.beginPath(); c.moveTo(w/2-6,h*0.48+by); c.lineTo(w/2,h*0.74+by); c.lineTo(w/2+6,h*0.48+by); c.closePath(); c.fill();
+  c.fillStyle='#4ecaa0'; c.fillRect(w/2-4,h*0.4+by,2.5,2); c.fillRect(w/2+1.5,h*0.4+by,2.5,2);
+}
+
+function drawXianCharacter(ctx, x, y, opt){
+  const sc=opt.scale||1, t=opt.time||0, sw=opt.swingT||0, mv=!!opt.moving;
+  const st=opt.stats||{str:10,int:10,agi:10,con:10,wil:10};
+  const mode=opt.angleMode??3;
+  const flip=mode===1?1:(opt.flipX?-1:1);
+  const strT=st.str>=80?4:st.str>=50?3:st.str>=30?2:st.str>=15?1:0;
+  const intT=st.int>=50?3:st.int>=30?2:st.int>=15?1:0;
+  const agiT=st.agi>=50?3:st.agi>=30?2:st.agi>=15?1:0;
+  const conT=st.con>=50?3:st.con>=30?2:st.con>=15?1:0;
+  const wilT=st.wil>=50?3:st.wil>=30?2:st.wil>=15?1:0;
+
+  const pal=opt.sectId&&SECTS[opt.sectId]
+    ?{main:SECTS[opt.sectId].robe,sub:'#f1ece0',trim:SECTS[opt.sectId].trim,accent:SECTS[opt.sectId].color}
+    :(ROBE_PALETTES[opt.robeIdx||0]||ROBE_PALETTES[0]);
+  const hairCol=(HAIR_COLORS[opt.hairCol||0]||HAIR_COLORS[0]).c;
+  const shW=11+(strT>=1?2.5:0)+(strT>=2?2.2:0)+(opt.gender==='F'?-1.4:0);
+
+  ctx.save(); ctx.translate(x,y);
+  const flyY = opt.flying ? -18 + Math.sin(t*5)*3 : 0;
+  ctx.fillStyle='rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(0,4,opt.flying?10:14,opt.flying?4:6,0,0,TAU); ctx.fill();
+  ctx.translate(0, flyY);
+  if (opt.flying) {
+    ctx.save(); ctx.fillStyle='#bae6fd'; ctx.shadowColor='#38bdf8'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.moveTo(-26,4); ctx.lineTo(28,0); ctx.lineTo(-26,-4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.scale(sc, sc);
+  if (intT >= 2) { ctx.save(); ctx.translate(0,-20); ctx.rotate(t*0.9); ctx.strokeStyle='rgba(103,232,249,0.6)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,0,26,0,TAU); ctx.stroke(); ctx.restore(); }
+  if (conT >= 2) { ctx.strokeStyle=conT>=3?'rgba(250,204,21,0.65)':'rgba(78,202,160,0.48)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(0,-19,20,27,0,0,TAU); ctx.stroke(); }
+  ctx.strokeStyle=opt.auraColor||'rgba(110,225,205,0.42)'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.ellipse(0,2,16+Math.sin(t*3)*2,7,0,t*1.6,t*1.6+Math.PI*1.4); ctx.stroke();
+
+  const bob=mv?Math.sin(t*13)*2:Math.sin(t*2.4)*0.8, leg=mv?Math.sin(t*13)*4.5:0;
+  ctx.save(); ctx.scale(flip,1);
+  ctx.strokeStyle=pal.accent; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-2,-32+bob); ctx.quadraticCurveTo(-12-(agiT*2),-22+bob,-14-(agiT*3),-12+bob+Math.sin(t*5)*3); ctx.stroke();
+  ctx.fillStyle='#2b2623'; ctx.fillRect(-6,-9+leg*0.4,4.5,11); ctx.fillRect(1.5,-9-leg*0.4,4.5,11);
+  ctx.fillStyle=pal.main;
+  ctx.beginPath(); ctx.moveTo(-shW+2,-18+bob); ctx.lineTo(shW-2,-18+bob); ctx.lineTo(shW+1,-3+bob); ctx.lineTo(-shW-2,-3+bob); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=pal.sub; ctx.beginPath(); ctx.moveTo(-4,-18+bob); ctx.lineTo(4,-18+bob); ctx.lineTo(5,-3+bob); ctx.lineTo(-5,-3+bob); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=pal.main; ctx.beginPath(); ctx.roundRect(-shW,-32+bob,shW*2,16,4); ctx.fill();
+  ctx.fillStyle=pal.trim; ctx.fillRect(-shW+1,-19+bob,(shW-1)*2,3);
+  ctx.fillStyle='#4ecaa0'; ctx.beginPath(); ctx.arc(-shW+2,-14.5+bob,2.6,0,TAU); ctx.arc(-shW+2,-11+bob,3.4,0,TAU); ctx.fill();
+  ctx.fillStyle='#c4a36e'; ctx.beginPath(); ctx.roundRect(shW-5,-15+bob,6,7,2); ctx.fill();
+  if (strT >= 2) { ctx.fillStyle=strT>=3?'#d4af37':'#a87c4f'; ctx.beginPath(); ctx.arc(-shW+1,-29+bob,4.2,Math.PI,0); ctx.fill(); ctx.beginPath(); ctx.arc(shW-1,-29+bob,4.2,Math.PI,0); ctx.fill(); }
+  const hy=-41+bob;
+  ctx.fillStyle='#edd2b8'; ctx.beginPath(); ctx.arc(0,hy,8.2,0,TAU); ctx.fill();
+  if (mode!==2) {
+    ctx.fillStyle=wilT>=2?'#fde047':'#1b1d24';
+    if(mode===1){ ctx.beginPath(); ctx.arc(3.5,hy+0.5,1.3,0,TAU); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(-2.8,hy+0.5,1.2,0,TAU); ctx.arc(2.8,hy+0.5,1.2,0,TAU); ctx.fill(); }
+    if (wilT >= 1) { ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.moveTo(0,hy-5.5); ctx.lineTo(1.8,hy-3); ctx.lineTo(0,hy-1); ctx.lineTo(-1.8,hy-3); ctx.closePath(); ctx.fill(); }
+  }
+  ctx.fillStyle=hairCol; ctx.beginPath(); ctx.arc(0,hy-2,8.5,Math.PI,TAU); ctx.fill();
+  const hs=opt.hair||0;
+  if (hs===0) { ctx.beginPath(); ctx.arc(0,hy-10,4.2,0,TAU); ctx.fill(); ctx.strokeStyle='#c89b60'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(-6,hy-10); ctx.lineTo(6,hy-10); ctx.stroke(); }
+  else if (hs===1) { ctx.beginPath(); ctx.moveTo(-3,hy-9); ctx.lineTo(3,hy-9); ctx.lineTo(9,hy+5); ctx.lineTo(1,hy+1); ctx.closePath(); ctx.fill(); }
+  else if (hs===2) { ctx.beginPath(); ctx.moveTo(-8,hy-2); ctx.quadraticCurveTo(-11,hy+14,-6,hy+19); ctx.lineTo(6,hy+19); ctx.quadraticCurveTo(11,hy+14,8,hy-2); ctx.closePath(); ctx.fill(); }
+  else if (hs===3) { ctx.fillStyle='#e5c36c'; ctx.fillRect(-4,hy-13,8,6); }
+  else if (hs===4) { ctx.beginPath(); ctx.arc(-7,hy-8,3.6,0,TAU); ctx.arc(7,hy-8,3.6,0,TAU); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(-7,hy-2); ctx.lineTo(-10,hy+15); ctx.lineTo(10,hy+15); ctx.lineTo(7,hy-2); ctx.closePath(); ctx.fill(); }
+  ctx.save();
+  if (sw>0.02 || mode===0) { ctx.translate(shW-1,-22+bob); ctx.rotate(sw>0.02?(-1.5+sw*3.0):0.6); }
+  else { ctx.translate(0,-24+bob); ctx.rotate(-0.65); }
+  drawWeaponIcon(ctx, ITEMS[opt.weaponId]?.wtype||'sword', ITEMS[opt.weaponId]?.r||0, strT>=2?5:0);
+  ctx.restore();
+  ctx.restore(); ctx.restore();
+}
+
+function drawWeaponIcon(ctx, wtype, rarity, enh){
+  const col=(RARITY[rarity]||RARITY[0]).color;
+  ctx.save(); if(enh>=4){ctx.shadowColor=col;ctx.shadowBlur=10;}
+  if(wtype==='sword'){ ctx.fillStyle='#4e3b2d'; ctx.fillRect(-1.5,0,3,7); ctx.fillStyle='#d4af37'; ctx.fillRect(-5,-1.5,10,2.5); ctx.fillStyle=rarity>=1?col:'#d6dce2'; ctx.beginPath(); ctx.moveTo(-2,-1.5); ctx.lineTo(0,-29); ctx.lineTo(2,-1.5); ctx.closePath(); ctx.fill(); }
+  else if(wtype==='blade'){ ctx.fillStyle='#3b2b20'; ctx.fillRect(-2,0,4,8); ctx.fillStyle=rarity>=1?col:'#cbd5e1'; ctx.beginPath(); ctx.moveTo(-3,0); ctx.lineTo(-5,-24); ctx.lineTo(4,-32); ctx.lineTo(5,-2); ctx.closePath(); ctx.fill(); }
+  else if(wtype==='spear'){ ctx.fillStyle='#6e4e2e'; ctx.fillRect(-1.5,-28,3,38); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-3.5,-28); ctx.lineTo(0,-42); ctx.lineTo(3.5,-28); ctx.closePath(); ctx.fill(); }
+  else if(wtype==='fan'){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,15,-Math.PI*0.82,-Math.PI*0.18); ctx.closePath(); ctx.fill(); }
+  else if(wtype==='staff'){ ctx.fillStyle='#5c4028'; ctx.fillRect(-2,-26,4,34); ctx.fillStyle='#4ade80'; ctx.beginPath(); ctx.arc(0,-28,5,0,TAU); ctx.fill(); }
+  else if(wtype==='bow'){ ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,-14,14,-Math.PI*0.6,Math.PI*0.6); ctx.stroke(); }
+  else { ctx.fillStyle=col; ctx.beginPath(); ctx.arc(0,-8,6,0,TAU); ctx.fill(); }
+  ctx.restore();
+}
+
+// =========================================================================
+// 11. GAME STATE & WORLD BUILD
+// =========================================================================
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+let viewW=window.innerWidth, viewH=window.innerHeight;
+function resize(){ const d=Math.min(devicePixelRatio||1,2); viewW=innerWidth; viewH=innerHeight; canvas.width=Math.floor(viewW*d); canvas.height=Math.floor(viewH*d); ctx.setTransform(d,0,0,d,0,0); }
+addEventListener('resize', resize); resize();
+
+const state = {
+  running:false, time:0, dayTime:0.22, shake:0, hitstop:0,
+  camX:5250, camY:4100, zoneId:'village', guideOn:true, guideTarget:null,
+  bossIntro:null,
+  player:null, props:[], npcs:[], rivals:[], enemies:[],
+  gatherables:[], chests:[], steles:[], springs:[], lootDrops:[],
+  projectiles:[], effects:[], dangerZones:[], floatTexts:[],
+  arena:null, keys:{}, mouseX:0, mouseY:0, mouseDown:false, nearest:null, lastTick:0,
+};
+
+function rollSpiritRoot(){
+  const r=Math.random();
+  if(r<0.28) return {tier:'Ngũ Hành Tạp Linh Căn',mult:0.72,desc:'Kiểu Hàn Lập: tăng tu vi chậm, nhưng rất dễ Kiêm Tu nhiều tông môn!'};
+  if(r<0.55) return {tier:'Tứ Linh Căn',mult:0.84,desc:'Tu vi -16%, giảm điều kiện gia nhập tông môn.'};
+  if(r<0.78) return {tier:'Tam Linh Căn',mult:1.0,desc:'Tốc độ tu luyện & Kiêm Tu cân bằng.'};
+  if(r<0.92) return {tier:'Song Linh Căn',mult:1.28,desc:'Tu vi +28%, sát thương nguyên tố +10%.'};
+  const e=['Lôi','Băng','Phong','Ám','Kim','Hỏa'][randInt(0,5)];
+  return {tier:`Thiên / Dị Linh Căn (${e})`,mult:1.52,desc:`Tu vi +52%, sát thương ${e} +22%, Thiên Kiếp mạnh hơn!`};
+}
+
+function createPlayer(opt){
+  const orig = ORIGINS.find(o=>o.id===opt.originId)||ORIGINS[0];
+  const st = {str:10,agi:10,int:10,con:10,wil:10};
+  Object.entries(orig.bonus||{}).forEach(([k,v])=>st[k]+=v);
+  const inv = { [opt.startWeapon||'w_thiet_kiem']:1, hoi_xuan_dan:6, thanh_tam_dan:2, pha_cam_phu:1, thanh_linh_thao:3, thiet_tinh:3 };
+  Object.entries(orig.items||{}).forEach(([k,v])=>inv[k]=(inv[k]||0)+v);
+  return {
+    name:opt.name||'Hàn Lập', gender:opt.gender||'M', hair:opt.hair||0, hairCol:opt.hairCol||0,
+    face:opt.face||0, robeIdx:opt.robeIdx||0, originId:orig.id, root:opt.root||rollSpiritRoot(),
+    x:5250, y:4120, vx:0, vy:0, flipX:false, flying:false,
+    level:1, exp:0, expNeed:100, realmIdx:0, realmStage:1, unspent:0, stats:st,
+    hp:220, mp:120, tox:0, stones:90+(orig.stones||0), rep:0,
+    sects:[], activeSect:null, talents:[], inv,
+    equippedWeapon:opt.startWeapon||'w_thiet_kiem', equippedArmor:null, enhance:{},
+    learned:['tram_sat','khi_nhan','ne_than_phap','van_khi_pham'],
+    skillLv:{tram_sat:1,khi_nhan:1,ne_than_phap:1,van_khi_pham:1},
+    hotbar:['tram_sat','khi_nhan','ne_than_phap','van_khi_pham',null],
+    cds:{}, pet:null, arenaWon:false, seenBosses:[],
+    quests:{
+      q_herb:{title:'Thu thập 3 Thanh Linh Thảo',prog:0,need:3,done:false},
+      q_arena:{title:'Đạt C15 & thắng Đại Hội Lôi Đài',prog:0,need:1,done:false},
+      q_dragon:{title:'Hạ gục Cổ Ma Lôi Long',prog:0,need:1,done:false},
+    },
+    swingT:0, atkCd:0, bubble:null, elderBubble:null,
+  };
+}
+
+function calcDerived(p){
+  const s=p.stats, rM=1+p.realmIdx*0.48+(p.realmStage-1)*0.08;
+  const w=ITEMS[p.equippedWeapon]||ITEMS.w_thiet_kiem;
+  const a=p.equippedArmor?ITEMS[p.equippedArmor]:null;
+  const enh=p.enhance[p.equippedWeapon]||0;
+  const maxHp=Math.round((130+s.str*8+s.con*10+p.level*16+(a?.hp||0))*rM*(p.tox>=50?0.88:1));
+  const maxMp=Math.round((65+s.int*10+p.level*7)*rM);
+  const atk=Math.round(((w.atk||12)*(1+enh*0.14)+s.str*2.1)*rM);
+  const mag=Math.round(((w.atk||12)*0.9+s.int*3.0)*rM);
+  const def=Math.round((s.str*0.8+s.con*1.6+(a?.def||0)+p.level)*rM);
+  const crit=clamp(0.06+s.wil*0.006,0.05,0.8);
+  const spd=clamp(185+s.agi*2.5,150,390)*(p.flying?1.75:1);
+  return {maxHp,maxMp,atk,mag,def,crit,spd,w};
+}
+
+function resolveCol(x, y, rad, ignoreFly=false){
+  let nx=clamp(x,90,W_WIDTH-90), ny=clamp(y,90,W_HEIGHT-90);
+  if (ignoreFly || !state.player?.flying) {
+    if (isOcean(nx, ny)) nx = getCoastX(ny) - rad - 4;
+    if (!isOnBridge(nx,ny)) {
+      const ry=getRiverY(nx), dy=ny-ry;
+      if (Math.abs(dy)<RIVER_HW+rad-12) ny=ry+Math.sign(dy||1)*(RIVER_HW+rad-12);
+    }
+    for (const pr of state.props) {
+      if (!pr.solidR) continue;
+      const dx=nx-pr.x, dy=ny-pr.y, md=rad+pr.solidR, d2=dx*dx+dy*dy;
+      if (d2<md*md) { const d=Math.sqrt(d2)||0.01; nx=pr.x+(dx/d)*md; ny=pr.y+(dy/d)*md; }
+    }
+  }
+  return {x:nx,y:ny};
+}
+
+function buildWorld(){
+  state.props=[];
+  const addP=(kind,x,y,sr,cr=0,lbl='')=>state.props.push({kind,x,y,solidR:sr,canopyR:cr,lbl,sw:rand(0,TAU)});
+  [[5080,3980,'Dân Cư'],[5420,3980,'Y Quán'],[5080,4240,'Lò Rèn'],[5080,3550,'Thương Hội'],[5420,3550,'Khách Điếm']].forEach(h=>addP('house',h[0],h[1],56,74,h[2]));
+  Object.values(SECTS).forEach(s=>{
+    addP('gate',s.x,s.y+155,0,0,s.name);
+    addP('house',s.x,s.y-120,62,80,'Đại Điện');
+    addP('lantern',s.x-90,s.y+160,8); addP('lantern',s.x+90,s.y+160,8);
+  });
+  for(let i=0;i<380;i++){
+    const x=rand(200,W_WIDTH-200), y=rand(200,W_HEIGHT-200);
+    if(isOcean(x,y)||Math.abs(y-getRiverY(x))<RIVER_HW+50) continue;
+    if(ZONES.some(z=>z.town&&dist(x,y,z.x,z.y)<260)) continue;
+    const r=Math.random();
+    const k=x>8600&&y<1800?'burnt':x>6600&&y<2200?'ice_pine':x<4200&&y<2600?'cactus':r<0.3?'peach':r<0.65?'pine':r<0.85?'bamboo':'rock';
+    addP(k,x,y,13,38);
+  }
+
+  state.npcs=[
+    {id:'n_chief',name:'Trưởng Thôn',x:5210,y:4060,c:'#eab308',kind:'quest'},
+    {id:'n_doc',name:'Dược Sư / Lò Đan',x:5370,y:4080,c:'#4ade80',kind:'alchemy'},
+    {id:'n_smith',name:'Thợ Rèn',x:5160,y:4180,c:'#fb7185',kind:'forge'},
+    {id:'n_arena',name:'Trụ Báo Danh Đại Hội',x:5250,y:4820,c:'#f43f5e',kind:'arena'},
+    ...Object.values(SECTS).map(s=>({id:'ns_'+s.id,sectId:s.id,name:s.leader,x:s.x,y:s.y,c:s.color,kind:'sect'})),
+  ];
+
+  const rv=[
+    ['r1','Lâm Phong','thien_kiem','Kim',16,6050,1850,30],
+    ['r2','Tô Thanh Tuyết','huyen_bang','Băng',18,3250,4320,40],
+    ['r3','Diệp Đan','hoang_duoc','Mộc',10,5500,4250,45],
+    ['r4','Viêm Bá','phan_thien','Hỏa',22,9000,1150,20],
+    ['r5','Thạch Cương','huyen_nhac','Thổ',14,4850,3100,35],
+    ['r6','Lý Hàn',null,'Kim',7,5340,3820,25],
+    ['r7','Hắc Nha','u_minh','Ám',26,1800,5600,10],
+    ['r8','Tiểu Linh Nhi','bong_lai','Mộc',9,5420,4180,60],
+    ['r9','Huệ Minh','phat_quang','Quang',20,7650,3750,30],
+    ['r10','Độc Cô Dạ','van_doc','Độc',19,6350,5520,15],
+  ];
+  state.rivals=rv.map(a=>({id:a[0],name:a[1],sectId:a[2],elem:a[3],lvl:a[4],x:a[5],y:a[6],homeX:a[5],homeY:a[6],aff:a[7],hp:220+a[4]*40,maxHp:220+a[4]*40,atk:12+a[4]*3,flipX:false,dueling:false,atkCd:0,swingT:0,bubble:null}));
+
+  state.gatherables=[];
+  for(let i=0;i<110;i++){
+    const x=rand(300,8200), y=rand(300,6700);
+    if(isOcean(x,y)) continue;
+    const pool=y<2000&&x>6800?['huyen_bang_hoa','han_thiet']:y<1600&&x>8400?['xich_diem_qua','huyen_kim']:['thanh_linh_thao','thiet_tinh','nhan_sam','doc_tam_lien'];
+    state.gatherables.push({id:'g_'+i,x,y,item:pool[randInt(0,pool.length-1)],resp:0});
+  }
+  state.chests = Array.from({length:18},(_,i)=>({id:'ch_'+i,x:rand(600,8100),y:rand(600,6500),r:i%6,locked:i%2===0,opened:false}));
+  state.steles = Array.from({length:12},(_,i)=>({id:'st_'+i,x:rand(600,8100),y:rand(600,6500),used:false}));
+
+  // Spawn Cel-Shaded Monsters (including right outside Thanh Khê Thôn!) + 6 Bosses
+  state.enemies=[];
+  for(let i=0;i<12;i++){
+    const def=MONSTER_DEFS[i%4];
+    const a=rand(0,TAU), d=rand(240,560);
+    state.enemies.push(mkEnemy(def,5250+Math.cos(a)*d,4100+Math.sin(a)*d,'st_'+i));
+  }
+  for(let i=0;i<36;i++){
+    const def=MONSTER_DEFS[randInt(0,MONSTER_DEFS.length-1)];
+    const x=rand(600,8200), y=rand(600,6400);
+    if(isOcean(x,y)||ZONES.some(z=>z.town&&dist(x,y,z.x,z.y)<280)) continue;
+    state.enemies.push(mkEnemy(def,x,y,'m_'+i));
+  }
+  BOSS_DEFS.forEach((b,i)=>state.enemies.push(mkEnemy({...b,boss:true},b.x,b.y,'B'+i)));
+}
+
+function mkEnemy(def,x,y,id){
+  return {
+    id,defId:def.id,name:def.name,epithet:def.epithet||'',lvl:def.lvl,elem:def.elem,
+    rig:def.rig,c1:def.c1,c2:def.c2,acc:def.acc,r:def.r,
+    x,y,homeX:x,homeY:y,hp:def.hp,maxHp:def.hp,atk:def.atk,exp:def.exp,st:def.st,
+    agg:def.boss?420:220,boss:!!def.boss,dropBoss:def.dropBoss,drop:def.drop,arenaBot:!!def.arenaBot,
+    anim:'idle',animT:0,facing:1,atkCd:rand(0.8,1.5),phase2:false,deadUntil:0,
+  };
+}
+
+// =========================================================================
+// 12. CINEMATIC BOSS ENTRANCE & TELEGRAPH COMBAT
+// =========================================================================
+function triggerBossEntrance(b){
+  if(state.bossIntro || state.player.seenBosses.includes(b.defId)) return;
+  state.player.seenBosses.push(b.defId);
+  state.bossIntro = { boss:b, t:0, dur:2.6 };
+  b.anim = 'entrance'; b.animT = 0;
+  Sound.gong(); setTimeout(()=>Sound.roar(), 750); setTimeout(()=>Sound.thunder(), 1250);
+  document.getElementById('bossIntroEpithet').textContent = b.epithet || 'Yêu Vương Giáng Lâm';
+  document.getElementById('bossIntroTitle').textContent = b.name;
+  const bn = document.getElementById('bossIntroBanner');
+  bn.classList.remove('hidden','boss-banner-anim'); void bn.offsetWidth; bn.classList.add('boss-banner-anim');
+  document.getElementById('skipBossIntroBtn').classList.remove('hidden');
+}
+function endBossIntro(){
+  if(!state.bossIntro) return;
+  state.bossIntro.boss.anim = 'idle';
+  state.bossIntro = null;
+  document.getElementById('bossIntroBanner').classList.add('hidden');
+  document.getElementById('skipBossIntroBtn').classList.add('hidden');
+}
+
+// =========================================================================
+// 13. CHAT, COMBAT, 4-TIER VFX & LOOT
+// =========================================================================
+const chatState = { tab:'all', target:null, msgs:[] };
+function addChat(ch, sender, text, col='#f2e8cf', ent=null){
+  chatState.msgs.push({ch,sender,text,col}); if(chatState.msgs.length>80) chatState.msgs.shift();
+  if(ch==='elder'&&chatState.tab!=='elder'&&chatState.tab!=='all') document.getElementById('elderUnread').classList.remove('hidden');
+  if(ent) ent.bubble={text:text.slice(0,56)+(text.length>56?'…':''),life:4.4,col};
+  renderChat();
+}
+function renderChat(){
+  const b=document.getElementById('chatMessages'); if(!b) return;
+  const arr=chatState.tab==='all'?chatState.msgs:chatState.msgs.filter(m=>m.ch===chatState.tab);
+  b.innerHTML=arr.slice(-36).map(m=>`<div><b style="color:${m.col}">${escapeHtml(m.sender)}:</b> <span>${escapeHtml(m.text)}</span></div>`).join('');
+  b.scrollTop=b.scrollHeight;
+}
+async function sendChat(txt){
+  const msg=(txt||'').trim(); if(!msg||!state.player) return;
+  const p=state.player;
+  if(chatState.tab==='rival'&&chatState.target){
+    const r=chatState.target; addChat('rival',p.name,msg,'#7dd3fc',p);
+    const ai=await callGemini(`Nhập vai ${r.name} tu sĩ cấp ${r.lvl} hệ ${r.elem}, nói tiếng Việt cổ phong ngắn 1-2 câu.`,msg);
+    addChat('rival',r.name,ai||`${r.name} mỉm cười: "Đạo hữu có muốn tỷ thí một trận không?"`,SECTS[r.sectId]?.color||'#fbbf24',r);
+    if(msg.toLowerCase().includes('tỷ thí')) startDuel(r);
+  } else if(chatState.tab==='world') addChat('world',p.name,msg,'#7dd3fc',p);
+  else {
+    addChat('elder',p.name,msg,'#7dd3fc',p);
+    const ai=await callGemini(`Bạn là Thanh Hư Lão Tổ tàn hồn Hóa Thần. Người chơi cấp ${p.level}, HP ${Math.round(p.hp)}, Đan Độc ${Math.round(p.tox)}. Trả lời tiếng Việt ngắn 2 câu.`,msg);
+    const rep=ai||`Nghe lão phu dặn: Con đang cấp ${p.level} (${REALMS[p.realmIdx].name}). Bấm J xem Đồ Giám Yêu Vương, đạt C15 xuống Vạn Tông Lôi Đài (5250,4820) dự Đại Hội rồi chọn trong 12 Tông Môn!`;
+    addChat('elder','Thanh Hư Lão Tổ',rep,'#4ecaa0');
+    p.elderBubble={text:rep.slice(0,58)+'…',life:5};
+  }
+}
+
+function toast(msg, col='#f2e8cf'){
+  const el=document.createElement('div');
+  el.className='toast-item xian-panel px-4 py-1.5 text-xs font-semibold shadow-xl';
+  el.style.color=col; el.textContent=msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>el.remove(),3300);
+}
+function floatTxt(x,y,t,c='#fff',sz=14){ state.floatTexts.push({x,y,t,c,sz,vy:-42,life:1}); }
+function addItem(id,amt=1){ state.player.inv[id]=(state.player.inv[id]||0)+amt; if(id==='thanh_linh_thao'&&!state.player.quests.q_herb.done){ state.player.quests.q_herb.prog=Math.min(3,(state.player.quests.q_herb.prog||0)+amt); if(state.player.quests.q_herb.prog>=3){ state.player.quests.q_herb.done=true; toast('📜 Hoàn thành: Thu thập 3 Thanh Linh Thảo!','#4ade80'); } } }
+
+function grantExp(raw){
+  const p=state.player;
+  const g=Math.round(raw*(p.root?.mult||1)*(1+p.stats.wil*0.01));
+  p.exp+=g; floatTxt(p.x,p.y-56,`+${g} Tu Vi`,'#4ecaa0',12);
+  while(p.exp>=p.expNeed){
+    p.exp-=p.expNeed; p.level++; p.unspent+=5; p.expNeed=Math.round(p.expNeed*1.26+40);
+    const d=calcDerived(p); p.hp=d.maxHp; p.mp=d.maxMp;
+    Sound.rare(); toast(`🎉 Thăng Cấp ${p.level}! (+5 Tiềm Năng)`,'#fbbf24');
+    if(p.level===15){ Sound.gong(); addChat('elder','Thanh Hư Lão Tổ','CẤP 15 RỒI! Mau xuống Vạn Tông Lôi Đài (5250,4820) dự Đại Hội Luận Kiếm mở 12 Tông Môn!','#fde047'); }
+  }
+}
+
+function spawnLootBurst(x, y, boss){
+  const pool = Object.values(ITEMS).filter(it=>it.cat==='weapon'||it.cat==='armor');
+  for(let i=0;i<(boss?randInt(2,4):1);i++){
+    const pick = pool[randInt(0,pool.length-1)];
+    state.lootDrops.push({x:x+rand(-48,48),y:y+rand(-36,36),itemId:pick.id,amt:1,r:pick.r,life:90});
+    if(pick.r>=3) Sound.rare();
+  }
+  if(boss?.dropBoss) state.lootDrops.push({x:x+rand(-25,25),y:y+rand(-25,25),itemId:boss.dropBoss,amt:1,r:ITEMS[boss.dropBoss].r,life:90});
+  else if(boss?.drop) state.lootDrops.push({x:x+rand(-22,22),y:y+rand(-22,22),itemId:boss.drop,amt:1,r:ITEMS[boss.drop].r,life:90});
+}
+
+function basicAttack(){
+  const p=state.player; if(!p||p.atkCd>0||state.bossIntro) return;
+  const d=calcDerived(p); p.atkCd=0.38; p.swingT=0.04; Sound.swing();
+  const ang=Math.atan2((state.mouseY+state.camY-viewH/2)-(p.y-20),(state.mouseX+state.camX-viewW/2)-p.x);
+  p.flipX=Math.cos(ang)<0;
+  state.effects.push({kind:'slash',x:p.x,y:p.y-18,ang,r:78,col:RARITY[d.w.r].color,life:0.22});
+  for(const e of state.enemies) if(e.deadUntil<=state.time&&dist(p.x,p.y,e.x,e.y)<90+e.r) dmgEnemy(e,d.atk,d.w.elem||'Vô');
+  for(const r of state.rivals) if(r.dueling&&dist(p.x,p.y,r.x,r.y)<95) dmgRival(r,d.atk,d.w.elem||'Vô');
+}
+
+function dmgEnemy(e, raw, elem){
+  const p=state.player, d=calcDerived(p), crit=Math.random()<d.crit;
+  const mult=getElemMult(elem,e.elem), dmg=Math.round(raw*mult*(crit?1.65:1)*rand(0.92,1.08));
+  e.hp-=dmg; if(e.anim==='idle'||e.anim==='move'){ e.anim='hurt'; e.animT=0.16; }
+  Sound.hit(crit);
+  if(crit){ state.hitstop=0.025; state.shake=Math.max(state.shake,4); }
+  floatTxt(e.x,e.y-e.r-16,`-${dmg}${crit?'!':''}`,crit?'#fde047':'#fff',crit?16:13);
+  if(e.boss&&!e.phase2&&e.hp>0&&e.hp<e.maxHp*0.5){
+    e.phase2=true; e.anim='roar'; e.animT=0.9; e.atk=Math.round(e.atk*1.3);
+    Sound.roar(); state.shake=14; toast(`🔥 ${e.name} bùng nổ Pha 2!`,'#f43f5e');
+  }
+  if(e.hp<=0){
+    if(e.arenaBot){ arenaNext(); return; }
+    e.deadUntil=state.time+(e.boss?55:18); grantExp(e.exp); p.stones+=e.st; p.rep+=e.boss?100:5;
+    spawnLootBurst(e.x,e.y,e);
+    if(e.boss){ toast(`🏆 Đã hạ gục ${e.name}! Rơi trang bị & bí bảo!`,'#fbbf24'); }
+    if(e.defId==='boss_dragon') p.quests.q_dragon.done=true;
+  }
+}
+function dmgRival(r, raw, elem){ r.hp-=Math.round(raw*getElemMult(elem,r.elem)); Sound.hit(false); floatTxt(r.x,r.y-46,`-${Math.round(raw)}`,'#fb7185',13); if(r.hp<=0){ r.dueling=false; r.hp=r.maxHp; r.aff=clamp(r.aff+10,0,100); grantExp(160); addChat('rival',r.name,'Thua tâm phục khẩu phục!','#4ade80',r); } }
+function startDuel(r){ r.dueling=true; r.hp=r.maxHp; closeModal(); addChat('rival',r.name,'Đứng vững! Chiêu của ta tới đây!','#fb7185',r); }
+
+function castSkill(slot){
+  const p=state.player, sid=p.hotbar[slot]; if(!sid||state.bossIntro) return;
+  const sk=SKILLS[sid]; if(!sk||(p.cds[sid]||0)>state.time||p.mp<sk.mp) return;
+  const d=calcDerived(p), dmg=d.mag*sk.dmg*(1+((p.skillLv[sid]||1)-1)*0.22);
+  p.mp-=sk.mp; p.cds[sid]=state.time+sk.cd; p.swingT=0.05;
+  const ang=Math.atan2((state.mouseY+state.camY-viewH/2)-(p.y-20),(state.mouseX+state.camX-viewW/2)-p.x);
+  if(sk.kind==='heal'){ p.hp=Math.min(d.maxHp,p.hp+d.maxHp*sk.val); floatTxt(p.x,p.y-48,'+Hồi HP','#4ade80',13); return; }
+  if(sk.kind==='dash'){ const rp=resolveCol(p.x+Math.cos(ang)*140,p.y+Math.sin(ang)*140,14); p.x=rp.x; p.y=rp.y; Sound.swing(); return; }
+  if(sk.kind==='rustic_slash'||sk.kind==='slash'){ Sound.swing(); state.effects.push({kind:'slash',x:p.x,y:p.y-18,ang,r:sk.range,col:sk.color,life:sk.tier===1?0.16:0.28}); for(const e of state.enemies) if(e.deadUntil<=state.time&&dist(p.x,p.y,e.x,e.y)<sk.range+e.r) dmgEnemy(e,dmg,sk.elem); }
+  else if(sk.kind==='dim_wave'||sk.kind==='proj'){ Sound.swing(); state.projectiles.push({x:p.x,y:p.y-20,vx:Math.cos(ang)*460,vy:Math.sin(ang)*460,dmg,elem:sk.elem,col:sk.color,r:sk.tier===1?6:10,life:0.85}); }
+  else if(sk.kind==='multi_proj'){ Sound.swing(); for(let i=-1;i<=1;i++){ const a=ang+i*0.18; state.projectiles.push({x:p.x,y:p.y-20,vx:Math.cos(a)*500,vy:Math.sin(a)*500,dmg:dmg*0.65,elem:sk.elem,col:sk.color,r:7,life:0.8}); } }
+  else {
+    Sound[sk.kind==='ult_lightning'?'thunder':'rare']();
+    state.shake=Math.max(state.shake,sk.tier===4?14:6);
+    state.effects.push({kind:sk.kind,x:p.x,y:p.y-16,maxR:sk.range,col:sk.color,life:sk.tier===4?0.95:0.55});
+    for(const e of state.enemies) if(e.deadUntil<=state.time&&dist(p.x,p.y,e.x,e.y)<=sk.range+e.r) dmgEnemy(e,dmg,sk.elem);
+  }
+}
+
+function usePill(id){
+  const p=state.player, it=ITEMS[id]; if(!it||(p.inv[id]||0)<=0) return;
+  if(it.reset){ p.inv[id]--; let tot=p.unspent; Object.keys(p.stats).forEach(k=>{tot+=p.stats[k]-10;p.stats[k]=10;}); p.unspent=tot; Sound.rare(); toast('Đã tẩy tủy reset 5 chỉ số!','#67e8f9'); return; }
+  const d=calcDerived(p); p.inv[id]--;
+  if(it.tox) p.tox=clamp(p.tox+it.tox,0,100);
+  if(it.hp){ p.hp=Math.min(d.maxHp,p.hp+it.hp); floatTxt(p.x,p.y-46,`+${it.hp} HP`,'#4ade80',13); }
+  if(it.exp) grantExp(it.exp);
+  Sound.pick();
+}
+
+function startArenaMatch(){
+  if(state.player.level<15) return toast('Cần đạt Cấp 15 để dự Đại Hội Luận Kiếm!','#fbbf24');
+  state.arena={round:1,sects:Object.keys(SECTS)}; state.player.x=5250; state.player.y=4890;
+  spawnArenaBot(); closeModal(); document.getElementById('arenaHud').classList.remove('hidden');
+}
+function spawnArenaBot(){
+  const s=SECTS[state.arena.sects[(state.arena.round-1)%12]];
+  state.enemies=state.enemies.filter(e=>!e.arenaBot);
+  state.enemies.push(mkEnemy({id:'ab',name:`Đệ Tử ${s.name}`,lvl:15+state.arena.round,hp:450+state.arena.round*150,atk:30+state.arena.round*8,elem:s.elem,rig:'knight',c1:s.robe,c2:s.color,acc:s.trim,exp:0,st:0,r:20,arenaBot:true},5250,4730,'AB'+state.arena.round));
+  document.getElementById('arenaHudText').textContent=`Đại Hội Lôi Đài — Vòng ${state.arena.round}/3: Đệ Tử ${s.name}`;
+}
+function arenaNext(){
+  if(state.arena&&state.arena.round<3){ state.arena.round++; spawnArenaBot(); }
+  else {
+    state.arena=null; document.getElementById('arenaHud').classList.add('hidden');
+    state.player.arenaWon=true; state.player.rep+=150; state.player.stones+=400; addItem('truc_co_dan',1);
+    state.player.quests.q_arena.done=true;
+    Sound.gong(); toast('🏆 VÔ ĐỊCH ĐẠI HỘI! Đã mở khóa quyền gia nhập 12 Tông Môn!','#fde047');
+  }
+}
+
+// =========================================================================
+// 14. UPDATE & RENDER LOOP
+// =========================================================================
+function update(dt){
+  if(!state.running||!state.player) return;
+  if(state.hitstop>0){ state.hitstop-=dt; return; }
+  state.time+=dt; state.dayTime=(state.dayTime+dt*0.002)%1;
+  if(state.shake>0) state.shake=Math.max(0,state.shake-dt*24);
+  const p=state.player, d=calcDerived(p);
+
+  if(state.bossIntro){
+    state.bossIntro.t += dt;
+    state.camX += (state.bossIntro.boss.x - state.camX) * Math.min(1, 5*dt);
+    state.camY += (state.bossIntro.boss.y - state.camY) * Math.min(1, 5*dt);
+    if(state.bossIntro.t >= state.bossIntro.dur) endBossIntro();
+    return;
+  }
+
+  if(p.atkCd>0) p.atkCd-=dt;
+  if(p.swingT>0){ p.swingT+=dt*4.5; if(p.swingT>=1) p.swingT=0; }
+  if(p.flying){ p.mp-=dt*2.2; if(p.mp<=0){ p.flying=false; p.mp=0; } }
+  if(p.bubble){ p.bubble.life-=dt; if(p.bubble.life<=0) p.bubble=null; }
+  if(p.elderBubble){ p.elderBubble.life-=dt; if(p.elderBubble.life<=0) p.elderBubble=null; }
+
+  const typing=document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA');
+  let mx=0,my=0;
+  if(!typing){ if(state.keys.KeyW||state.keys.ArrowUp)my--; if(state.keys.KeyS||state.keys.ArrowDown)my++; if(state.keys.KeyA||state.keys.ArrowLeft)mx--; if(state.keys.KeyD||state.keys.ArrowRight)mx++; }
+  const ml=Math.hypot(mx,my); if(ml>0){ mx/=ml; my/=ml; }
+  p.vx+=(mx*d.spd*(state.keys.ShiftLeft?1.4:1)-p.vx)*Math.min(1,11*dt);
+  p.vy+=(my*d.spd*(state.keys.ShiftLeft?1.4:1)-p.vy)*Math.min(1,11*dt);
+  const rp=resolveCol(p.x+p.vx*dt,p.y+p.vy*dt,14); p.x=rp.x; p.y=rp.y;
+  if(Math.abs(mx)>0.1) p.flipX=mx<0;
+  if(state.mouseDown&&!typing) basicAttack();
+  state.camX+=(p.x-state.camX)*Math.min(1,9*dt);
+  state.camY+=(p.y-state.camY)*Math.min(1,9*dt);
+
+  let cz=ZONES[0], bd=99999;
+  for(const z of ZONES){ const dd=dist(p.x,p.y,z.x,z.y); if(dd<bd){bd=dd;cz=z;} }
+  if(cz.id!==state.zoneId){
+    state.zoneId=cz.id;
+    document.getElementById('zoneBannerTitle').textContent=cz.name;
+    document.getElementById('zoneBannerSub').textContent=cz.sub;
+    document.getElementById('zoneMiniName').textContent=cz.name;
+    const bn=document.getElementById('zoneBanner'); bn.classList.remove('hidden');
+    clearTimeout(state._zto); state._zto=setTimeout(()=>bn.classList.add('hidden'),2600);
+  }
+
+  for(let i=state.lootDrops.length-1;i>=0;i--){
+    const ld=state.lootDrops[i]; ld.life-=dt;
+    if(dist(p.x,p.y,ld.x,ld.y)<54){ addItem(ld.itemId,ld.amt); Sound.pick(); toast(`Nhặt: ${ITEMS[ld.itemId].name}`,RARITY[ld.r].color); state.lootDrops.splice(i,1); }
+    else if(ld.life<=0) state.lootDrops.splice(i,1);
+  }
+
+  // Danger Zones (telegraphed attacks)
+  for(let i=state.dangerZones.length-1;i>=0;i--){
+    const dz=state.dangerZones[i]; dz.t+=dt;
+    if(dz.t>=dz.dur){
+      if(dist(p.x,p.y,dz.x,dz.y)<=dz.r){ p.hp-=dz.dmg; floatTxt(p.x,p.y-50,`-${dz.dmg}`,'#fb7185',14); Sound.hit(true); }
+      state.effects.push({kind:'rune_ring',x:dz.x,y:dz.y,maxR:dz.r,col:'#fb7185',life:0.35});
+      state.dangerZones.splice(i,1);
+    }
+  }
+
+  let ab=null;
+  for(const e of state.enemies){
+    if(e.deadUntil>0){ if(state.time>=e.deadUntil){e.deadUntil=0;e.hp=e.maxHp;e.x=e.homeX;e.y=e.homeY;e.phase2=false;e.anim='idle';} else continue; }
+    const dd=dist(p.x,p.y,e.x,e.y);
+    if(e.boss && dd < 460 && !state.player.seenBosses.includes(e.defId)) triggerBossEntrance(e);
+    if((e.boss||e.arenaBot)&&dd<560) ab=e;
+    if(e.animT>0){ e.animT-=dt; if(e.animT<=0){ if(e.anim==='telegraph'){ e.anim='attack'; e.animT=0.32; if(dd<e.r+68){ p.hp-=Math.max(4,Math.round(e.atk-d.def*0.36)); floatTxt(p.x,p.y-48,`-${Math.round(e.atk)}`,'#fb7185',13); } } else e.anim='idle'; } }
+    if(dd<e.agg && e.anim!=='telegraph' && e.anim!=='attack' && e.anim!=='roar'){
+      e.facing = p.x < e.x ? -1 : 1;
+      const a=Math.atan2(p.y-e.y,p.x-e.x);
+      if(dd>e.r+32){ e.anim='move'; const r=resolveCol(e.x+Math.cos(a)*(e.boss?118:96)*dt,e.y+Math.sin(a)*(e.boss?118:96)*dt,e.r*0.7,true); e.x=r.x; e.y=r.y; }
+      else if(e.atkCd<=0){
+        e.atkCd=e.boss?1.85:1.6; e.anim='telegraph'; e.animT=e.boss?0.68:0.46;
+        state.dangerZones.push({x:p.x,y:p.y,r:e.boss?74:44,dmg:Math.max(5,Math.round(e.atk-d.def*0.3)),t:0,dur:e.animT});
+      }
+    }
+    e.atkCd-=dt;
+  }
+  const bh=document.getElementById('bossHud');
+  if(ab){ bh.classList.remove('hidden'); document.getElementById('bossHudName').textContent=`${ab.name} (C${ab.lvl})`; document.getElementById('bossHudPhase').textContent=ab.phase2?'Pha 2 🔥':'Pha 1'; document.getElementById('bossHudHpText').textContent=`${Math.max(0,Math.ceil(ab.hp))}/${ab.maxHp}`; document.getElementById('bossHudBar').style.width=clamp(ab.hp/ab.maxHp*100,0,100)+'%'; } else bh.classList.add('hidden');
+
+  for(let i=state.projectiles.length-1;i>=0;i--){ const pr=state.projectiles[i]; pr.x+=pr.vx*dt; pr.y+=pr.vy*dt; pr.life-=dt; for(const e of state.enemies) if(e.deadUntil<=state.time&&dist(pr.x,pr.y,e.x,e.y)<=e.r+pr.r){ dmgEnemy(e,pr.dmg,pr.elem); pr.life=0; break; } if(pr.life<=0) state.projectiles.splice(i,1); }
+  for(let i=state.effects.length-1;i>=0;i--){ state.effects[i].life-=dt; if(state.effects[i].life<=0) state.effects.splice(i,1); }
+  for(let i=state.floatTexts.length-1;i>=0;i--){ const f=state.floatTexts[i]; f.y+=f.vy*dt; f.life-=dt; if(f.life<=0) state.floatTexts.splice(i,1); }
+
+  state.nearest=findNearest();
+  const prEl=document.getElementById('interactPrompt');
+  if(state.nearest){ prEl.classList.remove('hidden'); document.getElementById('interactPromptText').textContent=state.nearest.lbl; } else prEl.classList.add('hidden');
+  updateHUD();
+}
+
+function findNearest(){
+  const p=state.player; let b=null, bd=92;
+  for(const r of state.rivals){ const d=dist(p.x,p.y,r.x,r.y); if(d<bd){bd=d;b={k:'rival',o:r,lbl:`Tương tác: ${r.name}`};} }
+  for(const n of state.npcs){ const d=dist(p.x,p.y,n.x,n.y); if(d<bd){bd=d;b={k:'npc',o:n,lbl:n.name};} }
+  for(const c of state.chests){ if(c.opened)continue; const d=dist(p.x,p.y,c.x,c.y); if(d<bd){bd=d;b={k:'chest',o:c,lbl:'Mở Rương Cổ'};} }
+  for(const s of state.steles){ if(s.used)continue; const d=dist(p.x,p.y,s.x,s.y); if(d<bd){bd=d;b={k:'stele',o:s,lbl:'Bia Đá Ngộ Đạo'};} }
+  for(const g of state.gatherables){ if(g.resp>state.time)continue; const d=dist(p.x,p.y,g.x,g.y); if(d<72&&d<bd){bd=d;b={k:'gather',o:g,lbl:'Hái '+ITEMS[g.item].name};} }
+  return b;
+}
+
+function triggerInteract(){
+  const it=state.nearest; if(!it) return; const p=state.player;
+  if(it.k==='rival') return openRivalModal(it.o);
+  if(it.k==='npc'){
+    if(it.o.kind==='arena') return startArenaMatch();
+    if(it.o.kind==='alchemy') return openAlchemyModal();
+    if(it.o.kind==='forge') return openForgeModal();
+    if(it.o.kind==='sect') return openSectsModal();
+    return toast('Hãy đạt C15 xuống Vạn Tông Lôi Đài để chọn trong 12 Tông Môn!','#fde047');
+  }
+  if(it.k==='gather'){ it.o.resp=state.time+30; addItem(it.o.item,1); Sound.pick(); floatTxt(it.o.x,it.o.y-16,'+1 '+ITEMS[it.o.item].name,'#4ade80',12); }
+  if(it.k==='chest'){ it.o.opened=true; Sound.rare(); spawnLootBurst(it.o.x,it.o.y,null); addItem('tan_quyen',1); p.stones+=100; toast('🎁 Mở Rương Cổ thành công!','#fde047'); }
+  if(it.k==='stele'){ it.o.used=true; p.unspent+=3; grantExp(180); addItem('tan_quyen',1); toast('✨ Ngộ Đạo Bia Đá Cổ: +3 Tiềm Năng!','#c084fc'); }
+}
+
+function render(){
+  if(!state.running||!state.player) return;
+  const ox=state.camX-viewW/2, oy=state.camY-viewH/2;
+  ctx.save();
+  if(state.shake>0) ctx.translate(rand(-state.shake,state.shake),rand(-state.shake,state.shake));
+  ctx.translate(-ox,-oy);
+
+  if(continentCanvas) ctx.drawImage(continentCanvas, 0, 0, W_WIDTH, W_HEIGHT);
+  for(const b of BRIDGES){ const ry=getRiverY(b.x); ctx.fillStyle='#6e4c2e'; ctx.fillRect(b.x-b.hw,ry-RIVER_HW-26,b.hw*2,RIVER_HW*2+52); ctx.strokeStyle='#d6b47c'; ctx.lineWidth=5; ctx.strokeRect(b.x-b.hw,ry-RIVER_HW-26,b.hw*2,RIVER_HW*2+52); }
+
+  // Danger zones on ground
+  for(const dz of state.dangerZones){
+    const pct = clamp(dz.t/dz.dur,0,1);
+    ctx.save(); ctx.fillStyle=`rgba(244,63,94,${0.18+pct*0.28})`; ctx.strokeStyle='rgba(251,113,133,0.9)'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(dz.x,dz.y,dz.r,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(244,63,94,0.35)'; ctx.beginPath(); ctx.arc(dz.x,dz.y,dz.r*pct,0,TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  for(const ld of state.lootDrops){ const rc=RARITY[ld.r]; if(rc.beam){ ctx.fillStyle=rc.beam; ctx.fillRect(ld.x-6,ld.y-80,12,80); } ctx.fillStyle=rc.color; ctx.beginPath(); ctx.arc(ld.x,ld.y,7,0,TAU); ctx.fill(); }
+  for(const g of state.gatherables){ if(g.resp>state.time||g.x<ox-30||g.x>ox+viewW+30||g.y<oy-30||g.y>oy+viewH+30)continue; ctx.fillStyle='#4ade80'; ctx.beginPath(); ctx.arc(g.x,g.y,7.5,0,TAU); ctx.fill(); }
+  for(const c of state.chests){ if(c.opened||c.x<ox-40||c.x>ox+viewW+40||c.y<oy-40||c.y>oy+viewH+40)continue; ctx.fillStyle=RARITY[c.r].color; ctx.fillRect(c.x-12,c.y-10,24,18); }
+
+  const list=[];
+  for(const pr of state.props){ if(pr.x<ox-120||pr.x>ox+viewW+120||pr.y<oy-130||pr.y>oy+viewH+130)continue; list.push({y:pr.y,draw:()=>drawProp(ctx,pr,state.time,state.player)}); }
+  for(const n of state.npcs){ if(n.x<ox-70||n.x>ox+viewW+70||n.y<oy-70||n.y>oy+viewH+70)continue; list.push({y:n.y,draw:()=>{ ctx.fillStyle=n.c; ctx.beginPath(); ctx.roundRect(n.x-10,n.y-28,20,30,6); ctx.fill(); ctx.fillStyle='#efd5bc'; ctx.beginPath(); ctx.arc(n.x,n.y-35,8,0,TAU); ctx.fill(); ctx.font='bold 10.5px "Be Vietnam Pro"'; ctx.textAlign='center'; ctx.fillStyle='#fef08a'; ctx.fillText(n.name,n.x,n.y-50); }}); }
+  for(const r of state.rivals){ if(r.x<ox-70||r.x>ox+viewW+70||r.y<oy-70||r.y>oy+viewH+70)continue; list.push({y:r.y,draw:()=>{ drawXianCharacter(ctx,r.x,r.y,{sectId:r.sectId,flipX:r.flipX,time:state.time,swingT:r.swingT,scale:1.05}); ctx.font='bold 10.5px "Be Vietnam Pro"'; ctx.textAlign='center'; ctx.fillStyle=r.dueling?'#fb7185':'#fde047'; ctx.fillText(`${r.name} C${r.lvl}`,r.x,r.y-56); }}); }
+  for(const e of state.enemies){
+    if(e.deadUntil>state.time||e.x<ox-140||e.x>ox+viewW+140||e.y<oy-140||e.y>oy+viewH+140)continue;
+    list.push({y:e.y,draw:()=>{
+      drawCelRig(ctx, e.x, e.y, e, {time:state.time, anim:e.anim, facing:e.facing, phase2:e.phase2, scale:e.boss?1.15:1});
+      const bw=e.r*2.4; ctx.fillStyle='rgba(0,0,0,0.72)'; ctx.fillRect(e.x-bw/2,e.y-e.r*2.25,bw,6);
+      ctx.fillStyle=ELEM_COLORS[e.elem]||'#fb7185'; ctx.fillRect(e.x-bw/2,e.y-e.r*2.25,bw*clamp(e.hp/e.maxHp,0,1),6);
+      ctx.font='bold 10.5px "Be Vietnam Pro"'; ctx.textAlign='center'; ctx.fillStyle=e.boss?'#fde047':'#fff';
+      ctx.fillText(`${e.name} C${e.lvl}`,e.x,e.y-e.r*2.42);
+    }});
+  }
+  const p=state.player;
+  list.push({y:p.y,draw:()=>{ drawXianCharacter(ctx,p.x,p.y,{gender:p.gender,hair:p.hair,hairCol:p.hairCol,robeIdx:p.robeIdx,sectId:p.activeSect,weaponId:p.equippedWeapon,stats:p.stats,flying:p.flying,flipX:p.flipX,moving:Math.hypot(p.vx,p.vy)>20,time:state.time,swingT:p.swingT,scale:1.1,auraColor:REALMS[p.realmIdx].aura}); }});
+  list.sort((a,b)=>a.y-b.y); list.forEach(x=>x.draw());
+
+  for(const pr of state.projectiles){ ctx.fillStyle=pr.col; ctx.beginPath(); ctx.arc(pr.x,pr.y,pr.r,0,TAU); ctx.fill(); }
+  for(const ef of state.effects){
+    ctx.save(); ctx.globalAlpha=clamp(ef.life*2,0,1);
+    if(ef.kind==='slash'){ ctx.strokeStyle=ef.col; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(ef.x,ef.y,ef.r*0.8,ef.ang-0.8,ef.ang+0.8); ctx.stroke(); }
+    else if(ef.kind==='ult_swords'){
+      ctx.strokeStyle='#fde047'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(ef.x,ef.y,ef.maxR*0.9,0,TAU); ctx.stroke();
+      for(let i=0;i<24;i++){ const a=i/24*TAU+state.time*4; ctx.fillStyle=ef.col; ctx.fillRect(ef.x+Math.cos(a)*ef.maxR*0.65,ef.y+Math.sin(a)*ef.maxR*0.65,4,24); }
+    } else if(ef.kind==='ult_lightning'){ ctx.strokeStyle='#e9d5ff'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(ef.x,ef.y-260); ctx.lineTo(ef.x+rand(-28,28),ef.y-110); ctx.lineTo(ef.x,ef.y); ctx.stroke(); }
+    else { ctx.strokeStyle=ef.col; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(ef.x,ef.y,ef.maxR*(1-ef.life),0,TAU); ctx.stroke(); }
+    ctx.restore();
+  }
+  for(const f of state.floatTexts){ ctx.save(); ctx.globalAlpha=clamp(f.life,0,1); ctx.font=`bold ${f.sz}px "Be Vietnam Pro"`; ctx.textAlign='center'; ctx.fillStyle=f.c; ctx.fillText(f.t,f.x,f.y); ctx.restore(); }
+
+  // GPS Guide Arrow
+  if(state.guideOn && state.guideTarget){
+    const ang=Math.atan2(state.guideTarget.y-p.y,state.guideTarget.x-p.x);
+    ctx.save(); ctx.translate(p.x+Math.cos(ang)*58,p.y-20+Math.sin(ang)*58); ctx.rotate(ang);
+    ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.moveTo(12,0); ctx.lineTo(-8,-7); ctx.lineTo(-4,0); ctx.lineTo(-8,7); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+
+  // Boss Entrance Dark Vignette
+  if(state.bossIntro){
+    ctx.save(); ctx.fillStyle='rgba(8,4,14,0.42)'; ctx.fillRect(0,0,viewW,viewH); ctx.restore();
+  }
+  renderMinimap();
+}
+
+function drawProp(ctx,pr,t,pl){
+  const behind=pr.canopyR>0&&pl.y<pr.y&&Math.abs(pl.x-pr.x)<pr.canopyR&&(pr.y-pl.y)<110;
+  ctx.save(); if(behind) ctx.globalAlpha=0.38;
+  const sw=Math.sin(t*1.6+pr.sw)*2.8;
+  if(pr.kind==='pine'||pr.kind==='ice_pine'||pr.kind==='peach'||pr.kind==='burnt'){
+    ctx.fillStyle='#4e3829'; ctx.fillRect(pr.x-6,pr.y-42,12,46);
+    ctx.fillStyle=pr.kind==='peach'?'#f472b6':pr.kind==='ice_pine'?'#93c5fd':pr.kind==='burnt'?'#44241e':'#22543d';
+    ctx.beginPath(); ctx.arc(pr.x+sw,pr.y-60,34,0,TAU); ctx.fill();
+  } else if(pr.kind==='bamboo'){
+    ctx.strokeStyle='#2f6f44'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(pr.x,pr.y); ctx.lineTo(pr.x+sw,pr.y-78); ctx.stroke();
+  } else if(pr.kind==='cactus'){
+    ctx.fillStyle='#4d7c0f'; ctx.fillRect(pr.x-6,pr.y-44,12,44);
+  } else if(pr.kind==='house'){
+    ctx.fillStyle='#d8cbb5'; ctx.fillRect(pr.x-54,pr.y-58,108,60);
+    ctx.fillStyle='#3b2f2f'; ctx.beginPath(); ctx.moveTo(pr.x-68,pr.y-52); ctx.lineTo(pr.x,pr.y-102); ctx.lineTo(pr.x+68,pr.y-52); ctx.closePath(); ctx.fill();
+  } else if(pr.kind==='gate'){
+    ctx.fillStyle='#6b4423'; ctx.fillRect(pr.x-84,pr.y-78,12,82); ctx.fillRect(pr.x+72,pr.y-78,12,82);
+    ctx.fillStyle='#2b3137'; ctx.fillRect(pr.x-98,pr.y-94,196,22);
+    ctx.fillStyle='#fde68a'; ctx.font='bold 12px "Noto Serif"'; ctx.textAlign='center'; ctx.fillText(pr.lbl,pr.x,pr.y-79);
+  } else { ctx.fillStyle='#64748b'; ctx.beginPath(); ctx.arc(pr.x,pr.y-8,18,0,TAU); ctx.fill(); }
+  ctx.restore();
+}
+
+function renderMinimap(){
+  const mc=document.getElementById('minimapCanvas'), m=mc.getContext('2d');
+  if(continentCanvas) m.drawImage(continentCanvas,0,0,mc.width,mc.height);
+  const sx=mc.width/W_WIDTH, sy=mc.height/W_HEIGHT;
+  for(const e of state.enemies){ if(e.boss&&e.deadUntil<=state.time){ m.fillStyle='#f43f5e'; m.beginPath(); m.arc(e.x*sx,e.y*sy,3.2,0,TAU); m.fill(); } }
+  m.fillStyle='#4ecaa0'; m.beginPath(); m.arc(state.player.x*sx,state.player.y*sy,3.8,0,TAU); m.fill();
+}
+
+function updateHUD(){
+  const p=state.player, d=calcDerived(p);
+  document.getElementById('hudName').textContent=p.name;
+  document.getElementById('hudLvlBadge').textContent=p.level;
+  document.getElementById('hudRealm').textContent=`${REALMS[p.realmIdx].name} T${p.realmStage}`;
+  document.getElementById('hudSectLabel').textContent=p.activeSect?SECTS[p.activeSect].name:'Tán Tu';
+  document.getElementById('hudRepLabel').textContent=`Uy danh: ${p.rep}`;
+  document.getElementById('hudHpBar').style.width=clamp(p.hp/d.maxHp*100,0,100)+'%';
+  document.getElementById('hudHpText').textContent=`${Math.ceil(p.hp)}/${d.maxHp}`;
+  document.getElementById('hudMpBar').style.width=clamp(p.mp/d.maxMp*100,0,100)+'%';
+  document.getElementById('hudMpText').textContent=`${Math.ceil(p.mp)}/${d.maxMp}`;
+  document.getElementById('hudExpBar').style.width=clamp(p.exp/p.expNeed*100,0,100)+'%';
+  document.getElementById('hudToxBar').style.width=clamp(p.tox,0,100)+'%';
+  document.getElementById('hudStones').textContent=`💎 ${p.stones}`;
+  document.getElementById('quickHpCount').textContent=p.inv.hoi_xuan_dan||0;
+  document.getElementById('quickDetoxCount').textContent=p.inv.thanh_tam_dan||0;
+  const un=document.getElementById('hudUnspent');
+  if(p.unspent>0){ un.classList.remove('hidden'); un.textContent=`+${p.unspent}Đ`; } else un.classList.add('hidden');
+  document.getElementById('questTrackerList').innerHTML=Object.values(p.quests).map(q=>`<div class="${q.done?'text-emerald-300 line-through':'text-slate-200'}">• ${q.title}</div>`).join('');
+
+  const av=document.getElementById('hudAvatarCanvas').getContext('2d'); av.clearRect(0,0,56,56);
+  drawXianCharacter(av,28,52,{gender:p.gender,hair:p.hair,hairCol:p.hairCol,robeIdx:p.robeIdx,sectId:p.activeSect,stats:p.stats,angleMode:0,time:state.time,scale:0.95});
+  drawElderPortrait(document.getElementById('elderPortraitCanvas'),state.time);
+
+  const sb=document.getElementById('skillBar');
+  if(sb.children.length!==5){
+    sb.innerHTML=['1','2','3','4','5'].map((k,i)=>`<button data-si="${i}" class="sk-btn relative w-10 h-10 rounded-lg border border-amber-300/40 bg-slate-900/85 flex items-center justify-center text-base"><span class="ic"></span><span class="absolute top-0 left-1 text-[8px] text-amber-200 font-bold">${k}</span><span class="cd hidden absolute inset-0 bg-black/75 rounded-lg flex items-center justify-center text-[11px] font-bold"></span></button>`).join('');
+    sb.querySelectorAll('.sk-btn').forEach(b=>b.onclick=()=>castSkill(+b.dataset.si));
+  }
+  for(let i=0;i<5;i++){
+    const b=sb.children[i], sid=p.hotbar[i], sk=sid?SKILLS[sid]:null;
+    b.querySelector('.ic').textContent=sk?sk.icon:'·';
+    const cd=sk?Math.max(0,(p.cds[sid]||0)-state.time):0, ov=b.querySelector('.cd');
+    if(cd>0.1){ ov.classList.remove('hidden'); ov.textContent=cd.toFixed(1); } else ov.classList.add('hidden');
+  }
+}
+
+// =========================================================================
+// 15. MODALS & ĐỒ GIÁM YÊU VƯƠNG (BESTIARY STUDIO — HOTKEY J!)
+// =========================================================================
+function openModal(t,h){ document.getElementById('modalTitle').textContent=t; document.getElementById('modalBody').innerHTML=h; document.getElementById('modalOverlay').classList.remove('hidden'); }
+function closeModal(){ document.getElementById('modalOverlay').classList.add('hidden'); if(bestiaryRaf){ cancelAnimationFrame(bestiaryRaf); bestiaryRaf=null; } }
+
+let bestiaryRaf = null, bestiarySel = BOSS_DEFS[0], bestiaryAnim = 'idle';
+function openBestiaryModal(){
+  const all = [...BOSS_DEFS.map(b=>({...b,boss:true})), ...MONSTER_DEFS];
+  openModal('Đồ Giám Yêu Vương & Phòng Thử Hoạt Ảnh (J)',`
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div class="md:col-span-5 max-h-[68vh] overflow-y-auto scrollbar-thin space-y-1.5 pr-1">
+        ${all.map((m,i)=>`<button data-bi="${i}" class="bi-btn w-full text-left p-2 rounded-lg border ${m.id===bestiarySel.id?'border-amber-300 bg-amber-900/30':'border-white/10 bg-black/35'} flex justify-between items-center text-xs"><span class="font-bold ${m.boss?'text-rose-300':'text-slate-100'}">${m.boss?'👑 ':''}${m.name}</span><span class="text-[10px] text-amber-200">C${m.lvl}</span></button>`).join('')}
+      </div>
+      <div class="md:col-span-7 flex flex-col items-center bg-black/45 border border-amber-200/25 rounded-xl p-3 space-y-2.5">
+        <canvas id="bestiaryCanvas" width="380" height="230" class="w-full h-auto rounded-lg bg-[#0d131a] border border-white/10"></canvas>
+        <div class="w-full flex flex-wrap gap-1.5 justify-center">
+          ${[['idle','Nghỉ'],['move','Di Chuyển'],['telegraph','Tụ Lực'],['attack','Tung Chiêu'],['roar','Gầm Thét'],['hurt','Trúng Đòn']].map(([k,l])=>`<button data-ba="${k}" class="ba-btn xian-btn ${bestiaryAnim===k?'xian-btn-gold':''} px-2.5 py-1 text-[10.5px]">${l}</button>`).join('')}
+        </div>
+        <div id="bestiaryInfo" class="w-full p-2.5 rounded-lg bg-slate-900/80 border border-white/10 text-xs space-y-1"></div>
+        ${bestiarySel.x?`<button id="bestiaryGuideBtn" class="xian-btn xian-btn-gold w-full py-1.5 text-xs">🧭 Chỉ Đường Đến Boss</button>`:''}
+      </div>
+    </div>
+  `);
+  const updateInfo = () => {
+    const b=bestiarySel;
+    document.getElementById('bestiaryInfo').innerHTML = `<div class="font-serif-vn font-bold text-amber-200">${b.name} (Cấp ${b.lvl} · Hệ ${b.elem})</div><div class="text-slate-300">${b.epithet||('Khu vực: '+(b.biome||'Đại Lục'))}</div><div class="text-emerald-300">HP: ${b.hp} · Công: ${b.atk} · Rơi: ${ITEMS[b.dropBoss||b.drop]?.name||'Trang bị ngẫu nhiên'}</div>`;
+  };
+  updateInfo();
+  document.querySelectorAll('.bi-btn').forEach(btn=>btn.onclick=()=>{ bestiarySel=all[+btn.dataset.bi]; openBestiaryModal(); });
+  document.querySelectorAll('.ba-btn').forEach(btn=>btn.onclick=()=>{ bestiaryAnim=btn.dataset.ba; document.querySelectorAll('.ba-btn').forEach(x=>x.classList.toggle('xian-btn-gold',x===btn)); });
+  const gb=document.getElementById('bestiaryGuideBtn'); if(gb) gb.onclick=()=>{ state.guideTarget={x:bestiarySel.x,y:bestiarySel.y}; state.guideOn=true; closeModal(); toast(`🧭 Đã bật chỉ đường tới ${bestiarySel.name}!`,'#fde047'); };
+  const bc=document.getElementById('bestiaryCanvas').getContext('2d');
+  const drawB=()=>{
+    if(document.getElementById('modalOverlay').classList.contains('hidden')) return;
+    bc.clearRect(0,0,380,230);
+    drawCelRig(bc,190,190,bestiarySel,{time:performance.now()*0.001,anim:bestiaryAnim,scale:bestiarySel.boss?1.65:2.1});
+    bestiaryRaf=requestAnimationFrame(drawB);
+  };
+  drawB();
+}
+
+function openWorldMapModal(){
+  openModal('Bản Đồ Đại Lục Thập Nhị Tông (10800×7200 — Click để Truyền Tống)',`<div class="flex flex-col items-center gap-2"><canvas id="bigMap" width="840" height="560" class="w-full max-w-[840px] h-auto rounded-xl border border-amber-300/40 cursor-pointer"></canvas><div class="text-[11px] text-amber-200/85">Bấm trực tiếp để <b>Truyền Tống (25 Linh Thạch)</b> hoặc nhấn <b>V</b> Ngự Kiếm bay qua Biển Đông!</div></div>`);
+  const bm=document.getElementById('bigMap'), c=bm.getContext('2d');
+  if(continentCanvas) c.drawImage(continentCanvas,0,0,840,560);
+  const sx=840/W_WIDTH, sy=560/W_HEIGHT;
+  for(const e of state.enemies){ if(e.boss&&e.deadUntil<=state.time){ c.fillStyle='#f43f5e'; c.beginPath(); c.arc(e.x*sx,e.y*sy,6,0,TAU); c.fill(); c.fillStyle='#fff'; c.font='bold 9px "Be Vietnam Pro"'; c.textAlign='center'; c.fillText(e.name,e.x*sx,e.y*sy-8); } }
+  c.fillStyle='#4ecaa0'; c.beginPath(); c.arc(state.player.x*sx,state.player.y*sy,7,0,TAU); c.fill();
+  bm.onclick=ev=>{ const r=bm.getBoundingClientRect(), tx=(ev.clientX-r.left)/r.width*W_WIDTH, ty=(ev.clientY-r.top)/r.height*W_HEIGHT; if(state.player.stones<25)return toast('Cần 25 Linh Thạch!','#fb7185'); state.player.stones-=25; state.player.x=tx; state.player.y=ty; closeModal(); toast('🌀 Truyền tống thành công!','#67e8f9'); };
+}
+
+function openSectsModal(){
+  const p=state.player;
+  openModal('Thập Nhị Đại Tông Môn — Chính / Trung / Ma (T)',`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${Object.values(SECTS).map(s=>{ const ok=p.arenaWon||p.level>=s.reqLvl; const badge=s.align==='Chính'?'text-emerald-300':s.align==='Ma'?'text-rose-400':'text-amber-300'; return `<div class="p-2.5 rounded-xl bg-black/40 border border-amber-200/20 flex flex-col justify-between gap-1.5"><div><div class="flex justify-between items-center"><b class="text-xs" style="color:${s.color}">${s.name}</b><span class="text-[9.5px] font-bold ${badge}">${s.align} · ${s.elem}</span></div><div class="text-[10px] text-slate-300 mt-1">${s.desc}</div><div class="text-[9.5px] text-amber-200/80 mt-0.5">Yêu cầu: C${s.reqLvl}+ / Thắng Đại Hội C15</div></div><button data-j="${s.id}" class="jns xian-btn xian-btn-gold py-1 text-[10.5px]" ${p.sects.includes(s.id)||!ok?'disabled':''}>${p.sects.includes(s.id)?'Đã bái nhập (Kiêm Tu)':'Bái nhập'}</button></div>`; }).join('')}</div>`);
+  document.querySelectorAll('.jns').forEach(b=>b.onclick=()=>{const sid=b.dataset.j;p.sects.push(sid);p.activeSect=sid;SECTS[sid].skills.forEach(sk=>{if(!p.learned.includes(sk))p.learned.push(sk);});Sound.gong();toast(`🎉 Bái nhập ${SECTS[sid].name}!`,SECTS[sid].color);openSectsModal();});
+}
+
+function openCharModal(){
+  const p=state.player, nR=REALMS[p.realmIdx+1];
+  openModal('Nhân Vật & Biến Đổi Cơ Thể (C)',`<div class="grid grid-cols-1 md:grid-cols-12 gap-4"><div class="md:col-span-5 flex flex-col items-center bg-black/40 rounded-xl p-3 border border-amber-200/20"><canvas id="cmCan" width="200" height="200" class="rounded-lg bg-[#0d1417]"></canvas><div class="text-xs mt-2"><b>${p.name}</b> · Cấp ${p.level} · ${REALMS[p.realmIdx].name} T${p.realmStage}</div><button id="btBtn" class="xian-btn xian-btn-gold w-full py-2 text-xs mt-3">⚡ Đột Phá ${nR?nR.name:'(Đỉnh Phong)'}</button></div><div class="md:col-span-7 space-y-2"><div class="text-xs text-amber-200">Điểm Tiềm Năng: <b class="text-emerald-300">${p.unspent}</b> (Mốc 15/30/50/80 biến đổi cơ thể!)</div>${[['str','Thể Phách'],['agi','Thân Pháp'],['int','Linh Lực'],['con','Cốt Căn'],['wil','Thần Thức']].map(([k,n])=>`<div class="p-2 rounded bg-black/35 border border-white/10 flex justify-between items-center"><span class="text-xs">${n}: <b>${p.stats[k]}</b></span><button data-st="${k}" class="ast xian-btn px-3 py-1 text-xs" ${p.unspent<=0?'disabled':''}>+1</button></div>`).join('')}</div></div>`);
+  drawXianCharacter(document.getElementById('cmCan').getContext('2d'),100,180,{gender:p.gender,hair:p.hair,hairCol:p.hairCol,robeIdx:p.robeIdx,sectId:p.activeSect,stats:p.stats,angleMode:0,time:state.time,scale:1.9});
+  document.querySelectorAll('.ast').forEach(b=>b.onclick=()=>{p.stats[b.dataset.st]++;p.unspent--;openCharModal();});
+  document.getElementById('btBtn').onclick=()=>{
+    if(!nR||p.level<nR.minLvl) return toast(`Cần đạt Cấp ${nR?nR.minLvl:99}!`,'#fbbf24');
+    const hp=nR.pillId&&(p.inv[nR.pillId]||0)>0; if(hp) p.inv[nR.pillId]--;
+    if(Math.random()<=(hp?0.82:0.35)){ p.realmIdx++; p.realmStage=1; p.unspent+=10; Sound.gong(); toast(`🌟 ĐỘT PHÁ ${nR.name} THÀNH CÔNG!`,'#fde047'); openCharModal(); }
+    else { Sound.thunder(); toast('Đột phá thất bại! Chuẩn bị thêm đan dược nhé!','#fb7185'); }
+  };
+}
+
+function openInvModal(){
+  const p=state.player;
+  openModal('Túi Đồ (I)',`<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${Object.entries(p.inv).filter(([,v])=>v>0).map(([id,c])=>{ const it=ITEMS[id]; if(!it)return''; return `<div class="p-2.5 rounded-lg bg-black/35 border border-white/10 flex flex-col justify-between gap-1.5"><div><b class="text-xs" style="color:${RARITY[it.r].color}">${it.name} x${c}</b><div class="text-[10px] text-slate-300">${it.desc}</div><div class="text-[9.5px] text-amber-200/75">Nguồn: ${it.src}</div></div>${it.cat==='weapon'?`<button data-w="${id}" class="eqw xian-btn py-0.5 text-[10px]">${p.equippedWeapon===id?'Đang cầm':'Trang bị'}</button>`:it.cat==='armor'?`<button data-a="${id}" class="eqa xian-btn py-0.5 text-[10px]">${p.equippedArmor===id?'Đang mặc':'Mặc giáp'}</button>`:it.cat==='pill'?`<button data-p="${id}" class="usp xian-btn py-0.5 text-[10px]">Uống</button>`:''}</div>`; }).join('')}</div>`);
+  document.querySelectorAll('.eqw').forEach(b=>b.onclick=()=>{p.equippedWeapon=b.dataset.w;openInvModal();});
+  document.querySelectorAll('.eqa').forEach(b=>b.onclick=()=>{p.equippedArmor=b.dataset.a;openInvModal();});
+  document.querySelectorAll('.usp').forEach(b=>b.onclick=()=>{usePill(b.dataset.p);openInvModal();});
+}
+function openSkillsModal(){
+  const p=state.player;
+  openModal('Kỹ Năng & Nâng Tầng (K)',`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${p.learned.map(id=>{ const s=SKILLS[id]; const lv=p.skillLv[id]||1; return `<div class="p-2.5 rounded-lg bg-black/35 border border-amber-200/20 flex justify-between items-center gap-2"><div><b class="text-xs" style="color:${s.color}">${s.icon} ${s.name} (Bậc ${s.tier} · T${lv})</b><div class="text-[10px] text-slate-300">${s.desc}</div></div><div class="flex flex-col gap-1"><button data-s="${id}" class="skq xian-btn px-2 py-0.5 text-[10px]">Gắn thanh</button><button data-u="${id}" class="sku xian-btn xian-btn-gold px-2 py-0.5 text-[10px]">Nâng (1 Tàn Quyển)</button></div></div>`; }).join('')}</div>`);
+  document.querySelectorAll('.skq').forEach(b=>b.onclick=()=>{const id=b.dataset.s;if(!p.hotbar.includes(id)){const i=p.hotbar.indexOf(null);p.hotbar[i>=0?i:4]=id;}toast('Đã gắn kỹ năng!','#4ecaa0');});
+  document.querySelectorAll('.sku').forEach(b=>b.onclick=()=>{if((p.inv.tan_quyen||0)<=0)return toast('Cần Tàn Quyển Bí Kíp!','#fb7185');p.inv.tan_quyen--;p.skillLv[b.dataset.u]=(p.skillLv[b.dataset.u]||1)+1;openSkillsModal();});
+}
+function openAlchemyModal(){
+  const p=state.player;
+  openModal('Lò Luyện Đan (L)',`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${ALCHEMY_RECIPES.map((r,i)=>{ const it=ITEMS[r.out]; const req=Object.entries(r.mats).map(([m,q])=>`<span class="${(p.inv[m]||0)>=q?'text-emerald-300':'text-rose-300'}">${ITEMS[m].name} ${p.inv[m]||0}/${q}</span>`).join(', '); return `<div class="p-2.5 rounded-lg bg-black/35 border border-amber-200/20 flex flex-col justify-between gap-2"><div><b class="text-xs" style="color:${RARITY[it.r].color}">${it.name} x${r.amt}</b><div class="text-[10px] text-slate-300">${it.desc}</div><div class="text-[10px] mt-1">Cần: ${req} · 💎 ${r.stones}</div></div><button data-al
