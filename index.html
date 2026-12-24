@@ -246,40 +246,40 @@
   </div>
 <script>
 const CHARS = {
-  luffy: { id:'luffy', name:'Luffy', price:0, maxHp:120, color:0xcc2222, badge:'#dc2626', icon:'👒', skills:[{key:'F',key2:'J',name:'Gomu Pistol',cd:0.78,dmg:6},{key:'G',key2:'K',name:'Gum Rocket',cd:2.6,dmg:20},{key:'H',key2:'L',name:'Gum Gatling',cd:4.0,dmg:27},{key:'R',key2:'I',name:'Elephant Gun',cd:8.5,dmg:42,ultTitle:'GEAR 3: ELEPHANT GUN!'}] },
-  nami: { id:'nami', name:'Nami', price:100, maxHp:105, color:0xf97316, badge:'#ea580c', icon:'⚡', skills:[{key:'F',key2:'J',name:'Clima Swing',cd:0.8,dmg:5},{key:'G',key2:'K',name:'Gust Sword',cd:2.7,dmg:19},{key:'H',key2:'L',name:'Mirage Bolt',cd:4.2,dmg:26},{key:'R',key2:'I',name:'Thunder Tempo',cd:8.5,dmg:40,ultTitle:'THUNDERBOLT TEMPO!'}] },
-  zoro: { id:'zoro', name:'Zoro', price:300, maxHp:130, color:0x15803d, badge:'#16a34a', icon:'⚔️', skills:[{key:'F',key2:'J',name:'Slash',cd:0.78,dmg:6},{key:'G',key2:'K',name:'Oni Giri',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Pound Phoenix',cd:4.2,dmg:27},{key:'R',key2:'I',name:'Ashura',cd:9.0,dmg:44,ultTitle:'ASHURA: BAKKEI!'}] },
-  sanji: { id:'sanji', name:'Sanji', price:1200, maxHp:135, color:0xf59e0b, badge:'#d97706', icon:'🔥', skills:[{key:'F',key2:'J',name:'Collier Kick',cd:0.75,dmg:6},{key:'G',key2:'K',name:'Sky Walk',cd:2.5,dmg:21},{key:'H',key2:'L',name:'Mouton Shot',cd:4.0,dmg:28},{key:'R',key2:'I',name:'Ifrit Jambe',cd:8.8,dmg:46,ultTitle:'DIABLE / IFRIT JAMBE!'}] },
-  ace: { id:'ace', name:'Ace', price:2500, maxHp:140, color:0xea580c, badge:'#c2410c', icon:'☄️', skills:[{key:'F',key2:'J',name:'Fire Fist',cd:0.8,dmg:6},{key:'G',key2:'K',name:'Fire Gun',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Flame Pillar',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Dai Enkai: Entei',cd:9.0,dmg:48,ultTitle:'DAI ENKAI: ENTEI!'}] },
-  shanks: { id:'shanks', name:'Shanks', price:25000, maxHp:165, color:0x991b1b, badge:'#991b1b', icon:'🗡️', skills:[{key:'F',key2:'J',name:'Gryphon Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Divine Flash',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Conqueror Haki',cd:4.5,dmg:28},{key:'R',key2:'I',name:'Kamusari',cd:9.0,dmg:48,ultTitle:'KAMUSARI: DIVINE DEPARTURE!'}] },
-  kaido: { id:'kaido', name:'Kaido', price:30000, maxHp:180, color:0x7e22ce, badge:'#7e22ce', icon:'🐉', skills:[{key:'F',key2:'J',name:'Kanabo Bash',cd:0.88,dmg:7},{key:'G',key2:'K',name:'Bolo Breath',cd:3.2,dmg:26},{key:'H',key2:'L',name:'Dragon Roar',cd:4.8,dmg:30},{key:'R',key2:'I',name:'Thunder Bagua',cd:9.5,dmg:50,ultTitle:'RAIMEI HAKKE!'}] },
-  law: { id:'law', name:'Law', price:18000, maxHp:145, color:0x0ea5e9, badge:'#0284c7', icon:'💉', skills:[{key:'F',key2:'J',name:'ROOM Slash',cd:0.78,dmg:8},{key:'G',key2:'K',name:'Shambles',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Gamma Knife',cd:4.2,dmg:32},{key:'R',key2:'I',name:'Puncture Wille',cd:9.0,dmg:54,ultTitle:'K-ROOM: PUNCTURE WILLE!'},{key:'V',key2:'O',name:'BẬT ROOM',cd:1.0,dmg:0}] },
-  doflamingo: { id:'doflamingo', name:'Doflamingo', price:22000, maxHp:150, color:0xec4899, badge:'#db2777', icon:'🦩', skills:[{key:'F',key2:'J',name:'String Whip',cd:0.76,dmg:6},{key:'G',key2:'K',name:'Overheat',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Ever White',cd:4.4,dmg:29},{key:'R',key2:'I',name:'God Thread',cd:9.2,dmg:48,ultTitle:'16 HOLY BULLETS: GOD THREAD!'}] },
-  yamato: { id:'yamato', name:'Yamato', price:32000, maxHp:170, color:0x06b6d4, badge:'#0891b2', icon:'❄️', skills:[{key:'F',key2:'J',name:'Takeru Strike',cd:0.78,dmg:7},{key:'G',key2:'K',name:'Narikabura',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Glacial Fang',cd:4.4,dmg:30},{key:'R',key2:'I',name:'White Serpent',cd:9.2,dmg:52,ultTitle:'HIMOROGI: WHITE SERPENT!'}] },
-  blackbeard: { id:'blackbeard', name:'Blackbeard', price:40000, maxHp:170, color:0x1f2937, badge:'#334155', icon:'🌑', skills:[{key:'F',key2:'J',name:'Quake Punch',cd:0.86,dmg:7},{key:'G',key2:'K',name:'Black Hole',cd:3.4,dmg:23},{key:'H',key2:'L',name:'Liberation',cd:4.6,dmg:29},{key:'R',key2:'I',name:'Cataclysm',cd:9.5,dmg:48,ultTitle:'YAMI + GURA CATACLYSM!'}] },
-  sabo: { id:'sabo', name:'Sabo', price:28000, maxHp:155, color:0x0284c7, badge:'#0369a1', icon:'🐉', skills:[{key:'F',key2:'J',name:'Dragon Claw',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Fire Pipe',cd:2.6,dmg:23},{key:'H',key2:'L',name:'Dragon Breath',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Hiken: Flame Core',cd:8.8,dmg:50,ultTitle:'RYUSOKEN: KAEN RYUO!'}] },
-  whitebeard: { id:'whitebeard', name:'Whitebeard', price:45000, maxHp:195, color:0xe2e8f0, badge:'#475569', icon:'🌊', skills:[{key:'F',key2:'J',name:'Bisento Slash',cd:0.85,dmg:8},{key:'G',key2:'K',name:'Quake Fist',cd:2.9,dmg:26},{key:'H',key2:'L',name:'Air Crack',cd:4.5,dmg:32},{key:'R',key2:'I',name:'Shima Yurashi',cd:9.5,dmg:55,ultTitle:'GURA GURA: SHIMA YURASHI!'}] },
-  mihawk: { id:'mihawk', name:'Mihawk', price:38000, maxHp:160, color:0x581c87, badge:'#6b21a8', icon:'🦅', skills:[{key:'F',key2:'J',name:'Yoru Slash',cd:0.74,dmg:8},{key:'G',key2:'K',name:'Green Arc',cd:2.5,dmg:24},{key:'H',key2:'L',name:'Black Blade Wave',cd:4.1,dmg:31},{key:'R',key2:'I',name:'World\'s Strongest',cd:8.8,dmg:54,ultTitle:'KOKUTO: ISSEN!'}] },
-  usopp: { id:'usopp', name:'Usopp', price:400, maxHp:115, color:0x65a30d, badge:'#4d7c0f', icon:'🎯', skills:[{key:'F',key2:'J',name:'Pop Green',cd:0.75,dmg:6},{key:'G',key2:'K',name:'Firebird Star',cd:2.6,dmg:21},{key:'H',key2:'L',name:'Impact Wolf',cd:4.1,dmg:27},{key:'R',key2:'I',name:'10-Ton Hammer',cd:8.5,dmg:42,ultTitle:'USOPP HAMMER: 10 TON!'}] },
-  chopper: { id:'chopper', name:'Chopper', price:600, maxHp:130, color:0xec4899, badge:'#db2777', icon:'🦌', skills:[{key:'F',key2:'J',name:'Hoof Punch',cd:0.72,dmg:6},{key:'G',key2:'K',name:'Horn Point',cd:2.5,dmg:21},{key:'H',key2:'L',name:'Kung Fu Point',cd:3.9,dmg:26},{key:'R',key2:'I',name:'Monster Point',cd:8.8,dmg:46,ultTitle:'MONSTER POINT: KOKUTEI!'}] },
-  robin: { id:'robin', name:'Robin', price:900, maxHp:120, color:0x7e22ce, badge:'#6b21a8', icon:'🌸', skills:[{key:'F',key2:'J',name:'Tres Fleur',cd:0.76,dmg:6},{key:'G',key2:'K',name:'Cien Fleur',cd:2.7,dmg:22},{key:'H',key2:'L',name:'Clutch',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Demonio Fleur',cd:9.0,dmg:48,ultTitle:'DEMONIO FLEUR!'}] },
-  franky: { id:'franky', name:'Franky', price:1500, maxHp:165, color:0x0ea5e9, badge:'#0284c7', icon:'🤖', skills:[{key:'F',key2:'J',name:'Strong Right',cd:0.8,dmg:7},{key:'G',key2:'K',name:'Coup de Vent',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Weapons Left',cd:4.3,dmg:30},{key:'R',key2:'I',name:'Radical Beam',cd:9.0,dmg:50,ultTitle:'FRANKY RADICAL BEAM!'}] },
-  brook: { id:'brook', name:'Brook', price:1800, maxHp:125, color:0x334155, badge:'#1e293b', icon:'💀', skills:[{key:'F',key2:'J',name:'Soul Solid',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Aubade Coup',cd:2.5,dmg:22},{key:'H',key2:'L',name:'Nemuriuta',cd:4.0,dmg:27},{key:'R',key2:'I',name:'Cold Soul',cd:8.8,dmg:46,ultTitle:'HANAUTA SANCHO: YAHABU!'}] },
-  jinbe: { id:'jinbe', name:'Jinbe', price:3500, maxHp:180, color:0x0369a1, badge:'#075985', icon:'🦈', skills:[{key:'F',key2:'J',name:'Fishman Karate',cd:0.8,dmg:7},{key:'G',key2:'K',name:'Vagabond Drill',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Brick Fist',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Ocean Current',cd:9.0,dmg:52,ultTitle:'SAMEGARA: SHOKEN!'}] },
-  akainu: { id:'akainu', name:'Akainu', price:36000, maxHp:185, color:0xb91c1c, badge:'#991b1b', icon:'🌋', skills:[{key:'F',key2:'J',name:'Magma Fist',cd:0.78,dmg:8},{key:'G',key2:'K',name:'Inugami Guren',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Meigo',cd:4.3,dmg:32},{key:'R',key2:'I',name:'Ryusei Kazan',cd:9.2,dmg:54,ultTitle:'RYUSEI KAZAN: METEOR VOLCANO!'}] },
-  aokiji: { id:'aokiji', name:'Aokiji', price:34000, maxHp:175, color:0x0284c7, badge:'#0369a1', icon:'🧊', skills:[{key:'F',key2:'J',name:'Ice Saber',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Ice Time',cd:2.8,dmg:23},{key:'H',key2:'L',name:'Partisan',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Ice Age',cd:9.2,dmg:52,ultTitle:'ICE AGE!'}] },
-  kizaru: { id:'kizaru', name:'Kizaru', price:35000, maxHp:165, color:0xeab308, badge:'#ca8a04', icon:'✨', skills:[{key:'F',key2:'J',name:'Light Kick',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Yata Mirror',cd:2.5,dmg:23},{key:'H',key2:'L',name:'Ama no Murakumo',cd:4.0,dmg:29},{key:'R',key2:'I',name:'Yasakani Jewel',cd:8.8,dmg:52,ultTitle:'YASAKANI NO MAGATAMA!'}] },
-  katakuri: { id:'katakuri', name:'Katakuri', price:33000, maxHp:175, color:0xbe185d, badge:'#9d174d', icon:'🍩', skills:[{key:'F',key2:'J',name:'Mochi Thrust',cd:0.75,dmg:7},{key:'G',key2:'K',name:'Zangiri Mochi',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Power Mochi',cd:4.1,dmg:30},{key:'R',key2:'I',name:'Buzz Cut Mochi',cd:9.0,dmg:53,ultTitle:'BUZZ CUT MOCHI!'}] },
-  marco: { id:'marco', name:'Marco', price:31000, maxHp:170, color:0x06b6d4, badge:'#0891b2', icon:'🦅', skills:[{key:'F',key2:'J',name:'Phoenix Claw',cd:0.74,dmg:7},{key:'G',key2:'K',name:'Bluebird',cd:2.5,dmg:23},{key:'H',key2:'L',name:'Crane Talons',cd:4.0,dmg:29},{key:'R',key2:'I',name:'Phoenix Brand',cd:8.8,dmg:50,ultTitle:'IMMORTAL PHOENIX FLAMES!'}] },
-  king: { id:'king', name:'King', price:32000, maxHp:175, color:0x1f2937, badge:'#111827', icon:'🔥', skills:[{key:'F',key2:'J',name:'Lunarian Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Tempura Udon',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Imperial Pride',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Omori Karyudon',cd:9.2,dmg:53,ultTitle:'OMORI KARYUDON!'}] },
-  boa: { id:'boa', name:'Boa Hancock', price:26000, maxHp:145, color:0xe11d48, badge:'#be123c', icon:'💋', skills:[{key:'F',key2:'J',name:'Perfume Femur',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Pistol Kiss',cd:2.5,dmg:22},{key:'H',key2:'L',name:'Slave Arrow',cd:4.1,dmg:29},{key:'R',key2:'I',name:'Mero Mero Mellow',cd:8.8,dmg:49,ultTitle:'MERO MERO MELLOW!'}] },
-  crocodile: { id:'crocodile', name:'Crocodile', price:24000, maxHp:155, color:0xd97706, badge:'#b45309', icon:'🏜️', skills:[{key:'F',key2:'J',name:'Hook Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Sables',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Ground Death',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Desert Spada',cd:8.9,dmg:50,ultTitle:'SABLES: DESERT SPADA!'}] },
-  enel: { id:'enel', name:'Enel', price:29000, maxHp:150, color:0xfacc15, badge:'#ca8a04', icon:'⚡', skills:[{key:'F',key2:'J',name:'Nonosama Staff',cd:0.74,dmg:7},{key:'G',key2:'K',name:'El Thor',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Sango',cd:4.1,dmg:30},{key:'R',key2:'I',name:'Raigo',cd:9.0,dmg:54,ultTitle:'200,000,000V AMARU: RAIGO!'}] },
-  kid: { id:'kid', name:'Eustass Kid', price:27000, maxHp:170, color:0xdc2626, badge:'#b91c1c', icon:'🧲', skills:[{key:'F',key2:'J',name:'Punk Arm',cd:0.78,dmg:7},{key:'G',key2:'K',name:'Punk Gibson',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Punk Corna Dio',cd:4.3,dmg:31},{key:'R',key2:'I',name:'Damned Punk',cd:9.2,dmg:54,ultTitle:'DAMNED PUNK!'}] },
-  roger: { id:'roger', name:'Gol D. Roger', price:50000, maxHp:200, color:0x991b1b, badge:'#7f1d1d', icon:'👑', skills:[{key:'F',key2:'J',name:'Ace Slash',cd:0.74,dmg:8},{key:'G',key2:'K',name:'Conqueror Wave',cd:2.6,dmg:26},{key:'H',key2:'L',name:'Haki Burst',cd:4.2,dmg:33},{key:'R',key2:'I',name:'Kamusari (King)',cd:9.2,dmg:58,ultTitle:'KAMUSARI: PIRATE KING!'}] },
-  garp: { id:'garp', name:'Monkey D. Garp', price:48000, maxHp:195, color:0x1d4ed8, badge:'#1e3a8a', icon:'👊', skills:[{key:'F',key2:'J',name:'Iron Fist',cd:0.72,dmg:8},{key:'G',key2:'K',name:'Blue Hole',cd:2.6,dmg:26},{key:'H',key2:'L',name:'Galaxy Divide',cd:4.2,dmg:33},{key:'R',key2:'I',name:'Galaxy Impact',cd:9.0,dmg:58,ultTitle:'GALAXY IMPACT!'}] },
-  rayleigh: { id:'rayleigh', name:'Rayleigh', price:42000, maxHp:175, color:0x64748b, badge:'#334155', icon:'🗡️', skills:[{key:'F',key2:'J',name:'Dark King Cut',cd:0.72,dmg:8},{key:'G',key2:'K',name:'Haki Dash',cd:2.5,dmg:24},{key:'H',key2:'L',name:'Observation Pulse',cd:4.0,dmg:30},{key:'R',key2:'I',name:'Internal Rupture',cd:8.9,dmg:53,ultTitle:'DARK KING: RYO!'}] },
-  fujitora: { id:'fujitora', name:'Fujitora', price:36000, maxHp:180, color:0x6b21a8, badge:'#581c87', icon:'☄️', skills:[{key:'F',key2:'J',name:'Gravity Blade',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Raging Tiger',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Gravity Press',cd:4.2,dmg:31},{key:'R',key2:'I',name:'Meteor Drop',cd:9.2,dmg:55,ultTitle:'ZUSHI ZUSHI: METEOR!'}] }
+  luffy: { id:'luffy', name:'Luffy', price:0, maxHp:340, color:0xcc2222, badge:'#dc2626', icon:'👒', skills:[{key:'F',key2:'J',name:'Gomu Pistol',cd:0.78,dmg:6},{key:'G',key2:'K',name:'Gum Rocket',cd:2.6,dmg:20},{key:'H',key2:'L',name:'Gum Gatling',cd:4.0,dmg:27},{key:'R',key2:'I',name:'Elephant Gun',cd:8.5,dmg:42,ultTitle:'GEAR 3: ELEPHANT GUN!'}] },
+  nami: { id:'nami', name:'Nami', price:100, maxHp:340, color:0xf97316, badge:'#ea580c', icon:'⚡', skills:[{key:'F',key2:'J',name:'Clima Swing',cd:0.8,dmg:5},{key:'G',key2:'K',name:'Gust Sword',cd:2.7,dmg:19},{key:'H',key2:'L',name:'Mirage Bolt',cd:4.2,dmg:26},{key:'R',key2:'I',name:'Thunder Tempo',cd:8.5,dmg:40,ultTitle:'THUNDERBOLT TEMPO!'}] },
+  zoro: { id:'zoro', name:'Zoro', price:300, maxHp:340, color:0x15803d, badge:'#16a34a', icon:'⚔️', skills:[{key:'F',key2:'J',name:'Slash',cd:0.78,dmg:6},{key:'G',key2:'K',name:'Oni Giri',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Pound Phoenix',cd:4.2,dmg:27},{key:'R',key2:'I',name:'Ashura',cd:9.0,dmg:44,ultTitle:'ASHURA: BAKKEI!'}] },
+  sanji: { id:'sanji', name:'Sanji', price:1200, maxHp:340, color:0xf59e0b, badge:'#d97706', icon:'🔥', skills:[{key:'F',key2:'J',name:'Collier Kick',cd:0.75,dmg:6},{key:'G',key2:'K',name:'Sky Walk',cd:2.5,dmg:21},{key:'H',key2:'L',name:'Mouton Shot',cd:4.0,dmg:28},{key:'R',key2:'I',name:'Ifrit Jambe',cd:8.8,dmg:46,ultTitle:'DIABLE / IFRIT JAMBE!'}] },
+  ace: { id:'ace', name:'Ace', price:2500, maxHp:340, color:0xea580c, badge:'#c2410c', icon:'☄️', skills:[{key:'F',key2:'J',name:'Fire Fist',cd:0.8,dmg:6},{key:'G',key2:'K',name:'Fire Gun',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Flame Pillar',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Dai Enkai: Entei',cd:9.0,dmg:48,ultTitle:'DAI ENKAI: ENTEI!'}] },
+  shanks: { id:'shanks', name:'Shanks', price:25000, maxHp:340, color:0x991b1b, badge:'#991b1b', icon:'🗡️', skills:[{key:'F',key2:'J',name:'Gryphon Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Divine Flash',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Conqueror Haki',cd:4.5,dmg:28},{key:'R',key2:'I',name:'Kamusari',cd:9.0,dmg:48,ultTitle:'KAMUSARI: DIVINE DEPARTURE!'}] },
+  kaido: { id:'kaido', name:'Kaido', price:30000, maxHp:340, color:0x7e22ce, badge:'#7e22ce', icon:'🐉', skills:[{key:'F',key2:'J',name:'Kanabo Bash',cd:0.88,dmg:7},{key:'G',key2:'K',name:'Bolo Breath',cd:3.2,dmg:26},{key:'H',key2:'L',name:'Dragon Roar',cd:4.8,dmg:30},{key:'R',key2:'I',name:'Thunder Bagua',cd:9.5,dmg:50,ultTitle:'RAIMEI HAKKE!'}] },
+  law: { id:'law', name:'Law', price:18000, maxHp:340, color:0x0ea5e9, badge:'#0284c7', icon:'💉', skills:[{key:'F',key2:'J',name:'ROOM Slash',cd:0.78,dmg:8},{key:'G',key2:'K',name:'Shambles',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Gamma Knife',cd:4.2,dmg:32},{key:'R',key2:'I',name:'Puncture Wille',cd:9.0,dmg:54,ultTitle:'K-ROOM: PUNCTURE WILLE!'},{key:'V',key2:'O',name:'BẬT ROOM',cd:1.0,dmg:0}] },
+  doflamingo: { id:'doflamingo', name:'Doflamingo', price:22000, maxHp:340, color:0xec4899, badge:'#db2777', icon:'🦩', skills:[{key:'F',key2:'J',name:'String Whip',cd:0.76,dmg:6},{key:'G',key2:'K',name:'Overheat',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Ever White',cd:4.4,dmg:29},{key:'R',key2:'I',name:'God Thread',cd:9.2,dmg:48,ultTitle:'16 HOLY BULLETS: GOD THREAD!'}] },
+  yamato: { id:'yamato', name:'Yamato', price:32000, maxHp:340, color:0x06b6d4, badge:'#0891b2', icon:'❄️', skills:[{key:'F',key2:'J',name:'Takeru Strike',cd:0.78,dmg:7},{key:'G',key2:'K',name:'Narikabura',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Glacial Fang',cd:4.4,dmg:30},{key:'R',key2:'I',name:'White Serpent',cd:9.2,dmg:52,ultTitle:'HIMOROGI: WHITE SERPENT!'}] },
+  blackbeard: { id:'blackbeard', name:'Blackbeard', price:40000, maxHp:340, color:0x1f2937, badge:'#334155', icon:'🌑', skills:[{key:'F',key2:'J',name:'Quake Punch',cd:0.86,dmg:7},{key:'G',key2:'K',name:'Black Hole',cd:3.4,dmg:23},{key:'H',key2:'L',name:'Liberation',cd:4.6,dmg:29},{key:'R',key2:'I',name:'Cataclysm',cd:9.5,dmg:48,ultTitle:'YAMI + GURA CATACLYSM!'}] },
+  sabo: { id:'sabo', name:'Sabo', price:28000, maxHp:340, color:0x0284c7, badge:'#0369a1', icon:'🐉', skills:[{key:'F',key2:'J',name:'Dragon Claw',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Fire Pipe',cd:2.6,dmg:23},{key:'H',key2:'L',name:'Dragon Breath',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Hiken: Flame Core',cd:8.8,dmg:50,ultTitle:'RYUSOKEN: KAEN RYUO!'}] },
+  whitebeard: { id:'whitebeard', name:'Whitebeard', price:45000, maxHp:340, color:0xe2e8f0, badge:'#475569', icon:'🌊', skills:[{key:'F',key2:'J',name:'Bisento Slash',cd:0.85,dmg:8},{key:'G',key2:'K',name:'Quake Fist',cd:2.9,dmg:26},{key:'H',key2:'L',name:'Air Crack',cd:4.5,dmg:32},{key:'R',key2:'I',name:'Shima Yurashi',cd:9.5,dmg:55,ultTitle:'GURA GURA: SHIMA YURASHI!'}] },
+  mihawk: { id:'mihawk', name:'Mihawk', price:38000, maxHp:340, color:0x581c87, badge:'#6b21a8', icon:'🦅', skills:[{key:'F',key2:'J',name:'Yoru Slash',cd:0.74,dmg:8},{key:'G',key2:'K',name:'Green Arc',cd:2.5,dmg:24},{key:'H',key2:'L',name:'Black Blade Wave',cd:4.1,dmg:31},{key:'R',key2:'I',name:'World\'s Strongest',cd:8.8,dmg:54,ultTitle:'KOKUTO: ISSEN!'}] },
+  usopp: { id:'usopp', name:'Usopp', price:400, maxHp:340, color:0x65a30d, badge:'#4d7c0f', icon:'🎯', skills:[{key:'F',key2:'J',name:'Pop Green',cd:0.75,dmg:6},{key:'G',key2:'K',name:'Firebird Star',cd:2.6,dmg:21},{key:'H',key2:'L',name:'Impact Wolf',cd:4.1,dmg:27},{key:'R',key2:'I',name:'10-Ton Hammer',cd:8.5,dmg:42,ultTitle:'USOPP HAMMER: 10 TON!'}] },
+  chopper: { id:'chopper', name:'Chopper', price:600, maxHp:340, color:0xec4899, badge:'#db2777', icon:'🦌', skills:[{key:'F',key2:'J',name:'Hoof Punch',cd:0.72,dmg:6},{key:'G',key2:'K',name:'Horn Point',cd:2.5,dmg:21},{key:'H',key2:'L',name:'Kung Fu Point',cd:3.9,dmg:26},{key:'R',key2:'I',name:'Monster Point',cd:8.8,dmg:46,ultTitle:'MONSTER POINT: KOKUTEI!'}] },
+  robin: { id:'robin', name:'Robin', price:900, maxHp:340, color:0x7e22ce, badge:'#6b21a8', icon:'🌸', skills:[{key:'F',key2:'J',name:'Tres Fleur',cd:0.76,dmg:6},{key:'G',key2:'K',name:'Cien Fleur',cd:2.7,dmg:22},{key:'H',key2:'L',name:'Clutch',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Demonio Fleur',cd:9.0,dmg:48,ultTitle:'DEMONIO FLEUR!'}] },
+  franky: { id:'franky', name:'Franky', price:1500, maxHp:340, color:0x0ea5e9, badge:'#0284c7', icon:'🤖', skills:[{key:'F',key2:'J',name:'Strong Right',cd:0.8,dmg:7},{key:'G',key2:'K',name:'Coup de Vent',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Weapons Left',cd:4.3,dmg:30},{key:'R',key2:'I',name:'Radical Beam',cd:9.0,dmg:50,ultTitle:'FRANKY RADICAL BEAM!'}] },
+  brook: { id:'brook', name:'Brook', price:1800, maxHp:340, color:0x334155, badge:'#1e293b', icon:'💀', skills:[{key:'F',key2:'J',name:'Soul Solid',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Aubade Coup',cd:2.5,dmg:22},{key:'H',key2:'L',name:'Nemuriuta',cd:4.0,dmg:27},{key:'R',key2:'I',name:'Cold Soul',cd:8.8,dmg:46,ultTitle:'HANAUTA SANCHO: YAHABU!'}] },
+  jinbe: { id:'jinbe', name:'Jinbe', price:3500, maxHp:340, color:0x0369a1, badge:'#075985', icon:'🦈', skills:[{key:'F',key2:'J',name:'Fishman Karate',cd:0.8,dmg:7},{key:'G',key2:'K',name:'Vagabond Drill',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Brick Fist',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Ocean Current',cd:9.0,dmg:52,ultTitle:'SAMEGARA: SHOKEN!'}] },
+  akainu: { id:'akainu', name:'Akainu', price:36000, maxHp:340, color:0xb91c1c, badge:'#991b1b', icon:'🌋', skills:[{key:'F',key2:'J',name:'Magma Fist',cd:0.78,dmg:8},{key:'G',key2:'K',name:'Inugami Guren',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Meigo',cd:4.3,dmg:32},{key:'R',key2:'I',name:'Ryusei Kazan',cd:9.2,dmg:54,ultTitle:'RYUSEI KAZAN: METEOR VOLCANO!'}] },
+  aokiji: { id:'aokiji', name:'Aokiji', price:34000, maxHp:340, color:0x0284c7, badge:'#0369a1', icon:'🧊', skills:[{key:'F',key2:'J',name:'Ice Saber',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Ice Time',cd:2.8,dmg:23},{key:'H',key2:'L',name:'Partisan',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Ice Age',cd:9.2,dmg:52,ultTitle:'ICE AGE!'}] },
+  kizaru: { id:'kizaru', name:'Kizaru', price:35000, maxHp:340, color:0xeab308, badge:'#ca8a04', icon:'✨', skills:[{key:'F',key2:'J',name:'Light Kick',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Yata Mirror',cd:2.5,dmg:23},{key:'H',key2:'L',name:'Ama no Murakumo',cd:4.0,dmg:29},{key:'R',key2:'I',name:'Yasakani Jewel',cd:8.8,dmg:52,ultTitle:'YASAKANI NO MAGATAMA!'}] },
+  katakuri: { id:'katakuri', name:'Katakuri', price:33000, maxHp:340, color:0xbe185d, badge:'#9d174d', icon:'🍩', skills:[{key:'F',key2:'J',name:'Mochi Thrust',cd:0.75,dmg:7},{key:'G',key2:'K',name:'Zangiri Mochi',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Power Mochi',cd:4.1,dmg:30},{key:'R',key2:'I',name:'Buzz Cut Mochi',cd:9.0,dmg:53,ultTitle:'BUZZ CUT MOCHI!'}] },
+  marco: { id:'marco', name:'Marco', price:31000, maxHp:340, color:0x06b6d4, badge:'#0891b2', icon:'🦅', skills:[{key:'F',key2:'J',name:'Phoenix Claw',cd:0.74,dmg:7},{key:'G',key2:'K',name:'Bluebird',cd:2.5,dmg:23},{key:'H',key2:'L',name:'Crane Talons',cd:4.0,dmg:29},{key:'R',key2:'I',name:'Phoenix Brand',cd:8.8,dmg:50,ultTitle:'IMMORTAL PHOENIX FLAMES!'}] },
+  king: { id:'king', name:'King', price:32000, maxHp:340, color:0x1f2937, badge:'#111827', icon:'🔥', skills:[{key:'F',key2:'J',name:'Lunarian Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Tempura Udon',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Imperial Pride',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Omori Karyudon',cd:9.2,dmg:53,ultTitle:'OMORI KARYUDON!'}] },
+  boa: { id:'boa', name:'Boa Hancock', price:26000, maxHp:340, color:0xe11d48, badge:'#be123c', icon:'💋', skills:[{key:'F',key2:'J',name:'Perfume Femur',cd:0.72,dmg:7},{key:'G',key2:'K',name:'Pistol Kiss',cd:2.5,dmg:22},{key:'H',key2:'L',name:'Slave Arrow',cd:4.1,dmg:29},{key:'R',key2:'I',name:'Mero Mero Mellow',cd:8.8,dmg:49,ultTitle:'MERO MERO MELLOW!'}] },
+  crocodile: { id:'crocodile', name:'Crocodile', price:24000, maxHp:340, color:0xd97706, badge:'#b45309', icon:'🏜️', skills:[{key:'F',key2:'J',name:'Hook Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Sables',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Ground Death',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Desert Spada',cd:8.9,dmg:50,ultTitle:'SABLES: DESERT SPADA!'}] },
+  enel: { id:'enel', name:'Enel', price:29000, maxHp:340, color:0xfacc15, badge:'#ca8a04', icon:'⚡', skills:[{key:'F',key2:'J',name:'Nonosama Staff',cd:0.74,dmg:7},{key:'G',key2:'K',name:'El Thor',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Sango',cd:4.1,dmg:30},{key:'R',key2:'I',name:'Raigo',cd:9.0,dmg:54,ultTitle:'200,000,000V AMARU: RAIGO!'}] },
+  kid: { id:'kid', name:'Eustass Kid', price:27000, maxHp:340, color:0xdc2626, badge:'#b91c1c', icon:'🧲', skills:[{key:'F',key2:'J',name:'Punk Arm',cd:0.78,dmg:7},{key:'G',key2:'K',name:'Punk Gibson',cd:2.7,dmg:24},{key:'H',key2:'L',name:'Punk Corna Dio',cd:4.3,dmg:31},{key:'R',key2:'I',name:'Damned Punk',cd:9.2,dmg:54,ultTitle:'DAMNED PUNK!'}] },
+  roger: { id:'roger', name:'Gol D. Roger', price:50000, maxHp:340, color:0x991b1b, badge:'#7f1d1d', icon:'👑', skills:[{key:'F',key2:'J',name:'Ace Slash',cd:0.74,dmg:8},{key:'G',key2:'K',name:'Conqueror Wave',cd:2.6,dmg:26},{key:'H',key2:'L',name:'Haki Burst',cd:4.2,dmg:33},{key:'R',key2:'I',name:'Kamusari (King)',cd:9.2,dmg:58,ultTitle:'KAMUSARI: PIRATE KING!'}] },
+  garp: { id:'garp', name:'Monkey D. Garp', price:48000, maxHp:340, color:0x1d4ed8, badge:'#1e3a8a', icon:'👊', skills:[{key:'F',key2:'J',name:'Iron Fist',cd:0.72,dmg:8},{key:'G',key2:'K',name:'Blue Hole',cd:2.6,dmg:26},{key:'H',key2:'L',name:'Galaxy Divide',cd:4.2,dmg:33},{key:'R',key2:'I',name:'Galaxy Impact',cd:9.0,dmg:58,ultTitle:'GALAXY IMPACT!'}] },
+  rayleigh: { id:'rayleigh', name:'Rayleigh', price:42000, maxHp:340, color:0x64748b, badge:'#334155', icon:'🗡️', skills:[{key:'F',key2:'J',name:'Dark King Cut',cd:0.72,dmg:8},{key:'G',key2:'K',name:'Haki Dash',cd:2.5,dmg:24},{key:'H',key2:'L',name:'Observation Pulse',cd:4.0,dmg:30},{key:'R',key2:'I',name:'Internal Rupture',cd:8.9,dmg:53,ultTitle:'DARK KING: RYO!'}] },
+  fujitora: { id:'fujitora', name:'Fujitora', price:36000, maxHp:340, color:0x6b21a8, badge:'#581c87', icon:'☄️', skills:[{key:'F',key2:'J',name:'Gravity Blade',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Raging Tiger',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Gravity Press',cd:4.2,dmg:31},{key:'R',key2:'I',name:'Meteor Drop',cd:9.2,dmg:55,ultTitle:'ZUSHI ZUSHI: METEOR!'}] }
 };
 
 let yen = parseInt(localStorage.getItem('op_yen') ?? '100', 10);
@@ -804,12 +804,58 @@ function getTargetsFor(attacker) {
 function showToast(msg) { const el = document.createElement('div'); el.className = 'toast-msg'; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 1100); }
 function doDash(p) {
   if (!p || p.hp <= 0 || p.dashCd > 0) return;
-  p.dashCd = 0.45;
-  p.invulnTimer = 0.3;
-  p.vx = Math.sin(p.angle) * 34; p.vz = Math.cos(p.angle) * 34;
-  p.x += Math.sin(p.angle) * 1.6; p.z += Math.cos(p.angle) * 1.6;
-  spawnGroundRing(p.x, p.z, 0x38bdf8, 4.2, 0.28, 0.32); spawnDebris(p.x, p.z, 0xe0f2fe, 6); playSfx(520, 0.1, 'sine', 0.08);
+  p.dashCd = 0.38;
+  p.invulnTimer = 0.36;
+  const dx = Math.sin(p.angle), dz = Math.cos(p.angle);
+  const startX = p.x, startZ = p.z;
+  p.vx = dx * 38; p.vz = dz * 38;
+  p.x += dx * 2.2; p.z += dz * 2.2;
+  // Blox Fruits style afterimages (3 bóng mờ lướt nhanh)
+  for (let i = 0; i < 3; i++) {
+    const ghost = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.55, 2.2, 12),
+      new THREE.MeshBasicMaterial({ color: p.data.color || 0x38bdf8, transparent: true, opacity: 0.45 - i * 0.12 })
+    );
+    ghost.position.set(startX + dx * (i * 0.75), 1.2 + p.y, startZ + dz * (i * 0.75));
+    battleGroup.add(ghost);
+    vfxList.push({ mesh: ghost, life: 0.28 + i * 0.06, maxLife: 0.28 + i * 0.06, update(t) { ghost.material.opacity = (1 - t) * 0.45; ghost.scale.setScalar(1 + t * 0.25); } });
+  }
+  spawnGroundRing(startX, startZ, 0xffffff, 3.8, 0.25, 0.25);
+  spawnGroundRing(p.x, p.z, p.data.color || 0x38bdf8, 4.6, 0.3, 0.3);
+  spawnDebris(p.x, p.z, 0xe0f2fe, 8);
+  playSfx(620, 0.09, 'sine', 0.09);
 }
+
+const CANON_COUNTERS = {
+  // Cao su khắc chế Sét (Luffy vs Enel)
+  luffy: { strongVs: ['enel', 'nami'], note: 'Cao su miễn nhiễm Sét!' },
+  // Dung nham khắc chế Lửa (Akainu vs Ace/Sabo)
+  akainu: { strongVs: ['ace', 'sabo'], note: 'Dung nham thiêu rụi Lửa!' },
+  // Bóng tối khắc chế các trái Ác quỷ khác (Blackbeard vs Ace/Luffy/Law)
+  blackbeard: { strongVs: ['ace', 'luffy', 'law', 'enel', 'kizaru', 'aokiji'], note: 'Yami hút năng lực Trái Ác Quỷ!' },
+  // Lửa khắc chế Băng (Ace/Sabo/King vs Aokiji)
+  ace: { strongVs: ['aokiji', 'yamato'], note: 'Lửa làm tan chảy Băng!' },
+  sabo: { strongVs: ['aokiji', 'yamato'], note: 'Lửa làm tan chảy Băng!' },
+  king: { strongVs: ['aokiji', 'yamato'], note: 'Lửa Lunarian khắc Băng!' },
+  // Băng khắc chế Nước/Cát (Aokiji vs Jinbe/Crocodile)
+  aokiji: { strongVs: ['jinbe', 'crocodile'], note: 'Băng đóng băng Nước & Cát!' },
+  // Nước khắc chế Cát (Jinbe vs Crocodile)
+  jinbe: { strongVs: ['crocodile'], note: 'Nước làm ướt Cát!' },
+  // Kiếm sĩ Haki khắc chế Người dây/Dẻo (Zoro/Mihawk/Shanks vs Doflamingo/Katakuri/Buggy)
+  zoro: { strongVs: ['doflamingo', 'katakuri', 'pica'], note: 'Kiếm Haki cắt đứt dây!' },
+  mihawk: { strongVs: ['doflamingo', 'katakuri', 'crocodile'], note: 'Hắc kiếm trảm mọi thứ!' },
+  shanks: { strongVs: ['kizaru', 'greenbull', 'akainu'], note: 'Haki Bá Vương áp chế Đô đốc!' },
+  // Hoa Hồng/Tình yêu khắc chế hầu hết trừ Luffy ngây thơ
+  boa: { strongVs: ['sanji', 'brook', 'franky'], note: 'Mero Mero hóa đá kẻ mê gái!' }
+};
+function getCounterMult(attackerId, targetId) {
+  const c = CANON_COUNTERS[attackerId];
+  if (c && c.strongVs.includes(targetId)) return { mult: 1.38, note: c.note };
+  const r = CANON_COUNTERS[targetId];
+  if (r && r.strongVs.includes(attackerId)) return { mult: 0.72, note: 'Bị khắc chế!' };
+  return { mult: 1.0, note: '' };
+}
+
 function applyDamage(attacker, target, dmg, knock = 8, isUlt = false, isBasic = false) {
   if (target && target.invulnTimer > 0) { spawnFloatingDamage(target.x, target.y, target.z, 'NÉ!', false); return; }
   let mult = (attacker && attacker.awakened) ? 1.4 : 1.0;
@@ -820,6 +866,14 @@ function applyDamage(attacker, target, dmg, knock = 8, isUlt = false, isBasic = 
   if (attacker && !attacker.isBoss && attacker.hitCount >= 3) { mult *= 1.15; }
   // PvP Skill: Air-juggle bonus
   if (target && target.y > 0.8) { mult *= 1.18; if (!tag) tag = 'AIR '; }
+  // Canon Counter System (khắc chế nguyên tác)
+  if (attacker && target && !attacker.isBoss && !target.isBoss) {
+    const cnt = getCounterMult(attacker.charId, target.charId);
+    if (cnt.mult !== 1.0) {
+      mult *= cnt.mult;
+      tag = cnt.mult > 1 ? 'KHẮC CHẾ! ' : 'BỊ KHẮC! ';
+    }
+  }
   const finalDmg = Math.round(dmg * mult);
   target.hp = Math.max(0, target.hp - finalDmg); target.flashTimer = 0.14;
   const dx = target.x - attacker.x, dz = target.z - attacker.z, d = Math.hypot(dx, dz) || 1;
@@ -848,6 +902,143 @@ function activateAwakening(p) {
   spawnGroundRing(p.x, p.z, auraColor, 11, 0.7, 0.35); spawnEnergyPillar(p.x, p.z, auraColor, 2.5, 20, 0.65); playSfx(520, 0.4, 'sawtooth', 0.14);
 }
 function triggerCutscene(attacker, title) { cutsceneTimer = 2.6; cutsceneAttacker = attacker; document.getElementById('cutsceneText').textContent = title; document.body.classList.add('cutscene'); spawnGroundRing(attacker.x, attacker.z, attacker.data.color || 0xff2233, 14, 1.2, 0.28); spawnEnergyPillar(attacker.x, attacker.z, attacker.data.color || 0xff2233, 3.2, 26, 1.1); }
+
+
+function triggerCinematicUlt(attacker, hitX, hitZ) {
+  const id = attacker.charId;
+  const target = getTargetsFor(attacker)[0];
+  const tx = target ? target.x : hitX;
+  const tz = target ? target.z : hitZ;
+
+  // ZORO: ASHURA / TAM KIẾM ẢNH - Lướt chém liên hoàn 5 nhát từ mọi góc + Trảm kích Haki xanh ngọc
+  if (id === 'zoro') {
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        const ang = (i / 5) * Math.PI * 2;
+        attacker.x = tx + Math.cos(ang) * 4.4;
+        attacker.z = tz + Math.sin(ang) * 4.4;
+        attacker.angle = Math.atan2(tx - attacker.x, tz - attacker.z);
+        attacker.animState = 'pistol'; attacker.animTimer = 0.22;
+        spawnSlashArc(attacker, i % 2 === 0 ? 0x22c55e : 0x4ade80, 6.2, 0.32, (i - 2) * 0.4);
+        spawnLightningBolt(tx + (Math.random()-0.5)*2.5, tz + (Math.random()-0.5)*2.5, 0x4ade80, 0.25);
+        playSfx(480 + i * 80, 0.09, 'sawtooth', 0.1);
+      }, i * 165);
+    }
+    setTimeout(() => {
+      if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+      spawnEnergyPillar(tx, tz, 0x16a34a, 3.8, 28, 1.0);
+      spawnGroundRing(tx, tz, 0x4ade80, 14.5, 0.8, 0.3);
+      spawnDebris(tx, tz, 0x22c55e, 26);
+      shakeAmt = 1.5;
+    }, 5 * 165 + 120);
+  }
+  // ACE / SABO: ĐẠI VIÊM GIỚI (ENTAI) - Mặt trời lửa khổng lồ giáng xuống kèm cột lửa & vòng xung kích
+  else if (id === 'ace' || id === 'sabo') {
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(4.8, 24, 24),
+      new THREE.MeshBasicMaterial({ color: id === 'ace' ? 0xff4500 : 0xf97316, transparent: true, opacity: 0.95 })
+    );
+    sun.position.set(tx, 14, tz);
+    battleGroup.add(sun);
+    vfxList.push({ mesh: sun, life: 1.15, maxLife: 1.15, update(t) { sun.position.y = 14 - t * 12.2; sun.scale.setScalar(1 + t * 0.55); sun.material.opacity = 1 - Math.max(0, (t - 0.7) * 3.3); } });
+    setTimeout(() => {
+      if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+      spawnEnergyPillar(tx, tz, 0xff4500, 4.5, 30, 1.1);
+      spawnGroundRing(tx, tz, 0xfacc15, 16.0, 0.85, 0.32);
+      spawnGroundRing(tx, tz, 0xff2200, 12.5, 0.7, 0.25);
+      spawnDebris(tx, tz, 0xff6b00, 30);
+      shakeAmt = 1.7;
+      playSfx(85, 0.5, 'sawtooth', 0.16);
+    }, 820);
+  }
+  // AKAINU: RYUSEI KAZAN (MƯA THIÊN THẠCH DUNG NHAM)
+  else if (id === 'akainu') {
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        const mx = tx + (Math.random() - 0.5) * 9, mz = tz + (Math.random() - 0.5) * 9;
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        rock.position.set(mx, 15, mz); battleGroup.add(rock);
+        vfxList.push({ mesh: rock, life: 0.45, maxLife: 0.45, update(t) { rock.position.y = 15 - t * 14.5; rock.rotation.x += 0.2; } });
+        setTimeout(() => {
+          spawnGroundRing(mx, mz, 0xdc2626, 7.5, 0.45, 0.3);
+          spawnEnergyPillar(mx, mz, 0xf97316, 1.8, 16, 0.4);
+          spawnDebris(mx, mz, 0xb91c1c, 12);
+          shakeAmt = Math.max(shakeAmt, 0.9);
+          playSfx(105, 0.25, 'sawtooth', 0.12);
+        }, 420);
+      }, i * 160);
+    }
+  }
+  // ENEL: RAIGO (CẦU SÉT 200 TRIỆU VOLT)
+  else if (id === 'enel') {
+    const cloud = new THREE.Mesh(new THREE.SphereGeometry(5.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.92 }));
+    cloud.position.set(tx, 12, tz); battleGroup.add(cloud);
+    vfxList.push({ mesh: cloud, life: 1.2, maxLife: 1.2, update(t) { cloud.scale.setScalar(0.8 + t * 0.7); cloud.material.opacity = 1 - Math.max(0, (t - 0.7) * 3); } });
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        spawnLightningBolt(tx + (Math.random()-0.5)*7, tz + (Math.random()-0.5)*7, i % 2 === 0 ? 0xfacc15 : 0x38bdf8, 0.45);
+        playSfx(320 + i * 60, 0.14, 'square', 0.11);
+      }, i * 140);
+    }
+    setTimeout(() => {
+      spawnEnergyPillar(tx, tz, 0xfde047, 4.2, 32, 1.0);
+      spawnGroundRing(tx, tz, 0x38bdf8, 16.0, 0.85, 0.35);
+      shakeAmt = 1.6;
+    }, 850);
+  }
+  // KIZARU: YASAKANI NO MAGATAMA (MƯA ÁNH SÁNG TỐC ĐỘ ÁNH SÁNG)
+  else if (id === 'kizaru') {
+    attacker.y = 9.0; attacker.vy = 0;
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        const lx = tx + (Math.random()-0.5)*8, lz = tz + (Math.random()-0.5)*8;
+        spawnLightningBolt(lx, lz, 0xfef08a, 0.3);
+        spawnGroundRing(lx, lz, 0xfacc15, 5.5, 0.35, 0.3);
+        playSfx(880 - i * 40, 0.1, 'sine', 0.1);
+      }, i * 110);
+    }
+    setTimeout(() => { if (attacker) attacker.y = 0; spawnEnergyPillar(tx, tz, 0xfde047, 3.6, 28, 0.9); }, 920);
+  }
+  // AOKIJI: ICE AGE (KỶ BĂNG HÀ)
+  else if (id === 'aokiji') {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        spawnGroundRing(tx, tz, 0x7dd3fc, 5 + i * 4.5, 0.9, 0.28);
+        spawnDebris(tx + (Math.random()-0.5)*8, tz + (Math.random()-0.5)*8, 0xe0f2fe, 14);
+        playSfx(640 - i * 90, 0.2, 'triangle', 0.11);
+      }, i * 150);
+    }
+    spawnEnergyPillar(tx, tz, 0xbae6fd, 4.0, 26, 1.1);
+  }
+  // LUFFY: ELEPHANT GUN / BAJRANG GUN
+  else if (id === 'luffy') {
+    attacker.y = 6.5; attacker.vy = 0;
+    setTimeout(() => {
+      if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+      attacker.y = 0; attacker.vy = -12;
+      spawnEnergyPillar(tx, tz, 0xff2233, 4.0, 28, 1.0);
+      spawnGroundRing(tx, tz, 0x000000, 15.0, 0.8, 0.3);
+      spawnGroundRing(tx, tz, 0xffffff, 12.0, 0.65, 0.25);
+      spawnDebris(tx, tz, 0x6b7280, 28);
+      shakeAmt = 1.65;
+    }, 450);
+  }
+  // SANJI: IFRIT JAMBE (CƯỚC LỬA XANH/VÀNG)
+  else if (id === 'sanji') {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        attacker.animState = 'kick'; attacker.animTimer = 0.22;
+        spawnGroundRing(tx, tz, i % 2 === 0 ? 0xff6b00 : 0x38bdf8, 6.5 + i * 1.5, 0.38, 0.3);
+        playSfx(420 + i * 90, 0.1, 'sawtooth', 0.1);
+      }, i * 150);
+    }
+    setTimeout(() => { spawnEnergyPillar(tx, tz, 0xff5500, 3.6, 26, 0.95); shakeAmt = 1.45; }, 650);
+  }
+}
 
 function useSkill(attacker, slot) {
   if (gameState !== 'playing' || attacker.hp <= 0 || !attacker.data.skills[slot] || attacker.cds[slot] > 0) return;
@@ -1130,7 +1321,7 @@ function useSkill(attacker, slot) {
   } else {
     getTargetsFor(attacker).forEach(t => { if (Math.hypot(t.x - hitX, t.z - hitZ) <= range) { applyDamage(attacker, t, sk.dmg, slot === 3 ? 16 : (slot === 0 ? 5 : 10), slot === 3, slot === 0); if (slot === 3) ultHit = true; } });
   }
-  if (slot === 3 && sk.ultTitle) triggerCutscene(attacker, sk.ultTitle);
+  if (slot === 3) { triggerCinematicUlt(attacker, hitX, hitZ); if (sk.ultTitle) triggerCutscene(attacker, sk.ultTitle); }
   playSfx(slot === 3 ? 130 : 280, 0.16, 'triangle', 0.08);
 }
 
