@@ -803,13 +803,12 @@ function getTargetsFor(attacker) {
 }
 function showToast(msg) { const el = document.createElement('div'); el.className = 'toast-msg'; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 1100); }
 function doDash(p) {
-  if (!p || p.hp <= 0 || p.dashCd > 0 || (p.dashCharges ?? 0) < 1) return;
-  p.dashCharges = (p.dashCharges ?? 3) - 1;
-  p.dashCd = 0.22; // cho phép lướt liên tục tối đa 3 lần nhanh
-  p.invulnTimer = 0.26;
-  p.stamina = Math.max(0, (p.stamina ?? 100) - 22);
-  p.vx = Math.sin(p.angle) * 30; p.vz = Math.cos(p.angle) * 30;
-  spawnGroundRing(p.x, p.z, 0x38bdf8, 3.6, 0.25, 0.28); spawnDebris(p.x, p.z, 0xe0f2fe, 5); playSfx(440 + p.dashCharges * 60, 0.09, 'sine', 0.07);
+  if (!p || p.hp <= 0 || p.dashCd > 0) return;
+  p.dashCd = 0.45;
+  p.invulnTimer = 0.3;
+  p.vx = Math.sin(p.angle) * 34; p.vz = Math.cos(p.angle) * 34;
+  p.x += Math.sin(p.angle) * 1.6; p.z += Math.cos(p.angle) * 1.6;
+  spawnGroundRing(p.x, p.z, 0x38bdf8, 4.2, 0.28, 0.32); spawnDebris(p.x, p.z, 0xe0f2fe, 6); playSfx(520, 0.1, 'sine', 0.08);
 }
 function applyDamage(attacker, target, dmg, knock = 8, isUlt = false, isBasic = false) {
   if (target && target.invulnTimer > 0) { spawnFloatingDamage(target.x, target.y, target.z, 'NÉ!', false); return; }
@@ -894,7 +893,7 @@ function useSkill(attacker, slot) {
     attacker.animState = 'pistol'; attacker.animTimer = 0.35; spawnSlashArc(attacker, 0xdc2626, slot === 3 ? 7.2 : 4.5, slot === 3 ? 0.55 : 0.28, slot * 0.2);
     if (slot === 1) { attacker.vx += fx * 24; attacker.vz += fz * 24; } if (slot === 2 || slot === 3) spawnConquerorHaki(attacker);
   } else if (attacker.charId === 'sanji') {
-    attacker.animState = 'pistol'; attacker.animTimer = 0.32; spawnGroundRing(hitX, hitZ, 0xff6b00, slot === 3 ? 9.0 : 4.5, 0.45);
+    attacker.animState = 'kick'; attacker.animTimer = 0.36; spawnGroundRing(hitX, hitZ, 0xff6b00, slot === 3 ? 9.0 : 4.5, 0.45);
     if (slot === 1) { attacker.vy = 10; attacker.vx += fx * 18; attacker.vz += fz * 18; } if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.2, 15, 0.55); spawnDebris(hitX, hitZ, 0xfacc15, 14); }
   } else if (attacker.charId === 'ace') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.35; spawnGroundRing(hitX, hitZ, 0xff3b00, slot === 3 ? 11.0 : 5.0, 0.5);
@@ -1103,7 +1102,19 @@ function useSkill(attacker, slot) {
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xa855f7, slot === 3 ? 13.0 : 6.0, 0.55);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x6b21a8, 3.6, 26, 0.7); spawnDebris(hitX, hitZ, 0xf97316, 28); }
   }
-  const isRangedSkill = RANGED_CHARS.includes(attacker.charId) && (slot === 0 || slot === 1 || slot === 2);
+  const RANGED_MAP = {
+    usopp: [0, 1, 2],
+    enel: [1, 2],
+    kizaru: [1, 2],
+    boa: [1, 2],
+    crocodile: [1],
+    doflamingo: [1, 2],
+    franky: [1, 2],
+    kid: [1, 2],
+    ace: [1],      // Chỉ Fire Gun (chiêu 2) mới bắn đạn xa liên thanh
+    nami: [1]      // Chỉ Gust Sword (chiêu 2) mới bắn xa
+  };
+  const isRangedSkill = (RANGED_MAP[attacker.charId] || []).includes(slot);
   if (isRangedSkill) {
     const pColor = attacker.charId === 'ace' ? 0xff4500 : (attacker.charId === 'usopp' ? 0x84cc16 : (attacker.charId === 'nami' || attacker.charId === 'enel' || attacker.charId === 'kizaru' ? 0xfacc15 : (attacker.charId === 'boa' ? 0xf43f5e : (attacker.charId === 'crocodile' ? 0xd97706 : (attacker.charId === 'doflamingo' ? 0xec4899 : 0x38bdf8)))));
     const count = slot === 0 ? 3 : (slot === 1 ? 5 : 7);
@@ -1131,6 +1142,7 @@ function animateRig(f, dt) {
     else if (f.animState === 'rocket') { r.body.rotation.x = 0.68; r.rightArm.rotation.x = -1.6; r.leftArm.rotation.x = -1.6; r.leftLeg.rotation.x = 0.45; r.rightLeg.rotation.x = 0.45; }
     else if (f.animState === 'gatling') { r.body.rotation.x = 0.3; const t = performance.now() * 0.065; r.rightArm.rotation.x = -1.5 + Math.sin(t) * 0.42; r.leftArm.rotation.x = -1.5 - Math.sin(t) * 0.42; }
     else if (f.animState === 'elephant') { r.body.rotation.x = 0.45; r.body.rotation.y = -0.35; r.rightArm.rotation.x = -1.45; r.leftArm.rotation.x = 0.55; }
+    else if (f.animState === 'kick') { r.body.rotation.x = -0.22; r.body.rotation.y = 0.35; r.rightLeg.rotation.x = -1.55; r.leftLeg.rotation.x = 0.25; r.rightArm.rotation.x = 0.45; r.leftArm.rotation.x = 0.45; }
     return;
   }
   r.body.rotation.x = THREE.MathUtils.lerp(r.body.rotation.x, 0, 0.25);
