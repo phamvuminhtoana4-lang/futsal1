@@ -6,7 +6,7 @@ const worldNameEl = document.getElementById('world-name');
 const subStatusEl = document.getElementById('sub-status');
 const dialogTextEl = document.getElementById('dialog-text');
 
-// --- NẠP ẢNH ASSETS (.PNG) ---
+// --- NẠP TOÀN BỘ ẢNH TỪ assets/ ---
 function loadImg(src) {
     const img = new Image();
     img.src = src;
@@ -14,13 +14,40 @@ function loadImg(src) {
 }
 
 const assets = {
+    // Thế giới thực
+    guild: loadImg('assets/guild.png'),
+    rankBooth: loadImg('assets/rank_booth.png'),
+    gym: loadImg('assets/gym.png'),
     portal: loadImg('assets/portal.png'),
     tree: loadImg('assets/tree.png'),
     lamp: loadImg('assets/lamp.png'),
     bench: loadImg('assets/bench.png'),
     police: loadImg('assets/police.png'),
     npcMan: loadImg('assets/npc_man.png'),
-    npcWoman: loadImg('assets/npc_woman.png')
+    npcWoman: loadImg('assets/npc_woman.png'),
+
+    // P1 - Sung Jin-Woo
+    p1Idle: loadImg('assets/p1_idle.png'),
+    p1Run: loadImg('assets/p1_run.png'),
+    p1Atk: loadImg('assets/p1_atk.png'),
+    p1Skill: loadImg('assets/p1_skill.png'),
+    p1Dash: loadImg('assets/p1_dash.png'),
+
+    // P2 - Cha Hae-In
+    p2Idle: loadImg('assets/p2_idle.png'),
+    p2Run: loadImg('assets/p2_run.png'),
+    p2Atk: loadImg('assets/p2_atk.png'),
+    p2Skill: loadImg('assets/p2_skill.png'),
+    p2Dash: loadImg('assets/p2_dash.png'),
+
+    // Hầm ngục
+    bossGolem: loadImg('assets/boss_golem.png'),
+    goblin: loadImg('assets/goblin.png'),
+    shadowKnight: loadImg('assets/shadow_knight.png'),
+    crystal: loadImg('assets/crystal.png'),
+    chest: loadImg('assets/chest.png'),
+    swordLoot: loadImg('assets/sword_loot.png'),
+    gold: loadImg('assets/gold.png')
 };
 
 function isLoaded(img) {
@@ -46,17 +73,17 @@ window.addEventListener('keyup', (e) => keys[e.code] = false);
 
 // --- NHÂN VẬT ---
 const p1 = {
-    id: 'P1', name: 'Sung Jin-Woo', x: 420, y: 310, w: 30, h: 42,
+    id: 'P1', name: 'Sung Jin-Woo', x: 420, y: 300, w: 48, h: 64,
     speed: 3.6, color: '#38bdf8', lv: 24,
     hp: 100, maxHp: 100, mp: 100, maxMp: 100,
-    dir: 1, atkTimer: 0, dashTimer: 0, moving: false, exp: 0
+    dir: 1, atkTimer: 0, skillTimer: 0, dashTimer: 0, moving: false, exp: 0
 };
 
 const p2 = {
-    id: 'P2', name: 'Cha Hae-In', x: 510, y: 310, w: 30, h: 42,
+    id: 'P2', name: 'Cha Hae-In', x: 500, y: 300, w: 48, h: 64,
     speed: 3.8, color: '#facc15', lv: 22,
     hp: 100, maxHp: 100, mp: 100, maxMp: 100,
-    dir: -1, atkTimer: 0, dashTimer: 0, moving: false, exp: 0
+    dir: -1, atkTimer: 0, skillTimer: 0, dashTimer: 0, moving: false, exp: 0
 };
 
 let shadows = [];
@@ -64,49 +91,52 @@ let enemies = [];
 let effects = [];
 let loots = [];
 
-const realPortal = { x: 480, y: 120, r: 44 };
+const realPortal = { x: 480, y: 115, r: 46 };
 const dungeonExit = { x: 80, y: 270, r: 36 };
 
-// Phân bổ cảnh vật Thế giới thực (có xếp lớp trước/sau theo Y)
+// Đạo cụ Thế giới thực (tự xếp lớp trước/sau theo Y)
 const realProps = [
     // Hàng cây xanh
-    { type: 'tree', x: 35,  y: 195, w: 68, h: 86 },
-    { type: 'tree', x: 315, y: 170, w: 68, h: 86 },
-    { type: 'tree', x: 615, y: 165, w: 68, h: 86 },
-    { type: 'tree', x: 875, y: 175, w: 68, h: 86 },
-    { type: 'tree', x: 35,  y: 410, w: 72, h: 90 },
-    { type: 'tree', x: 165, y: 425, w: 68, h: 86 },
+    { type: 'tree', x: 25,  y: 195, w: 68, h: 86 },
+    { type: 'tree', x: 315, y: 165, w: 68, h: 86 },
+    { type: 'tree', x: 605, y: 160, w: 68, h: 86 },
+    { type: 'tree', x: 875, y: 170, w: 68, h: 86 },
+    { type: 'tree', x: 30,  y: 410, w: 72, h: 90 },
+    { type: 'tree', x: 160, y: 425, w: 68, h: 86 },
     { type: 'tree', x: 880, y: 420, w: 72, h: 90 },
 
     // Cột đèn đường
-    { type: 'lamp', x: 135, y: 185, w: 28, h: 82 },
-    { type: 'lamp', x: 405, y: 175, w: 28, h: 82 },
-    { type: 'lamp', x: 555, y: 175, w: 28, h: 82 },
-    { type: 'lamp', x: 790, y: 185, w: 28, h: 82 },
-    { type: 'lamp', x: 320, y: 365, w: 28, h: 82 },
-    { type: 'lamp', x: 620, y: 365, w: 28, h: 82 },
+    { type: 'lamp', x: 130, y: 180, w: 28, h: 82 },
+    { type: 'lamp', x: 400, y: 170, w: 28, h: 82 },
+    { type: 'lamp', x: 555, y: 170, w: 28, h: 82 },
+    { type: 'lamp', x: 785, y: 180, w: 28, h: 82 },
+    { type: 'lamp', x: 320, y: 360, w: 28, h: 82 },
+    { type: 'lamp', x: 620, y: 360, w: 28, h: 82 },
 
     // Ghế gỗ công viên
-    { type: 'bench', x: 95,  y: 425, w: 58, h: 42 },
+    { type: 'bench', x: 92,  y: 425, w: 58, h: 42 },
     { type: 'bench', x: 255, y: 390, w: 58, h: 42 },
     { type: 'bench', x: 545, y: 390, w: 58, h: 42 },
 
     // 2 Cảnh sát gác Cổng Hầm Ngục
-    { type: 'police', x: 410, y: 145, w: 32, h: 48 },
-    { type: 'police', x: 525, y: 145, w: 32, h: 48 },
+    { type: 'police', x: 408, y: 135, w: 32, h: 48 },
+    { type: 'police', x: 524, y: 135, w: 32, h: 48 },
 
     // Dân thường
-    { type: 'npcMan',   x: 225, y: 195, w: 30, h: 46 },
-    { type: 'npcWoman', x: 710, y: 195, w: 30, h: 46 },
+    { type: 'npcMan',   x: 225, y: 190, w: 30, h: 46 },
+    { type: 'npcWoman', x: 710, y: 190, w: 30, h: 46 },
     { type: 'npcWoman', x: 295, y: 420, w: 30, h: 46 },
     { type: 'npcMan',   x: 610, y: 425, w: 30, h: 46 }
 ];
 
-// Tinh thể tím trong hầm ngục
-const crystals = [
-    { x: 60, y: 80, s: 1.2 }, { x: 140, y: 460, s: 1.0 },
-    { x: 880, y: 90, s: 1.3 }, { x: 840, y: 450, s: 1.1 },
-    { x: 480, y: 70, s: 0.9 }, { x: 320, y: 470, s: 0.8 }
+// Đạo cụ trang trí Hầm ngục
+const dungeonProps = [
+    { type: 'crystal', x: 30,  y: 45,  w: 64, h: 72 },
+    { type: 'crystal', x: 870, y: 45,  w: 64, h: 72 },
+    { type: 'crystal', x: 40,  y: 425, w: 60, h: 68 },
+    { type: 'crystal', x: 870, y: 425, w: 60, h: 68 },
+    { type: 'chest',   x: 450, y: 55,  w: 50, h: 46 },
+    { type: 'chest',   x: 760, y: 445, w: 50, h: 46 }
 ];
 
 function setDialog(msg) {
@@ -132,16 +162,16 @@ function switchWorld(target) {
     if (target === 'DUNGEON') {
         worldNameEl.textContent = 'HẦM NGỤC CẤP B';
         subStatusEl.textContent = 'Đền Thần Cổ Đại';
-        p1.x = 170; p1.y = 220;
-        p2.x = 170; p2.y = 310;
+        p1.x = 165; p1.y = 200;
+        p2.x = 165; p2.y = 300;
         spawnDungeonWave();
-        setDialog('Đã tiến vào Hầm Ngục! Tiêu diệt Quỷ Vương Golem và đàn Goblin để nhặt Tinh Thạch.');
+        setDialog('Đã tiến vào Hầm Ngục! Tiêu diệt Quỷ Vương Golem và đàn Goblin để nhặt S-Rank Sword.');
     } else {
         worldNameEl.textContent = 'THẾ GIỚI THỰC';
         subStatusEl.textContent = 'Hiệp hội Thợ săn';
         enemies = [];
-        p1.x = 430; p1.y = 230;
-        p2.x = 520; p2.y = 230;
+        p1.x = 420; p1.y = 230;
+        p2.x = 510; p2.y = 230;
         p1.hp = p1.maxHp; p1.mp = p1.maxMp;
         p2.hp = p2.maxHp; p2.mp = p2.maxMp;
         setDialog('Đã trở về Thế giới thực! Máu và Mana đã được hồi phục hoàn toàn.');
@@ -150,17 +180,17 @@ function switchWorld(target) {
 
 function spawnDungeonWave() {
     enemies = [
-        { x: 700, y: 220, w: 72, h: 86, hp: 420, maxHp: 420, name: 'Quỷ Vương Golem', isBoss: true, speed: 0.85 },
-        { x: 560, y: 120, w: 32, h: 38, hp: 90, maxHp: 90, name: 'Goblin', isBoss: false, speed: 1.3 },
-        { x: 600, y: 390, w: 32, h: 38, hp: 90, maxHp: 90, name: 'Goblin', isBoss: false, speed: 1.3 },
-        { x: 790, y: 350, w: 32, h: 38, hp: 90, maxHp: 90, name: 'Goblin', isBoss: false, speed: 1.3 }
+        { x: 690, y: 200, w: 112, h: 120, hp: 420, maxHp: 420, name: 'Quỷ Vương Golem', isBoss: true, speed: 0.85 },
+        { x: 540, y: 120, w: 54,  h: 62,  hp: 90,  maxHp: 90,  name: 'Goblin', isBoss: false, speed: 1.3 },
+        { x: 580, y: 370, w: 54,  h: 62,  hp: 90,  maxHp: 90,  name: 'Goblin', isBoss: false, speed: 1.3 },
+        { x: 780, y: 340, w: 54,  h: 62,  hp: 90,  maxHp: 90,  name: 'Goblin', isBoss: false, speed: 1.3 }
     ];
 }
 
 // --- KỸ NĂNG ---
 function attack(player, type) {
-    player.atkTimer = 14;
-    const hitX = player.x + player.w / 2 + player.dir * 45;
+    player.atkTimer = 15;
+    const hitX = player.x + player.w / 2 + player.dir * 52;
     const hitY = player.y + player.h / 2;
 
     effects.push({
@@ -172,7 +202,7 @@ function attack(player, type) {
     if (currentWorld === 'DUNGEON') {
         enemies.forEach((en) => {
             const dist = Math.hypot((en.x + en.w/2) - hitX, (en.y + en.h/2) - hitY);
-            if (dist < 68) {
+            if (dist < 78) {
                 const dmg = type === 'SLASH' ? 35 : 30;
                 en.hp -= dmg;
                 effects.push({ text: `-${dmg}`, x: en.x + en.w/2, y: en.y, color: '#ef4444', life: 28 });
@@ -184,6 +214,7 @@ function attack(player, type) {
 function summonShadows(player) {
     if (player.mp < 25) return setDialog('P1 không đủ MP để Trích Xuất Bóng Tối!');
     player.mp -= 25;
+    player.skillTimer = 24;
     effects.push({ x: player.x + player.w/2, y: player.y + player.h/2, r: 90, color: '#a855f7', life: 25 });
     setDialog('P1: "TRÍCH XUẤT! (ARISE!)" — Lính bóng tối đã xuất trận!');
 
@@ -192,7 +223,7 @@ function summonShadows(player) {
             shadows.push({
                 x: player.x + (Math.random() * 80 - 40),
                 y: player.y + (Math.random() * 80 - 40),
-                atkCd: 0
+                w: 58, h: 70, atkCd: 0
             });
         }
     }
@@ -201,13 +232,14 @@ function summonShadows(player) {
 function swordDance(player) {
     if (player.mp < 25) return setDialog('P2 không đủ MP để dùng Kiếm Vũ!');
     player.mp -= 25;
+    player.skillTimer = 24;
     effects.push({ x: player.x + player.w/2, y: player.y + player.h/2, r: 110, color: '#facc15', life: 24 });
     setDialog('P2: "KIẾM VŨ ÁNH SÁNG!" — Quét sát thương diện rộng!');
 
     if (currentWorld === 'DUNGEON') {
         enemies.forEach((en) => {
             const dist = Math.hypot((en.x + en.w/2) - (player.x + player.w/2), (en.y + en.h/2) - (player.y + player.h/2));
-            if (dist < 135) {
+            if (dist < 145) {
                 en.hp -= 65;
                 effects.push({ text: `CRIT -65`, x: en.x + en.w/2, y: en.y - 10, color: '#facc15', life: 32 });
             }
@@ -216,10 +248,10 @@ function swordDance(player) {
 }
 
 function dash(player) {
-    player.dashTimer = 8;
-    player.x += player.dir * 55;
-    player.x = Math.max(20, Math.min(canvas.width - 50, player.x));
-    effects.push({ x: player.x + player.w/2, y: player.y + player.h/2, r: 28, color: player.color, life: 12 });
+    player.dashTimer = 12;
+    player.x += player.dir * 60;
+    player.x = Math.max(15, Math.min(canvas.width - player.w - 15, player.x));
+    effects.push({ x: player.x + player.w/2, y: player.y + player.h/2, r: 30, color: player.color, life: 12 });
 }
 
 function handleGamepadP2() {
@@ -234,7 +266,7 @@ function handleGamepadP2() {
     if (gp.axes[1] > deadzone)  { p2.y += p2.speed; p2.moving = true; }
 
     if (gp.buttons[0].pressed && p2.atkTimer <= 0) attack(p2, 'THRUST');
-    if (gp.buttons[2].pressed && p2.atkTimer <= 0) { swordDance(p2); p2.atkTimer = 20; }
+    if (gp.buttons[2].pressed && p2.skillTimer <= 0) swordDance(p2);
     if (gp.buttons[1].pressed && p2.dashTimer <= 0) dash(p2);
 }
 
@@ -256,45 +288,52 @@ function update() {
     handleGamepadP2();
 
     [p1, p2].forEach(p => {
-        p.x = Math.max(20, Math.min(canvas.width - 50, p.x));
-        p.y = Math.max(20, Math.min(canvas.height - 60, p.y));
+        p.x = Math.max(15, Math.min(canvas.width - p.w - 15, p.x));
+        p.y = Math.max(15, Math.min(canvas.height - p.h - 15, p.y));
         if (p.atkTimer > 0) p.atkTimer--;
+        if (p.skillTimer > 0) p.skillTimer--;
         if (p.dashTimer > 0) p.dashTimer--;
         if (p.mp < p.maxMp) p.mp += 0.08;
     });
 
     if (currentWorld === 'REAL') {
-        if (Math.hypot((p1.x+15) - realPortal.x, (p1.y+21) - realPortal.y) < 48 ||
-            Math.hypot((p2.x+15) - realPortal.x, (p2.y+21) - realPortal.y) < 48) {
+        if (Math.hypot((p1.x + p1.w/2) - realPortal.x, (p1.y + p1.h/2) - realPortal.y) < 52 ||
+            Math.hypot((p2.x + p2.w/2) - realPortal.x, (p2.y + p2.h/2) - realPortal.y) < 52) {
             switchWorld('DUNGEON');
         }
     } else {
-        if (Math.hypot((p1.x+15) - dungeonExit.x, (p1.y+21) - dungeonExit.y) < 42 ||
-            Math.hypot((p2.x+15) - dungeonExit.x, (p2.y+21) - dungeonExit.y) < 42) {
+        if (Math.hypot((p1.x + p1.w/2) - dungeonExit.x, (p1.y + p1.h/2) - dungeonExit.y) < 48 ||
+            Math.hypot((p2.x + p2.w/2) - dungeonExit.x, (p2.y + p2.h/2) - dungeonExit.y) < 48) {
             switchWorld('REAL');
         }
 
+        // Lính bóng tối đuổi đánh quái
         shadows.forEach(sh => {
             if (enemies.length > 0) {
                 const target = enemies[0];
-                const dx = (target.x + target.w/2) - sh.x;
-                const dy = (target.y + target.h/2) - sh.y;
+                const dx = (target.x + target.w/2) - (sh.x + sh.w/2);
+                const dy = (target.y + target.h/2) - (sh.y + sh.h/2);
                 const d = Math.hypot(dx, dy);
-                if (d > 38) {
+                if (d > 52) {
                     sh.x += (dx / d) * 2.4;
                     sh.y += (dy / d) * 2.4;
                 } else if (sh.atkCd <= 0) {
-                    target.hp -= 12;
-                    effects.push({ text: `-12`, x: target.x + target.w/2, y: target.y, color: '#c084fc', life: 20 });
+                    target.hp -= 14;
+                    effects.push({ text: `-14`, x: target.x + target.w/2, y: target.y, color: '#c084fc', life: 20 });
                     sh.atkCd = 35;
                 }
             }
             if (sh.atkCd > 0) sh.atkCd--;
         });
 
+        // Quái đuổi người chơi & chống dính chùm
         enemies = enemies.filter((en, idx) => {
             if (en.hp <= 0) {
-                loots.push({ x: en.x + en.w/2, y: en.y + en.h/2, type: en.isBoss ? 'S-RANK SWORD' : 'TINH THẠCH' });
+                loots.push({
+                    x: en.x + en.w/2, y: en.y + en.h/2,
+                    type: en.isBoss ? 'SWORD' : 'GOLD',
+                    label: en.isBoss ? 'S-RANK SWORD' : 'VÀNG'
+                });
                 p1.exp += en.isBoss ? 100 : 30;
                 p2.exp += en.isBoss ? 100 : 30;
                 if (p1.exp >= 100) { p1.lv++; p1.exp = 0; setDialog('P1 LÊN CẤP! Sức mạnh tăng vượt trội!'); }
@@ -309,18 +348,17 @@ function update() {
             const dy = (target.y + target.h/2) - (en.y + en.h/2);
             const d = Math.hypot(dx, dy);
 
-            if (d > 42) {
+            if (d > 58) {
                 en.x += (dx / d) * en.speed;
                 en.y += (dy / d) * en.speed;
             }
 
-            // Chống quái dính chùm
             enemies.forEach((other, oIdx) => {
                 if (idx === oIdx) return;
                 const sx = (en.x + en.w/2) - (other.x + other.w/2);
                 const sy = (en.y + en.h/2) - (other.y + other.h/2);
                 const sd = Math.hypot(sx, sy);
-                const minDist = (en.w + other.w) * 0.6;
+                const minDist = (en.w + other.w) * 0.52;
                 if (sd > 0 && sd < minDist) {
                     const push = (minDist - sd) * 0.08;
                     en.x += (sx / sd) * push;
@@ -332,8 +370,9 @@ function update() {
         });
 
         loots = loots.filter(item => {
-            if (Math.hypot(p1.x - item.x, p1.y - item.y) < 35 || Math.hypot(p2.x - item.x, p2.y - item.y) < 35) {
-                setDialog(`Nhặt được vật phẩm: ${item.type}!`);
+            if (Math.hypot((p1.x + p1.w/2) - item.x, (p1.y + p1.h/2) - item.y) < 42 ||
+                Math.hypot((p2.x + p2.w/2) - item.x, (p2.y + p2.h/2) - item.y) < 42) {
+                setDialog(`Nhặt được vật phẩm: ${item.label}!`);
                 return false;
             }
             return true;
@@ -349,14 +388,56 @@ function update() {
     updateHUD();
 }
 
-// --- VẼ ĐỒ HỌA ---
-function drawPropFallback(prop) {
-    ctx.fillStyle = prop.type === 'tree' ? '#15803d' : '#64748b';
-    ctx.fillRect(prop.x, prop.y, prop.w, prop.h);
+// --- VẼ NHÂN VẬT BẰNG SPRITE PNG (TỰ LẬT TRÁI/PHẢI) ---
+function drawPlayer(p) {
+    let img;
+    if (p.id === 'P1') {
+        if (p.dashTimer > 0) img = assets.p1Dash;
+        else if (p.skillTimer > 0) img = assets.p1Skill;
+        else if (p.atkTimer > 0) img = assets.p1Atk;
+        else if (p.moving) img = assets.p1Run;
+        else img = assets.p1Idle;
+    } else {
+        if (p.dashTimer > 0) img = assets.p2Dash;
+        else if (p.skillTimer > 0) img = assets.p2Skill;
+        else if (p.atkTimer > 0) img = assets.p2Atk;
+        else if (p.moving) img = assets.p2Run;
+        else img = assets.p2Idle;
+    }
+
+    const bob = (p.moving && !isLoaded(img)) ? Math.sin(Date.now() / 80) * 3 : 0;
+
+    ctx.save();
+    // Vẽ bóng dưới chân nếu chưa có sprite (tránh bóng đôi)
+    if (!isLoaded(img)) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(p.x + p.w/2, p.y + p.h, 16, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    if (isLoaded(img)) {
+        ctx.translate(p.x + p.w / 2, p.y);
+        ctx.scale(p.dir, 1);
+        ctx.drawImage(img, -p.w / 2, 0, p.w, p.h);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+    } else {
+        // Fallback nếu chưa có file ảnh
+        ctx.fillStyle = p.id === 'P1' ? '#0f172a' : '#f8fafc';
+        ctx.fillRect(p.x + 8, p.y + 18 + bob, p.w - 16, p.h - 18);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(p.x + 12, p.y + 4 + bob, p.w - 24, 16);
+    }
+
+    ctx.fillStyle = p.color;
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.id, p.x + p.w / 2, p.y - 6);
+    ctx.restore();
 }
 
+// --- VẼ THẾ GIỚI THỰC ---
 function drawRealWorldBackground() {
-    // Vỉa hè lát gạch
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = '#94a3b8';
@@ -383,66 +464,53 @@ function drawRealWorldBackground() {
         ctx.fillRect(x, 287, 36, 6);
     }
 
-    // Lối dẫn lên Cổng Hầm Ngục
+    // Lối dẫn lên cổng hầm ngục
     ctx.fillStyle = '#64748b';
-    ctx.fillRect(435, 120, 90, 105);
+    ctx.fillRect(435, 115, 90, 110);
 
     // 1. Tòa nhà Hiệp hội Thợ săn
-    ctx.fillStyle = '#334155'; ctx.fillRect(50, 30, 260, 150);
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(50, 30, 260, 20);
-    ctx.fillStyle = '#38bdf8';
-    for (let r = 0; r < 2; r++) {
-        for (let c = 0; c < 4; c++) {
-            ctx.fillRect(72 + c * 58, 65 + r * 40, 42, 26);
-        }
+    if (isLoaded(assets.guild)) {
+        ctx.drawImage(assets.guild, 40, 12, 265, 185);
+    } else {
+        ctx.fillStyle = '#334155'; ctx.fillRect(50, 30, 250, 150);
+        ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('HIỆP HỘI THỢ SĂN', 175, 105);
     }
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(145, 140, 70, 40);
-    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('HIỆP HỘI THỢ SĂN', 180, 45);
 
     // 2. Quầy Đo sức mạnh
-    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(670, 35, 230, 110);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(670, 35, 230, 28);
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(685, 75, 200, 50);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('RANK EVALUATION', 785, 53);
+    if (isLoaded(assets.rankBooth)) {
+        ctx.drawImage(assets.rankBooth, 675, 22, 210, 155);
+    } else {
+        ctx.fillStyle = '#f1f5f9'; ctx.fillRect(675, 35, 210, 110);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('RANK EVALUATION', 780, 95);
+    }
 
     // 3. Phòng Gym
-    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(670, 370, 230, 130);
-    ctx.fillStyle = '#facc15'; ctx.fillRect(745, 385, 80, 28);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('GYM', 785, 404);
-    ctx.fillStyle = '#60a5fa'; ctx.fillRect(695, 430, 180, 50);
+    if (isLoaded(assets.gym)) {
+        ctx.drawImage(assets.gym, 670, 355, 220, 165);
+    } else {
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(670, 370, 220, 130);
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('GYM', 780, 440);
+    }
 
-    // Cổng Hầm Ngục (ưu tiên ảnh portal.png)
+    // Cổng Hầm Ngục
     const pulse = Math.sin(Date.now() / 220) * 6;
     const pw = 96 + pulse;
     const ph = 112 + pulse;
     if (isLoaded(assets.portal)) {
         ctx.drawImage(assets.portal, realPortal.x - pw / 2, realPortal.y - ph / 2, pw, ph);
     } else {
-        ctx.beginPath(); ctx.arc(realPortal.x, realPortal.y, realPortal.r + pulse/2, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(realPortal.x, realPortal.y, realPortal.r + pulse / 2, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(realPortal.x, realPortal.y, realPortal.r - 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#1e3a8a'; ctx.fill();
     }
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('CỔNG HẦM NGỤC', realPortal.x, realPortal.y - 62);
 }
 
-function drawCrystal(x, y, s) {
-    ctx.save();
-    ctx.translate(x, y); ctx.scale(s, s);
-    ctx.fillStyle = 'rgba(168, 85, 247, 0.2)';
-    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7e22ce';
-    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(12, 0); ctx.lineTo(8, 16); ctx.lineTo(-8, 16); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#d8b4fe';
-    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 16); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
-    ctx.restore();
-}
-
-function drawDungeon() {
+// --- VẼ HẦM NGỤC ---
+function drawDungeonBackground() {
     ctx.fillStyle = '#1e1b2e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#27233a';
@@ -452,85 +520,21 @@ function drawDungeon() {
         }
     }
 
-    crystals.forEach(c => drawCrystal(c.x, c.y, c.s));
-
+    // Cổng thoát về Thế giới thực
     ctx.beginPath(); ctx.arc(dungeonExit.x, dungeonExit.y, dungeonExit.r, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(250, 204, 21, 0.25)'; ctx.fill();
     ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('VỀ THÀNH PHỐ', dungeonExit.x, dungeonExit.y - 44);
-
-    shadows.forEach(sh => {
-        ctx.fillStyle = '#09090b'; ctx.fillRect(sh.x - 10, sh.y - 12, 22, 32);
-        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.5; ctx.strokeRect(sh.x - 10, sh.y - 12, 22, 32);
-        ctx.fillStyle = '#c084fc'; ctx.fillRect(sh.x - 4, sh.y - 6, 4, 4); ctx.fillRect(sh.x + 3, sh.y - 6, 4, 4);
-    });
-
-    loots.forEach(item => {
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(item.x, item.y, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(item.type, item.x, item.y - 13);
-    });
-
-    enemies.forEach(en => {
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.beginPath(); ctx.ellipse(en.x + en.w/2, en.y + en.h, en.w * 0.45, 8, 0, 0, Math.PI * 2); ctx.fill();
-
-        if (en.isBoss) {
-            ctx.fillStyle = '#450a0a'; ctx.fillRect(en.x, en.y + 18, en.w, en.h - 18);
-            ctx.fillStyle = '#7f1d1d'; ctx.fillRect(en.x + 8, en.y, en.w - 16, 28);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(en.x + 2, en.y - 10, 10, 14); ctx.fillRect(en.x + en.w - 12, en.y - 10, 10, 14);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(en.x + 18, en.y + 10, 10, 6); ctx.fillRect(en.x + en.w - 28, en.y + 10, 10, 6);
-        } else {
-            ctx.fillStyle = '#15803d'; ctx.fillRect(en.x + 4, en.y + 12, en.w - 8, en.h - 12);
-            ctx.fillStyle = '#22c55e'; ctx.fillRect(en.x + 6, en.y, en.w - 12, 16);
-            ctx.fillStyle = '#ef4444'; ctx.fillRect(en.x + 10, en.y + 6, 4, 4); ctx.fillRect(en.x + 18, en.y + 6, 4, 4);
-        }
-
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(en.name, en.x + en.w/2, en.y - 18);
-        ctx.fillStyle = '#000'; ctx.fillRect(en.x, en.y - 12, en.w, 6);
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(en.x, en.y - 12, en.w * Math.max(0, en.hp / en.maxHp), 6);
-    });
 }
 
-function drawPlayer(p) {
-    const bob = p.moving ? Math.sin(Date.now() / 80) * 3 : 0;
-    ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath(); ctx.ellipse(p.x + p.w/2, p.y + p.h, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
-
-    if (p.id === 'P1') {
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(p.x + 2, p.y + 14 + bob, p.w - 4, p.h - 14);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(p.x + 8, p.y + 16 + bob, p.w - 16, 20);
-        ctx.fillStyle = '#fde68a'; ctx.fillRect(p.x + 6, p.y + 2 + bob, p.w - 12, 13);
-        ctx.fillStyle = '#020617'; ctx.fillRect(p.x + 4, p.y - 2 + bob, p.w - 8, 9);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(p.x + (p.dir > 0 ? p.w - 2 : -18), p.y + 20 + bob, p.atkTimer > 0 ? 26 : 16, 5);
-    } else {
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(p.x + 2, p.y + 14 + bob, p.w - 4, p.h - 14);
-        ctx.fillStyle = '#b91c1c'; ctx.fillRect(p.x + 6, p.y + 18 + bob, p.w - 12, 12);
-        ctx.fillStyle = '#fde68a'; ctx.fillRect(p.x + 6, p.y + 2 + bob, p.w - 12, 13);
-        ctx.fillStyle = '#eab308'; ctx.fillRect(p.x + 4, p.y - 2 + bob, p.w - 8, 10);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(p.x + (p.dir > 0 ? p.w - 2 : -22), p.y + 19 + bob, p.atkTimer > 0 ? 30 : 20, 4);
-    }
-
-    ctx.fillStyle = p.color; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(p.id, p.x + p.w/2, p.y - 10 + bob);
-    ctx.restore();
-}
-
+// --- VÒNG LẶP VẼ CHÍNH (CÓ Y-SORTING) ---
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (currentWorld === 'REAL') {
         drawRealWorldBackground();
 
-        // Xếp lớp trước/sau (Y-sorting)
         const renderList = [
             ...realProps.map(prop => ({
                 sortY: prop.y + prop.h,
@@ -540,11 +544,7 @@ function draw() {
                     ctx.ellipse(prop.x + prop.w / 2, prop.y + prop.h - 4, prop.w * 0.35, 6, 0, 0, Math.PI * 2);
                     ctx.fill();
                     const img = assets[prop.type];
-                    if (isLoaded(img)) {
-                        ctx.drawImage(img, prop.x, prop.y, prop.w, prop.h);
-                    } else {
-                        drawPropFallback(prop);
-                    }
+                    if (isLoaded(img)) ctx.drawImage(img, prop.x, prop.y, prop.w, prop.h);
                 }
             })),
             { sortY: p1.y + p1.h, draw: () => drawPlayer(p1) },
@@ -554,14 +554,69 @@ function draw() {
         renderList.sort((a, b) => a.sortY - b.sortY);
         renderList.forEach(item => item.draw());
     } else {
-        drawDungeon();
-        drawPlayer(p1);
-        drawPlayer(p2);
+        drawDungeonBackground();
+
+        const renderList = [
+            ...dungeonProps.map(prop => ({
+                sortY: prop.y + prop.h,
+                draw: () => {
+                    const img = assets[prop.type];
+                    if (isLoaded(img)) ctx.drawImage(img, prop.x, prop.y, prop.w, prop.h);
+                }
+            })),
+            ...loots.map(item => ({
+                sortY: item.y,
+                draw: () => {
+                    const img = item.type === 'SWORD' ? assets.swordLoot : assets.gold;
+                    if (isLoaded(img)) {
+                        ctx.drawImage(img, item.x - 18, item.y - 18, 36, 36);
+                    } else {
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath(); ctx.arc(item.x, item.y, 10, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(item.label, item.x, item.y - 22);
+                }
+            })),
+            ...shadows.map(sh => ({
+                sortY: sh.y + sh.h,
+                draw: () => {
+                    if (isLoaded(assets.shadowKnight)) {
+                        ctx.drawImage(assets.shadowKnight, sh.x, sh.y, sh.w, sh.h);
+                    } else {
+                        ctx.fillStyle = '#09090b'; ctx.fillRect(sh.x, sh.y, 32, 42);
+                        ctx.strokeStyle = '#a855f7'; ctx.strokeRect(sh.x, sh.y, 32, 42);
+                    }
+                }
+            })),
+            ...enemies.map(en => ({
+                sortY: en.y + en.h,
+                draw: () => {
+                    const img = en.isBoss ? assets.bossGolem : assets.goblin;
+                    if (isLoaded(img)) {
+                        ctx.drawImage(img, en.x, en.y, en.w, en.h);
+                    } else {
+                        ctx.fillStyle = en.isBoss ? '#7f1d1d' : '#15803d';
+                        ctx.fillRect(en.x, en.y, en.w, en.h);
+                    }
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(en.name, en.x + en.w / 2, en.y - 14);
+                    ctx.fillStyle = '#000'; ctx.fillRect(en.x, en.y - 9, en.w, 6);
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(en.x, en.y - 9, en.w * Math.max(0, en.hp / en.maxHp), 6);
+                }
+            })),
+            { sortY: p1.y + p1.h, draw: () => drawPlayer(p1) },
+            { sortY: p2.y + p2.h, draw: () => drawPlayer(p2) }
+        ];
+
+        renderList.sort((a, b) => a.sortY - b.sortY);
+        renderList.forEach(item => item.draw());
     }
 
+    // Hiệu ứng chiêu thức & số sát thương
     effects.forEach(ef => {
         if (ef.text) {
-            ctx.fillStyle = ef.color; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillStyle = ef.color; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(ef.text, ef.x, ef.y);
         } else {
             ctx.strokeStyle = ef.color; ctx.lineWidth = 4;
