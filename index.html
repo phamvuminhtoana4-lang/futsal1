@@ -340,7 +340,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.22;
+renderer.outputEncoding = THREE.sRGBEncoding;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xdff4ff, 0x7a6a58, 0.85));
@@ -368,6 +369,18 @@ function createSignTexture(text, bg = '#ffffff', fg = '#0b3c8a') {
 }
 
 const ARENA_R = 24;
+
+const fxLight = new THREE.PointLight(0xffffff, 0, 28);
+fxLight.position.set(0, 6, 0);
+scene.add(fxLight);
+let fxLightTimer = 0;
+function flashSceneLight(x, z, color, intensity = 5.5, dur = 0.65) {
+  fxLight.position.set(x, 4.5, z);
+  fxLight.color.setHex(color);
+  fxLight.intensity = intensity;
+  fxLightTimer = dur;
+}
+
 const floor = new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R + 2, ARENA_R + 4, 2, 48), new THREE.MeshStandardMaterial({ map: createCobbleTexture(), roughness: 0.9 }));
 floor.position.y = -1; floor.receiveShadow = true; scene.add(floor);
 const centerRing = new THREE.Mesh(new THREE.RingGeometry(11.6, 12.4, 64), new THREE.MeshBasicMaterial({ color: 0xffe082, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
@@ -528,124 +541,157 @@ function createCharacterRig(charId) {
     const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.42, 0.14, 20), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); hatBand.position.y = 2.75; body.add(hatBand);
     const hatTop = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfacc15 })); hatTop.position.y = 2.75; body.add(hatTop);
     const chest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.7, 0.05), skinMat); chest.position.set(0, 1.4, 0.25); body.add(chest);
-  } else if (charId === 'zoro') {
+  }
+  else if (charId === 'zoro') {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), hairMat); hair.position.y = 2.62; body.add(hair);
     const sash = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 0.56), new THREE.MeshStandardMaterial({ color: 0xb91c1c })); sash.position.y = 0.88; body.add(sash);
-  } else if (charId === 'nami') {
+  }
+  else if (charId === 'nami') {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.85, 0.35), hairMat); hair.position.set(0, 2.2, -0.26); body.add(hair);
     const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.72), hairMat); hairTop.position.y = 2.62; body.add(hairTop);
-  } else if (isSanji) {
+  }
+  else if (isSanji) {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), hairMat); hair.position.y = 2.62; body.add(hair);
     const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); tie.position.set(0, 1.4, 0.27); body.add(tie);
-  } else if (isAce) {
+  }
+  else if (isAce) {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.25, 0.72), hairMat); hair.position.y = 2.58; body.add(hair);
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xea580c })); brim.position.y = 2.68; body.add(brim);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xea580c })); top.position.y = 2.86; body.add(top);
     const beads = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 })); beads.rotation.x = Math.PI / 2; beads.position.y = 1.92; body.add(beads);
-  } else if (isShanks) {
+  }
+  else if (isShanks) {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.32, 0.72), hairMat); hair.position.y = 2.62; body.add(hair);
     const cape = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.35, 0.18), new THREE.MeshStandardMaterial({ color: 0x0f172a })); cape.position.set(0, 1.35, -0.34); body.add(cape);
-  } else if (charId === 'kaido') {
+  }
+  else if (charId === 'kaido') {
     const cape = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.1, 0.4), new THREE.MeshStandardMaterial({ color: 0x581c87 })); cape.position.set(0, 1.6, -0.35); body.add(cape);
     const hornGeo = new THREE.ConeGeometry(0.11, 0.75, 8);
     const hornL = new THREE.Mesh(hornGeo, new THREE.MeshStandardMaterial({ color: 0xfef3c7 })); hornL.position.set(-0.36, 2.85, 0.05); hornL.rotation.z = 0.45; body.add(hornL);
     const hornR = hornL.clone(); hornR.position.x = 0.36; hornR.rotation.z = -0.45; body.add(hornR);
-  } else if (charId === 'law') {
+  }
+  else if (charId === 'law') {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.42, 16), new THREE.MeshStandardMaterial({ color: 0xffffff })); hat.position.y = 2.75; body.add(hat);
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.49, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a })); band.position.y = 2.66; body.add(band);
-  } else if (charId === 'doflamingo') {
+  }
+  else if (charId === 'doflamingo') {
     const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.16, 0.12), new THREE.MeshBasicMaterial({ color: 0xec4899 })); glasses.position.set(0, 2.34, 0.34); body.add(glasses);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.35, 0.38), new THREE.MeshStandardMaterial({ color: 0xf472b6 })); coat.position.set(0, 1.45, -0.35); body.add(coat);
-  } else if (charId === 'yamato') {
+  }
+  else if (charId === 'yamato') {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.36), hairMat); hair.position.set(0, 2.22, -0.26); body.add(hair);
     const hornGeo = new THREE.ConeGeometry(0.09, 0.58, 8);
     const hL = new THREE.Mesh(hornGeo, new THREE.MeshStandardMaterial({ color: 0xdc2626 })); hL.position.set(-0.28, 2.78, 0.08); hL.rotation.z = 0.35; body.add(hL);
     const hR = hL.clone(); hR.position.x = 0.28; hR.rotation.z = -0.35; body.add(hR);
-  } else if (charId === 'blackbeard') {
+  }
+  else if (charId === 'blackbeard') {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0x111111 })); hat.position.y = 2.75; body.add(hat);
     const beard = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 0.25), hairMat); beard.position.set(0, 1.98, 0.28); body.add(beard);
-  } else if (charId === 'sabo') {
+  }
+  else if (charId === 'sabo') {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.48, 16), new THREE.MeshStandardMaterial({ color: 0x111827 })); hat.position.y = 2.82; body.add(hat);
     const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); goggles.position.set(0, 2.7, 0.42); body.add(goggles);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.25, 0.22), new THREE.MeshStandardMaterial({ color: 0x1e3a8a })); coat.position.set(0, 1.35, -0.3); body.add(coat);
-  } else if (charId === 'whitebeard') {
+  }
+  else if (charId === 'whitebeard') {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.39, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x111827 })); band.position.y = 2.66; body.add(band);
     const stache = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 16, Math.PI), new THREE.MeshBasicMaterial({ color: 0xffffff })); stache.position.set(0, 2.12, 0.36); stache.rotation.z = Math.PI; body.add(stache);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.45, 0.35), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); coat.position.set(0, 1.45, -0.34); body.add(coat);
-  } else if (charId === 'mihawk') {
+  }
+  else if (charId === 'mihawk') {
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0x111827 })); brim.position.y = 2.68; body.add(brim);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.38, 16), new THREE.MeshStandardMaterial({ color: 0x111827 })); top.position.y = 2.86; body.add(top);
     const plume = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.65, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); plume.position.set(-0.35, 3.0, -0.1); plume.rotation.z = 0.6; body.add(plume);
-  } else if (charId === 'usopp') {
+  }
+  else if (charId === 'usopp') {
     const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.45, 8), skinMat); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.26, 0.52); body.add(nose);
     const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.16, 0.14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); goggles.position.set(0, 2.58, 0.34); body.add(goggles);
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x4d7c0f })); hat.position.y = 2.68; body.add(hat);
-  } else if (charId === 'chopper') {
+  }
+  else if (charId === 'chopper') {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.45, 16), new THREE.MeshStandardMaterial({ color: 0xec4899 })); hat.position.y = 2.75; body.add(hat);
     const xMark = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff })); xMark.position.set(0, 2.76, 0.48); body.add(xMark);
     const antlerGeo = new THREE.BoxGeometry(0.12, 0.48, 0.12);
     const aL = new THREE.Mesh(antlerGeo, new THREE.MeshStandardMaterial({ color: 0x78350f })); aL.position.set(-0.46, 2.9, 0); aL.rotation.z = 0.55; body.add(aL);
     const aR = aL.clone(); aR.position.x = 0.46; aR.rotation.z = -0.55; body.add(aR);
-  } else if (charId === 'robin') {
+  }
+  else if (charId === 'robin') {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.95, 0.38), hairMat); hair.position.set(0, 2.15, -0.26); body.add(hair);
     const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); glasses.position.set(0, 2.6, 0.34); body.add(glasses);
-  } else if (charId === 'franky') {
+  }
+  else if (charId === 'franky') {
     const pompadour = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.85), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); pompadour.position.set(0, 2.78, 0.12); body.add(pompadour);
     const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.12), new THREE.MeshBasicMaterial({ color: 0x0f172a })); glasses.position.set(0, 2.34, 0.35); body.add(glasses);
-  } else if (charId === 'brook') {
+  }
+  else if (charId === 'brook') {
     const afro = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 16), hairMat); afro.position.set(0, 2.55, 0); body.add(afro);
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.32, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 })); crown.position.set(0, 3.22, 0); body.add(crown);
-  } else if (charId === 'jinbe') {
+  }
+  else if (charId === 'jinbe') {
     const cape = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.3, 0.25), new THREE.MeshStandardMaterial({ color: 0xf97316 })); cape.position.set(0, 1.4, -0.34); body.add(cape);
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), hairMat); knot.position.set(0, 2.78, -0.15); body.add(knot);
-  } else if (charId === 'akainu') {
+  }
+  else if (charId === 'akainu') {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); cap.position.y = 2.76; body.add(cap);
     const visor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.38), new THREE.MeshStandardMaterial({ color: 0x1e293b })); visor.position.set(0, 2.62, 0.36); body.add(visor);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.4, 0.28), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); coat.position.set(0, 1.42, -0.34); body.add(coat);
-  } else if (charId === 'aokiji') {
+  }
+  else if (charId === 'aokiji') {
     const mask = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.18, 0.14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); mask.position.set(0, 2.62, 0.34); body.add(mask);
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), hairMat); hair.position.set(0, 2.66, -0.05); body.add(hair);
-  } else if (charId === 'kizaru') {
+  }
+  else if (charId === 'kizaru') {
     const shades = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.14, 0.12), new THREE.MeshBasicMaterial({ color: 0x111827 })); shades.position.set(0, 2.34, 0.35); body.add(shades);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.4, 0.28), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); coat.position.set(0, 1.42, -0.34); body.add(coat);
-  } else if (charId === 'katakuri') {
+  }
+  else if (charId === 'katakuri') {
     const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.18, 10, 20), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.98; body.add(scarf);
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.72), hairMat); hair.position.set(0, 2.7, -0.05); body.add(hair);
-  } else if (charId === 'marco') {
+  }
+  else if (charId === 'marco') {
     const wingGeo = new THREE.BoxGeometry(0.95, 0.28, 0.14);
     const wMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85 });
     const wL = new THREE.Mesh(wingGeo, wMat); wL.position.set(-0.9, 1.7, -0.25); wL.rotation.z = 0.45; body.add(wL);
     const wR = wL.clone(); wR.position.x = 0.9; wR.rotation.z = -0.45; body.add(wR);
     const hair = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 8), hairMat); hair.position.set(0, 2.8, 0); body.add(hair);
-  } else if (charId === 'king') {
+  }
+  else if (charId === 'king') {
     const wingMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
     const wL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 0.15), wingMat); wL.position.set(-0.95, 1.75, -0.32); wL.rotation.z = 0.5; body.add(wL);
     const wR = wL.clone(); wR.position.x = 0.95; wR.rotation.z = -0.5; body.add(wR);
     const flame = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 })); flame.position.set(0, 2.2, -0.42); body.add(flame);
-  } else if (charId === 'boa') {
+  }
+  else if (charId === 'boa') {
     const hair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.15, 0.35), hairMat); hair.position.set(0, 2.1, -0.28); body.add(hair);
     const earring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 12), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); earring.position.set(-0.4, 2.2, 0); body.add(earring);
-  } else if (charId === 'crocodile') {
+  }
+  else if (charId === 'crocodile') {
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.4, 0.28), new THREE.MeshStandardMaterial({ color: 0x0f172a })); coat.position.set(0, 1.42, -0.34); body.add(coat);
     const hook = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.05, 8, 12, Math.PI * 1.3), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9 })); hook.position.set(-0.66, 0.88, 0.08); body.add(hook);
-  } else if (charId === 'enel') {
+  }
+  else if (charId === 'enel') {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.06, 8, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b })); ring.position.set(0, 1.85, -0.38); body.add(ring);
     const drumGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.12, 10);
     for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; const d = new THREE.Mesh(drumGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15 })); d.rotation.x = Math.PI / 2; d.position.set(Math.cos(a) * 0.95, 1.85 + Math.sin(a) * 0.95, -0.38); body.add(d); }
-  } else if (charId === 'kid') {
+  }
+  else if (charId === 'kid') {
     const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.16, 0.14), new THREE.MeshBasicMaterial({ color: 0x0f172a })); goggles.position.set(0, 2.58, 0.34); body.add(goggles);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.28, 0.28), new THREE.MeshStandardMaterial({ color: 0x450a0a })); coat.position.set(0, 1.48, -0.32); body.add(coat);
-  } else if (charId === 'roger') {
+  }
+  else if (charId === 'roger') {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.56, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0x111111 })); hat.position.y = 2.76; body.add(hat);
     const stache = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.08), hairMat); stache.position.set(0, 2.16, 0.36); body.add(stache);
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.45, 0.3), new THREE.MeshStandardMaterial({ color: 0x991b1b })); coat.position.set(0, 1.45, -0.34); body.add(coat);
-  } else if (charId === 'garp') {
+  }
+  else if (charId === 'garp') {
     const coat = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.42, 0.28), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); coat.position.set(0, 1.44, -0.34); body.add(coat);
     const scar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.04), new THREE.MeshBasicMaterial({ color: 0x7f1d1d })); scar.position.set(-0.18, 2.34, 0.36); body.add(scar);
-  } else if (charId === 'rayleigh') {
+  }
+  else if (charId === 'rayleigh') {
     const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); glasses.position.set(0, 2.34, 0.35); body.add(glasses);
     const beard = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.24, 0.18), hairMat); beard.position.set(0, 2.02, 0.28); body.add(beard);
-  } else if (charId === 'fujitora') {
+  }
+  else if (charId === 'fujitora') {
     const robe = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.42, 0.28), new THREE.MeshStandardMaterial({ color: 0x6b21a8 })); robe.position.set(0, 1.42, -0.32); body.add(robe);
     const scar = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: 0x450a0a })); scar.position.set(0, 2.34, 0.36); body.add(scar);
   }
@@ -667,27 +713,37 @@ function createCharacterRig(charId) {
     const kR = makeKatana(0xf8fafc, 0x0f172a, 2.1); kR.position.set(0, -0.7, 0.1); rightArm.add(kR);
     const kL = makeKatana(0x4ade80, 0x14532d, 2.0); kL.position.set(0, -0.7, 0.1); leftArm.add(kL);
     const kM = makeKatana(0xffffff, 0x1e293b, 1.9); kM.position.set(0, 2.08, 0.36); kM.rotation.y = Math.PI / 2; body.add(kM);
-  } else if (isShanks) {
+  }
+  else if (isShanks) {
     const gryphon = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.3), new THREE.MeshStandardMaterial({ color: 0xfef2f2, metalness: 0.9 })); gryphon.position.set(0, -0.7, 1.1); rightArm.add(gryphon);
-  } else if (charId === 'nami') {
+  }
+  else if (charId === 'nami') {
     const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })); staff.rotation.x = Math.PI / 2; staff.position.set(0, -0.7, 0.65); rightArm.add(staff);
-  } else if (charId === 'kaido') {
+  }
+  else if (charId === 'kaido') {
     const club = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.1, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6 })); club.rotation.x = Math.PI / 2; club.position.set(0, -0.75, 0.85); rightArm.add(club);
-  } else if (charId === 'law') {
+  }
+  else if (charId === 'law') {
     const nodachi = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 2.6), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9 })); nodachi.position.set(0, -0.7, 1.2); rightArm.add(nodachi);
-  } else if (charId === 'yamato') {
+  }
+  else if (charId === 'yamato') {
     const takeru = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.08, 2.1, 10), new THREE.MeshStandardMaterial({ color: 0x67e8f9, metalness: 0.7 })); takeru.rotation.x = Math.PI / 2; takeru.position.set(0, -0.7, 0.85); rightArm.add(takeru);
-  } else if (charId === 'blackbeard') {
+  }
+  else if (charId === 'blackbeard') {
     const darkOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ color: 0x3b0764 })); darkOrb.position.set(0, -0.82, 0); leftArm.add(darkOrb);
     const quakeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.8 })); quakeOrb.position.set(0, -0.82, 0); rightArm.add(quakeOrb);
-  } else if (isAce) {
+  }
+  else if (isAce) {
     const fireOrb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff3b00, transparent: true, opacity: 0.82 })); fireOrb.position.set(0, -0.82, 0); rightArm.add(fireOrb);
-  } else if (charId === 'sabo') {
+  }
+  else if (charId === 'sabo') {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85 })); pipe.rotation.x = Math.PI / 2; pipe.position.set(0, -0.7, 0.85); rightArm.add(pipe);
-  } else if (charId === 'whitebeard') {
+  }
+  else if (charId === 'whitebeard') {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b })); pole.rotation.x = Math.PI / 2; pole.position.set(0, -0.7, 1.3); rightArm.add(pole);
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 1.3), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9 })); blade.position.set(0, -0.7, 2.65); rightArm.add(blade);
-  } else if (charId === 'mihawk') {
+  }
+  else if (charId === 'mihawk') {
     const yoru = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 3.2), new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.95 })); yoru.position.set(0, -0.7, 1.5); rightArm.add(yoru);
     const guard = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 0.16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8 })); guard.position.set(0, -0.7, 0.15); rightArm.add(guard);
   }
@@ -1026,6 +1082,86 @@ function triggerCinematicUlt(attacker, hitX, hitZ) {
       shakeAmt = 1.65;
     }, 450);
   }
+
+  // KAIDO: RAIMEI HAKKE (LÔI MINH BÁT QUÁI)
+  else if (id === 'kaido') {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        spawnLightningBolt(tx + (Math.random()-0.5)*5, tz + (Math.random()-0.5)*5, 0xa855f7, 0.45);
+        spawnGroundRing(tx, tz, 0x7e22ce, 6 + i * 2.5, 0.4, 0.3);
+        playSfx(140 + i * 40, 0.14, 'sawtooth', 0.13);
+      }, i * 140);
+    }
+    setTimeout(() => {
+      flashSceneLight(tx, tz, 0xa855f7, 7, 0.8);
+      spawnEnergyPillar(tx, tz, 0x7e22ce, 4.2, 32, 1.0);
+      spawnGroundRing(tx, tz, 0x000000, 16.5, 0.85, 0.32);
+      spawnDebris(tx, tz, 0xc084fc, 30);
+      shakeAmt = 1.8;
+    }, 620);
+  }
+  // SHANKS / ROGER: KAMUSARI (THẦN TỴ)
+  else if (id === 'shanks' || id === 'roger') {
+    flashSceneLight(tx, tz, 0xdc2626, 7.5, 0.9);
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        spawnSlashArc(attacker, i % 2 === 0 ? 0xdc2626 : 0x000000, 8.0 + i * 1.5, 0.45, (i - 1) * 0.35);
+        spawnLightningBolt(tx + (Math.random()-0.5)*6, tz + (Math.random()-0.5)*6, 0xff2233, 0.5);
+        playSfx(220 + i * 80, 0.16, 'sawtooth', 0.14);
+      }, i * 150);
+    }
+    setTimeout(() => {
+      spawnConquerorHaki(attacker);
+      spawnEnergyPillar(tx, tz, 0x991b1b, 4.0, 30, 1.0);
+      shakeAmt = 1.85;
+    }, 480);
+  }
+  // WHITEBEARD: SHIMA YURASHI (RUNG CHUYỂN ĐẤT TRỜI)
+  else if (id === 'whitebeard') {
+    flashSceneLight(tx, tz, 0xe0f2fe, 6.5, 0.9);
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        spawnGroundRing(tx, tz, i % 2 === 0 ? 0xffffff : 0x38bdf8, 5 + i * 3.8, 0.75, 0.28);
+        spawnDebris(tx + (Math.random()-0.5)*8, tz + (Math.random()-0.5)*8, 0x94a3b8, 12);
+        shakeAmt = Math.max(shakeAmt, 1.2);
+        playSfx(90 + i * 15, 0.22, 'square', 0.12);
+      }, i * 140);
+    }
+    setTimeout(() => { spawnEnergyPillar(tx, tz, 0xe0f2fe, 4.5, 28, 1.0); }, 720);
+  }
+  // MIHAWK: KOKUTO ISSEN (HẮC KIẾM TRẢM)
+  else if (id === 'mihawk') {
+    flashSceneLight(tx, tz, 0x4ade80, 6.0, 0.75);
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => {
+        spawnSlashArc(attacker, i % 2 === 0 ? 0x22c55e : 0xa855f7, 7.5 + i * 1.4, 0.5, (i - 1.5) * 0.4);
+        playSfx(360 + i * 90, 0.12, 'sawtooth', 0.12);
+      }, i * 120);
+    }
+    setTimeout(() => {
+      spawnEnergyPillar(tx, tz, 0x22c55e, 3.8, 30, 0.95);
+      spawnGroundRing(tx, tz, 0x4ade80, 15.0, 0.75, 0.3);
+      shakeAmt = 1.65;
+    }, 520);
+  }
+  // GARP: GALAXY IMPACT
+  else if (id === 'garp') {
+    attacker.y = 10.5; attacker.vy = 0;
+    setTimeout(() => {
+      if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+      attacker.y = 0; attacker.vy = -14;
+      flashSceneLight(tx, tz, 0x38bdf8, 8.0, 0.95);
+      spawnEnergyPillar(tx, tz, 0xe0f2fe, 4.8, 34, 1.1);
+      spawnGroundRing(tx, tz, 0x000000, 17.5, 0.9, 0.35);
+      spawnGroundRing(tx, tz, 0x38bdf8, 14.0, 0.75, 0.3);
+      spawnDebris(tx, tz, 0x1e293b, 32);
+      shakeAmt = 1.95;
+      playSfx(75, 0.5, 'sawtooth', 0.18);
+    }, 480);
+  }
+
   // SANJI: IFRIT JAMBE (CƯỚC LỬA XANH/VÀNG)
   else if (id === 'sanji') {
     for (let i = 0; i < 4; i++) {
@@ -1076,17 +1212,21 @@ function useSkill(attacker, slot) {
     else if (slot === 1) { attacker.animState = 'rocket'; attacker.animTimer = 0.45; attacker.vx += fx * 22; attacker.vz += fz * 22; spawnAttachedRubberArm(attacker, 5.5, 0.22, false, 0.42, 0.5); spawnAttachedRubberArm(attacker, 5.5, 0.22, false, 0.42, -0.5); spawnGroundRing(attacker.x, attacker.z, 0xffffff, 4.5, 0.35); }
     else if (slot === 2) { attacker.animState = 'gatling'; attacker.animTimer = 0.68; for (let i = 0; i < 9; i++) setTimeout(() => { if (!attacker || attacker.hp <= 0) return; spawnAttachedRubberArm(attacker, 6.2 + Math.random() * 1.4, 0.2, false, 0.16, (i % 2 === 0 ? 0.55 : -0.55) + (Math.random() - 0.5) * 0.32); }, i * 62); }
     else if (slot === 3) { attacker.animState = 'elephant'; attacker.animTimer = 0.95; spawnAttachedRubberArm(attacker, 9.5, 0.85, true, 0.92, 0.65, true); spawnGroundRing(hitX, hitZ, 0x000000, 9.5, 0.65, 0.32); spawnGroundRing(hitX, hitZ, 0xffffff, 8.2, 0.55, 0.38); spawnEnergyPillar(hitX, hitZ, 0xff2233, 2.2, 16, 0.55); spawnDebris(hitX, hitZ, 0x6b7280, 16); }
-  } else if (attacker.charId === 'zoro') {
+  }
+  else if (attacker.charId === 'zoro') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32; spawnSlashArc(attacker, 0x22c55e, slot === 3 ? 6.8 : 4.2, slot === 3 ? 0.55 : 0.28, slot * 0.25);
     if (slot === 1) { attacker.vx += fx * 20; attacker.vz += fz * 20; }
     if (slot === 3) { for (let i = 0; i < 5; i++) spawnSlashArc(attacker, 0x4ade80, 5.2 + i * 0.7, 0.55, (i - 2) * 0.45); spawnEnergyPillar(hitX, hitZ, 0x22c55e, 2.0, 16, 0.55); spawnGroundRing(hitX, hitZ, 0x22c55e, 9.0, 0.55); }
-  } else if (attacker.charId === 'shanks') {
+  }
+  else if (attacker.charId === 'shanks') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.35; spawnSlashArc(attacker, 0xdc2626, slot === 3 ? 7.2 : 4.5, slot === 3 ? 0.55 : 0.28, slot * 0.2);
     if (slot === 1) { attacker.vx += fx * 24; attacker.vz += fz * 24; } if (slot === 2 || slot === 3) spawnConquerorHaki(attacker);
-  } else if (attacker.charId === 'sanji') {
+  }
+  else if (attacker.charId === 'sanji') {
     attacker.animState = 'kick'; attacker.animTimer = 0.36; spawnGroundRing(hitX, hitZ, 0xff6b00, slot === 3 ? 9.0 : 4.5, 0.45);
     if (slot === 1) { attacker.vy = 10; attacker.vx += fx * 18; attacker.vz += fz * 18; } if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.2, 15, 0.55); spawnDebris(hitX, hitZ, 0xfacc15, 14); }
-  } else if (attacker.charId === 'ace') {
+  }
+  else if (attacker.charId === 'ace') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.35; spawnGroundRing(hitX, hitZ, 0xff3b00, slot === 3 ? 11.0 : 5.0, 0.5);
     if (slot === 2) spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.6, 18, 0.55);
     if (slot === 3) {
@@ -1095,14 +1235,17 @@ function useSkill(attacker, slot) {
       vfxList.push({ mesh: sun, life: 0.75, maxLife: 0.75, update(t) { sun.position.y = 8 - t * 6.5; sun.scale.setScalar(1 + t * 0.65); sun.material.opacity = 1 - t * 0.6; } });
       spawnEnergyPillar(hitX, hitZ, 0xf97316, 3.2, 20, 0.65);
     }
-  } else if (attacker.charId === 'nami') {
+  }
+  else if (attacker.charId === 'nami') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32; spawnLightningBolt(hitX, hitZ, 0xfff066, 0.35); spawnGroundRing(hitX, hitZ, 0x38bdf8, slot === 3 ? 8.5 : 4.5, 0.45);
     if (slot === 3) { spawnLightningBolt(hitX + 1.5, hitZ - 1.2, 0xfff066, 0.5); spawnLightningBolt(hitX - 1.5, hitZ + 1.2, 0x38bdf8, 0.5); spawnEnergyPillar(hitX, hitZ, 0xfef08a, 2.2, 18, 0.55); }
-  } else if (attacker.charId === 'kaido') {
+  }
+  else if (attacker.charId === 'kaido') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.45; spawnGroundRing(hitX, hitZ, 0xa855f7, slot === 3 ? 10.5 : 5.5, 0.5);
     if (slot === 1) spawnEnergyPillar(hitX, hitZ, 0xf97316, 2.4, 10, 0.45);
     if (slot === 3) { attacker.vx += fx * 24; attacker.vz += fz * 24; spawnLightningBolt(hitX, hitZ, 0xc084fc, 0.5); spawnEnergyPillar(hitX, hitZ, 0x7e22ce, 2.8, 18, 0.6); }
-  } else if (attacker.charId === 'law') {
+  }
+  else if (attacker.charId === 'law') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.36;
     const dome = new THREE.Mesh(new THREE.SphereGeometry(slot === 3 ? 8.5 : 5.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.75 }));
     dome.position.set(attacker.x, 1.5, attacker.z); battleGroup.add(dome);
@@ -1161,20 +1304,24 @@ function useSkill(attacker, slot) {
         playSfx(95, 0.45, 'sawtooth', 0.16);
       }, dashes * 190 + 580);
     }
-  } else if (attacker.charId === 'doflamingo') {
+  }
+  else if (attacker.charId === 'doflamingo') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34; spawnSlashArc(attacker, 0xec4899, slot === 3 ? 7.5 : 4.5, 0.35, slot * 0.3);
     if (slot === 1) spawnEnergyPillar(hitX, hitZ, 0xff5500, 1.8, 14, 0.4);
     if (slot === 2) spawnGroundRing(hitX, hitZ, 0xf8fafc, 8.5, 0.5);
     if (slot === 3) { for (let i = 0; i < 6; i++) spawnLightningBolt(hitX + (Math.random() - 0.5) * 6, hitZ + (Math.random() - 0.5) * 6, 0xec4899, 0.55); spawnEnergyPillar(hitX, hitZ, 0xf43f5e, 3.0, 20, 0.65); spawnGroundRing(hitX, hitZ, 0xfbcfe8, 11.5, 0.6); }
-  } else if (attacker.charId === 'yamato') {
+  }
+  else if (attacker.charId === 'yamato') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.42; spawnGroundRing(hitX, hitZ, 0x67e8f9, slot === 3 ? 11.0 : 5.5, 0.5);
     if (slot === 1) { attacker.vx += fx * 22; attacker.vz += fz * 22; spawnSlashArc(attacker, 0x22d3ee, 5.0, 0.35, 0.2); }
     if (slot === 2) spawnDebris(hitX, hitZ, 0xbae6fd, 16);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x06b6d4, 2.8, 22, 0.65); spawnLightningBolt(hitX, hitZ, 0xecfeff, 0.55); spawnDebris(hitX, hitZ, 0x67e8f9, 20); }
-  } else if (attacker.charId === 'blackbeard') {
+  }
+  else if (attacker.charId === 'blackbeard') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.38; spawnGroundRing(hitX, hitZ, 0x3b0764, slot === 3 ? 11 : 6, 0.55);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xe0f2fe, 3.0, 18, 0.6); spawnGroundRing(hitX, hitZ, 0xffffff, 10, 0.6); }
-  } else if (attacker.charId === 'sabo') {
+  }
+  else if (attacker.charId === 'sabo') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.35; spawnGroundRing(hitX, hitZ, 0xf97316, slot === 3 ? 11.5 : 5.0, 0.5);
     if (slot === 3) {
       for (let i = 0; i < 4; i++) {
@@ -1185,7 +1332,8 @@ function useSkill(attacker, slot) {
       spawnEnergyPillar(hitX, hitZ, 0xff5500, 3.0, 24, 0.7);
       spawnDebris(hitX, hitZ, 0xfacc15, 22);
     }
-  } else if (attacker.charId === 'whitebeard') {
+  }
+  else if (attacker.charId === 'whitebeard') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.45;
     spawnGroundRing(hitX, hitZ, 0xe0f2fe, slot === 3 ? 13.0 : 6.0, 0.6, 0.25);
     if (slot === 3) {
@@ -1196,7 +1344,8 @@ function useSkill(attacker, slot) {
       spawnDebris(hitX, hitZ, 0x94a3b8, 28);
       spawnEnergyPillar(hitX, hitZ, 0x38bdf8, 3.6, 22, 0.65);
     }
-  } else if (attacker.charId === 'mihawk') {
+  }
+  else if (attacker.charId === 'mihawk') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34;
     spawnSlashArc(attacker, 0x4ade80, slot === 3 ? 9.2 : 5.0, slot === 3 ? 0.65 : 0.3, slot * 0.25);
     if (slot === 3) {
@@ -1207,88 +1356,108 @@ function useSkill(attacker, slot) {
       spawnEnergyPillar(hitX, hitZ, 0x22c55e, 2.8, 24, 0.65);
       spawnGroundRing(hitX, hitZ, 0x4ade80, 12.0, 0.6);
     }
-  } else if (attacker.charId === 'usopp') {
+  }
+  else if (attacker.charId === 'usopp') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.3;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x65a30d, slot === 3 ? 9.5 : 4.5, 0.42);
     if (slot === 1) spawnEnergyPillar(hitX, hitZ, 0xf97316, 1.6, 12, 0.4);
     if (slot === 3) { spawnDebris(hitX, hitZ, 0x111827, 16); spawnEnergyPillar(hitX, hitZ, 0xfacc15, 2.6, 16, 0.55); }
-  } else if (attacker.charId === 'chopper') {
+  }
+  else if (attacker.charId === 'chopper') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.35;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xf472b6, slot === 3 ? 10.5 : 4.8, 0.42);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xec4899, 2.8, 18, 0.6); spawnDebris(hitX, hitZ, 0xfbcfe8, 18); }
-  } else if (attacker.charId === 'robin') {
+  }
+  else if (attacker.charId === 'robin') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xa855f7, slot === 3 ? 11.0 : 5.5, 0.46);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x7e22ce, 3.0, 22, 0.65); spawnDebris(hitX, hitZ, 0xe879f9, 20); }
-  } else if (attacker.charId === 'franky') {
+  }
+  else if (attacker.charId === 'franky') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.38;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x38bdf8, slot === 3 ? 11.5 : 5.5, 0.46);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x0ea5e9, 2.6, 24, 0.65); spawnLightningBolt(hitX, hitZ, 0xe0f2fe, 0.5); }
-  } else if (attacker.charId === 'brook') {
+  }
+  else if (attacker.charId === 'brook') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32;
     spawnSlashArc(attacker, 0x67e8f9, slot === 3 ? 7.5 : 4.5, 0.4, slot * 0.25);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x38bdf8, 2.4, 20, 0.6); spawnDebris(hitX, hitZ, 0xbae6fd, 18); }
-  } else if (attacker.charId === 'jinbe') {
+  }
+  else if (attacker.charId === 'jinbe') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.36;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x0284c7, slot === 3 ? 12.0 : 5.8, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x0ea5e9, 3.4, 22, 0.65); spawnDebris(hitX, hitZ, 0x7dd3fc, 22); }
-  } else if (attacker.charId === 'akainu') {
+  }
+  else if (attacker.charId === 'akainu') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.38;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xdc2626, slot === 3 ? 12.0 : 5.5, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xb91c1c, 3.2, 24, 0.65); spawnDebris(hitX, hitZ, 0xf97316, 26); }
-  } else if (attacker.charId === 'aokiji') {
+  }
+  else if (attacker.charId === 'aokiji') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x38bdf8, slot === 3 ? 13.0 : 5.5, 0.55);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xbae6fd, 3.0, 20, 0.65); spawnDebris(hitX, hitZ, 0xe0f2fe, 24); }
-  } else if (attacker.charId === 'kizaru') {
+  }
+  else if (attacker.charId === 'kizaru') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.3;
     if (slot === 1) { attacker.x += fx * 7.5; attacker.z += fz * 7.5; }
     if (slot > 0) spawnLightningBolt(hitX, hitZ, 0xfef08a, 0.45);
     if (slot === 3) { for (let i = 0; i < 6; i++) spawnLightningBolt(hitX + (Math.random() - 0.5) * 6, hitZ + (Math.random() - 0.5) * 6, 0xfacc15, 0.5); spawnEnergyPillar(hitX, hitZ, 0xfde047, 2.8, 24, 0.65); }
-  } else if (attacker.charId === 'katakuri') {
+  }
+  else if (attacker.charId === 'katakuri') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.36;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xbe185d, slot === 3 ? 11.5 : 5.2, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xf472b6, 3.0, 20, 0.6); spawnDebris(hitX, hitZ, 0xf8fafc, 22); }
-  } else if (attacker.charId === 'marco') {
+  }
+  else if (attacker.charId === 'marco') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32;
     if (slot === 1) { attacker.vy = 9; attacker.vx += fx * 18; attacker.vz += fz * 18; }
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x22d3ee, slot === 3 ? 11.5 : 5.2, 0.45);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x06b6d4, 3.0, 22, 0.65); spawnDebris(hitX, hitZ, 0xfacc15, 18); }
-  } else if (attacker.charId === 'king') {
+  }
+  else if (attacker.charId === 'king') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.36;
     spawnSlashArc(attacker, 0xf97316, slot === 3 ? 8.2 : 4.8, 0.38, slot * 0.25);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xdc2626, 3.4, 24, 0.7); spawnDebris(hitX, hitZ, 0xf97316, 26); }
-  } else if (attacker.charId === 'boa') {
+  }
+  else if (attacker.charId === 'boa') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.3;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xf43f5e, slot === 3 ? 11.0 : 5.2, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xfbcfe8, 2.8, 20, 0.65); spawnDebris(hitX, hitZ, 0xe11d48, 20); }
-  } else if (attacker.charId === 'crocodile') {
+  }
+  else if (attacker.charId === 'crocodile') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xd97706, slot === 3 ? 12.0 : 5.5, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xfde68a, 3.2, 22, 0.65); spawnDebris(hitX, hitZ, 0xb45309, 26); }
-  } else if (attacker.charId === 'enel') {
+  }
+  else if (attacker.charId === 'enel') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32;
     spawnLightningBolt(hitX, hitZ, 0xfef08a, 0.45);
     if (slot === 3) { for (let i = 0; i < 6; i++) spawnLightningBolt(hitX + (Math.random() - 0.5) * 7, hitZ + (Math.random() - 0.5) * 7, 0x38bdf8, 0.55); spawnEnergyPillar(hitX, hitZ, 0xfacc15, 3.4, 26, 0.7); }
-  } else if (attacker.charId === 'kid') {
+  }
+  else if (attacker.charId === 'kid') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.4;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xdc2626, slot === 3 ? 11.5 : 5.5, 0.5);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xec4899, 2.8, 24, 0.7); spawnDebris(hitX, hitZ, 0x475569, 24); }
-  } else if (attacker.charId === 'roger') {
+  }
+  else if (attacker.charId === 'roger') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.36;
     spawnSlashArc(attacker, 0xdc2626, slot === 3 ? 9.5 : 5.5, 0.5, slot * 0.2);
     if (slot === 2 || slot === 3) spawnConquerorHaki(attacker);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x991b1b, 3.4, 26, 0.7); }
-  } else if (attacker.charId === 'garp') {
+  }
+  else if (attacker.charId === 'garp') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.38;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0x38bdf8, slot === 3 ? 13.5 : 6.0, 0.55);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0xe0f2fe, 3.8, 26, 0.7); spawnDebris(hitX, hitZ, 0x1e293b, 30); }
-  } else if (attacker.charId === 'rayleigh') {
+  }
+  else if (attacker.charId === 'rayleigh') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32;
     spawnSlashArc(attacker, 0xf8fafc, slot === 3 ? 7.8 : 4.8, 0.4, slot * 0.25);
     if (slot === 1) { attacker.vx += fx * 24; attacker.vz += fz * 24; }
     if (slot === 3) { spawnConquerorHaki(attacker); spawnEnergyPillar(hitX, hitZ, 0x94a3b8, 2.8, 22, 0.65); }
-  } else if (attacker.charId === 'fujitora') {
+  }
+  else if (attacker.charId === 'fujitora') {
     attacker.animState = 'elephant'; attacker.animTimer = 0.38;
     if (slot > 0) spawnGroundRing(hitX, hitZ, 0xa855f7, slot === 3 ? 13.0 : 6.0, 0.55);
     if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x6b21a8, 3.6, 26, 0.7); spawnDebris(hitX, hitZ, 0xf97316, 28); }
@@ -1318,7 +1487,8 @@ function useSkill(attacker, slot) {
         spawnProjectile(attacker, pColor, slot === 0 ? 28 : 24, slot === 2 ? 0.36 : 0.28, perDmg, 0.85, off, slot === 2 ? 4 : 2, false, slot === 0);
       }, i * (slot === 2 ? 45 : 35));
     }
-  } else {
+  }
+  else {
     getTargetsFor(attacker).forEach(t => { if (Math.hypot(t.x - hitX, t.z - hitZ) <= range) { applyDamage(attacker, t, sk.dmg, slot === 3 ? 16 : (slot === 0 ? 5 : 10), slot === 3, slot === 0); if (slot === 3) ultHit = true; } });
   }
   if (slot === 3) { triggerCinematicUlt(attacker, hitX, hitZ); if (sk.ultTitle) triggerCutscene(attacker, sk.ultTitle); }
@@ -1344,7 +1514,8 @@ function animateRig(f, dt) {
     r.rightLeg.rotation.x = THREE.MathUtils.lerp(r.rightLeg.rotation.x, -Math.sin(t) * 0.68, 0.3);
     r.leftArm.rotation.x = THREE.MathUtils.lerp(r.leftArm.rotation.x, -Math.sin(t) * 0.58, 0.3);
     r.rightArm.rotation.x = THREE.MathUtils.lerp(r.rightArm.rotation.x, Math.sin(t) * 0.58, 0.3);
-  } else {
+  }
+  else {
     r.leftLeg.rotation.x *= 0.82; r.rightLeg.rotation.x *= 0.82; r.leftArm.rotation.x *= 0.82; r.rightArm.rotation.x *= 0.82;
   }
 }
@@ -1485,7 +1656,8 @@ function animate(now) {
     if ((p.dashCharges ?? 3) < 3) {
       p.dashRecharge = (p.dashRecharge || 0) + dt;
       if (p.dashRecharge >= 1.55) { p.dashRecharge = 0; p.dashCharges = Math.min(3, (p.dashCharges ?? 0) + 1); }
-    } else { p.dashRecharge = 0; }
+    }
+  else { p.dashRecharge = 0; }
     if (p.comboReset > 0) { p.comboReset -= dt; if (p.comboReset <= 0) p.comboStep = 0; }
     if (p.hitComboTimer > 0) { p.hitComboTimer -= dt; if (p.hitComboTimer <= 0) p.hitCount = 0; }
     if (p.roomActive) {
@@ -1511,10 +1683,12 @@ function animate(now) {
         ix = gp.ix; iz = gp.iz;
         if (gp.jump && p.onGround) { p.vy = 11.5; p.onGround = false; }
         if (gp.s0) useSkill(p, 0); if (gp.s1) useSkill(p, 1); if (gp.s2) useSkill(p, 2); if (gp.s3) useSkill(p, 3); if (gp.awake) activateAwakening(p);
-      } else if (netMode || idx === 0) {
+      }
+  else if (netMode || idx === 0) {
         if (keys['KeyW']) iz += 1; if (keys['KeyS']) iz -= 1;
         if (keys['KeyA']) ix -= 1; if (keys['KeyD']) ix += 1;
-      } else {
+      }
+  else {
         if (keys['ArrowUp']) iz += 1; if (keys['ArrowDown']) iz -= 1;
         if (keys['ArrowLeft']) ix -= 1; if (keys['ArrowRight']) ix += 1;
       }
@@ -1523,7 +1697,8 @@ function animate(now) {
         const spd = p.awakened ? 13.0 : 10.5;
         p.vx = THREE.MathUtils.lerp(p.vx, (mvX / mLen) * spd, 0.22); p.vz = THREE.MathUtils.lerp(p.vz, (mvZ / mLen) * spd, 0.22);
         p.angle = lerpAngle(p.angle, Math.atan2(mvX, mvZ), 0.22);
-      } else { p.vx *= 0.82; p.vz *= 0.82; }
+      }
+  else { p.vx *= 0.82; p.vz *= 0.82; }
     }
 
     p.vy -= 28 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
@@ -1543,7 +1718,8 @@ function animate(now) {
       alive.sort((a, b) => Math.hypot(a.x - boss.x, a.z - boss.z) - Math.hypot(b.x - boss.x, b.z - boss.z));
       const t = alive[0], dx = t.x - boss.x, dz = t.z - boss.z, d = Math.hypot(dx, dz) || 1;
       boss.angle = lerpAngle(boss.angle, Math.atan2(dx, dz), 0.12);
-      if (d > 4.2) { boss.vx = (dx / d) * 6.2; boss.vz = (dz / d) * 6.2; } else { boss.vx *= 0.8; boss.vz *= 0.8; }
+      if (d > 4.2) { boss.vx = (dx / d) * 6.2; boss.vz = (dz / d) * 6.2; }
+  else { boss.vx *= 0.8; boss.vz *= 0.8; }
       boss.atkCd -= dt;
       if (boss.atkCd <= 0 && d < 5.6) { boss.atkCd = 2.0; boss.animState = 'elephant'; boss.animTimer = 0.45; spawnGroundRing(boss.x, boss.z, 0xef4444, 6.5, 0.45); applyDamage(boss, t, 14, 12, false); }
     }
@@ -1592,6 +1768,8 @@ function animate(now) {
   let cx = (players[0].x + players[1].x) / 2, cz = (players[0].z + players[1].z) / 2;
   let dist = Math.max(13, Math.hypot(players[0].x - players[1].x, players[0].z - players[1].z) * 1.15) + camDistOffset;
   if (cutsceneAttacker) { cx = cutsceneAttacker.x; cz = cutsceneAttacker.z; dist = 9.5; }
+  if (fxLightTimer > 0) { fxLightTimer -= dt; fxLight.intensity *= 0.92; }
+  else { fxLight.intensity = 0; }
   const sy = shakeAmt > 0 ? (Math.random() - 0.5) * shakeAmt : 0; shakeAmt *= 0.85;
   camera.position.set(cx + Math.sin(camYaw) * Math.cos(camPitch) * dist + sy, 2.4 + Math.sin(camPitch) * dist + sy, cz + Math.cos(camYaw) * Math.cos(camPitch) * dist);
   camera.lookAt(cx, 1.8, cz);
@@ -1640,7 +1818,8 @@ function setupNetConnection() {
     else if (data.type === 'state' && gameState === 'playing') {
       const target = isHost ? players[1] : players[0];
       if (target) { target.x = data.x; target.y = data.y; target.z = data.z; target.vx = data.vx; target.vz = data.vz; target.angle = data.angle; if (typeof data.hp === 'number') target.hp = data.hp; }
-    } else if (data.type === 'skill' && gameState === 'playing') { const target = isHost ? players[1] : players[0]; if (target) useSkill(target, data.slot); }
+    }
+  else if (data.type === 'skill' && gameState === 'playing') { const target = isHost ? players[1] : players[0]; if (target) useSkill(target, data.slot); }
     else if (data.type === 'dash' && gameState === 'playing') { const target = isHost ? players[1] : players[0]; if (target) doDash(target); }
     else if (data.type === 'awake' && gameState === 'playing') { const target = isHost ? players[1] : players[0]; if (target) activateAwakening(target); }
   });
