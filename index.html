@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Piece Arena 3D - 2P Co-op & PvP</title>
+  <title>One Piece Arena 3D - 2P Co-op & PvP (Full Edition)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
@@ -24,7 +24,7 @@
       font-size: 36px; font-weight: 900; letter-spacing: 2px;
       color: #ffd54f; text-shadow: 0 4px 0 #8a4b00, 0 8px 20px rgba(0,0,0,0.7);
     }
-    .mode-switch { display: flex; gap: 10px; }
+    .mode-switch { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
     .btn {
       border: 2px solid #fff; border-radius: 12px; padding: 10px 18px;
       font-weight: 800; cursor: pointer; transition: 0.15s; text-transform: uppercase;
@@ -72,7 +72,7 @@
       border: 4px solid #ffd54f; border-radius: 20px; padding: 22px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.85);
     }
-    .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
     .shop-header h2 { font-size: 28px; color: #ffe066; letter-spacing: 1px; }
     .wanted-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; }
     .wanted-card {
@@ -122,7 +122,7 @@
     }
     .controls-hint {
       position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
     }
     .btn-back { pointer-events: auto; padding: 8px 14px; font-size: 13px; }
 
@@ -154,6 +154,59 @@
     }
     .result-box h2 { font-size: 36px; color: #ffe066; margin-bottom: 10px; }
     .result-box p { font-size: 20px; font-weight: 800; color: #86efac; margin-bottom: 22px; }
+
+    /* THANH NỘ & SÁT THƯƠNG NỔI (PHẦN 2) */
+    .rage-bar {
+      height: 10px; background: #0f172a; border-radius: 999px;
+      overflow: hidden; border: 1px solid #f59e0b; margin-top: 6px;
+    }
+    .rage-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
+      transition: width 0.12s linear;
+    }
+    .rage-ready {
+      box-shadow: 0 0 12px #fde047;
+      animation: ragePulse 0.6s infinite alternate;
+    }
+    @keyframes ragePulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.45); }
+    }
+    .dmg-float {
+      position: fixed; z-index: 25; pointer-events: none;
+      font-weight: 900; font-size: 24px; color: #ffe066;
+      text-shadow: 0 2px 0 #7f1d1d, 0 0 8px #000;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.75s ease-out forwards;
+    }
+    .dmg-float.crit {
+      font-size: 32px; color: #ff4d6d;
+      text-shadow: 0 3px 0 #450a0a, 0 0 14px #fde047;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -85%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+    }
+
+    /* BẢNG XẾP HẠNG MOST DAMAGE (PHẦN 3) */
+    #leaderboardBox {
+      position: fixed; left: 20px; top: 84px; width: 250px;
+      background: rgba(15, 23, 42, 0.85); border: 3px solid #ffd54f;
+      border-radius: 14px; padding: 12px; z-index: 11; pointer-events: auto;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+    }
+    #leaderboardBox h3 {
+      text-align: center; color: #ffe066; font-size: 16px; letter-spacing: 1px;
+      border-bottom: 2px solid #ffd54f; padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      margin-bottom: 4px; background: rgba(255,255,255,0.08);
+    }
+    .lb-row.top1 { background: linear-gradient(90deg, rgba(250,204,21,0.35), rgba(250,204,21,0.08)); color: #fde047; }
   </style>
 </head>
 <body>
@@ -165,7 +218,14 @@
       <div class="mode-switch">
         <button id="btnPvp" class="btn active" onclick="setMode('pvp')">PvP 1v1</button>
         <button id="btnCoop" class="btn" onclick="setMode('coop')">Co-op Boss</button>
+        <button id="btnAiToggle" class="btn" onclick="toggleP2AI()">P2: NGƯỜI CHƠI</button>
       </div>
+    </div>
+
+    <!-- BẢNG XẾP HẠNG -->
+    <div id="leaderboardBox">
+      <h3>🏆 MOST DAMAGE</h3>
+      <div id="lbList"></div>
     </div>
 
     <div class="lobby-bottom">
@@ -178,11 +238,11 @@
 
       <div class="select-panel">
         <div class="player-pick">
-          <label style="color:#f87171">P1 (WASD + Space)</label>
+          <label style="color:#f87171">P1 (WASD + Space | Nộ: T)</label>
           <select id="p1Select" onchange="onPickChange()"></select>
         </div>
         <div class="player-pick">
-          <label style="color:#60a5fa">P2 (Mũi tên + Enter)</label>
+          <label style="color:#60a5fa">P2 (Mũi tên + Enter | Nộ: U)</label>
           <select id="p2Select" onchange="onPickChange()"></select>
         </div>
       </div>
@@ -210,6 +270,7 @@
       <div class="hp-box">
         <div class="hp-head"><span id="p1Name">P1 LUFFY</span><span id="p1HpText">100/100</span></div>
         <div class="hp-bar"><div id="p1HpFill" class="hp-fill" style="background:linear-gradient(90deg,#ef4444,#22c55e)"></div></div>
+        <div class="rage-bar" id="p1RageBar"><div id="p1RageFill" class="rage-fill"></div></div>
         <div id="p1Combo" class="combo-badge"></div>
       </div>
 
@@ -218,6 +279,7 @@
       <div class="hp-box">
         <div class="hp-head"><span id="p2Name">P2 ZORO</span><span id="p2HpText">100/100</span></div>
         <div class="hp-bar"><div id="p2HpFill" class="hp-fill" style="background:linear-gradient(90deg,#3b82f6,#22d3ee)"></div></div>
+        <div class="rage-bar" id="p2RageBar"><div id="p2RageFill" class="rage-fill"></div></div>
         <div id="p2Combo" class="combo-badge" style="text-align:right"></div>
       </div>
     </div>
@@ -227,7 +289,7 @@
       <div class="hp-bar"><div id="bossHpFill" class="hp-fill" style="background:linear-gradient(90deg,#991b1b,#ef4444)"></div></div>
     </div>
 
-    <div class="controls-hint">P1: WASD + Space | F / G / H / R &nbsp; • &nbsp; P2: ←↑↓→ + Enter | J / K / L / I &nbsp; • &nbsp; Kéo chuột xoay camera 360°</div>
+    <div class="controls-hint">P1: WASD+Space | F/G/H/R | Nộ: T &nbsp; • &nbsp; P2: ←↑↓→+Enter | J/K/L/I | Nộ: U &nbsp; • &nbsp; Kéo chuột xoay camera 360°</div>
 
     <div class="hud-bottom">
       <div id="p1Skills" class="skill-row"></div>
@@ -252,9 +314,9 @@
     </div>
   </div>
 
-<>
+<script>
 // =========================================================================
-// 1. CẤU HÌNH NHÂN VẬT, TIỀN TỆ & LƯU TRỮ
+// 1. CẤU HÌNH NHÂN VẬT, TIỀN TỆ & LƯU TRỮ (GỒM ĐỦ 8 NHÂN VẬT)
 // =========================================================================
 const CHARS = {
   luffy: {
@@ -284,6 +346,33 @@ const CHARS = {
       { key: 'R', key2: 'I', name: 'Ashura', cd: 9.5, dmg: 40, ultTitle: 'ASHURA: BAKKEI!' }
     ]
   },
+  sanji: {
+    id: 'sanji', name: 'Sanji', price: 1200, maxHp: 135, color: 0xf59e0b, badge: '#d97706', icon: '🔥',
+    skills: [
+      { key: 'F', key2: 'J', name: 'Collier Kick', cd: 0.38, dmg: 11 },
+      { key: 'G', key2: 'K', name: 'Sky Walk', cd: 2.8, dmg: 18 },
+      { key: 'H', key2: 'L', name: 'Mouton Shot', cd: 4.5, dmg: 25 },
+      { key: 'R', key2: 'I', name: 'Ifrit Jambe', cd: 9.0, dmg: 42, ultTitle: 'DIABLE / IFRIT JAMBE!' }
+    ]
+  },
+  ace: {
+    id: 'ace', name: 'Ace', price: 2500, maxHp: 140, color: 0xea580c, badge: '#c2410c', icon: '☄️',
+    skills: [
+      { key: 'F', key2: 'J', name: 'Fire Fist', cd: 0.44, dmg: 12 },
+      { key: 'G', key2: 'K', name: 'Fire Gun', cd: 3.0, dmg: 19 },
+      { key: 'H', key2: 'L', name: 'Flame Pillar', cd: 4.8, dmg: 26 },
+      { key: 'R', key2: 'I', name: 'Dai Enkai: Entei', cd: 9.5, dmg: 44, ultTitle: 'DAI ENKAI: ENTEI!' }
+    ]
+  },
+  shanks: {
+    id: 'shanks', name: 'Shanks', price: 25000, maxHp: 165, color: 0x991b1b, badge: '#991b1b', icon: '🗡️',
+    skills: [
+      { key: 'F', key2: 'J', name: 'Gryphon Slash', cd: 0.4, dmg: 13 },
+      { key: 'G', key2: 'K', name: 'Divine Flash', cd: 3.2, dmg: 22 },
+      { key: 'H', key2: 'L', name: 'Conqueror Haki', cd: 5.0, dmg: 25 },
+      { key: 'R', key2: 'I', name: 'Kamusari', cd: 9.5, dmg: 44, ultTitle: 'KAMUSARI: DIVINE DEPARTURE!' }
+    ]
+  },
   kaido: {
     id: 'kaido', name: 'Kaido', price: 30000, maxHp: 180, color: 0x7e22ce, badge: '#7e22ce', icon: '🐉',
     skills: [
@@ -306,8 +395,12 @@ const CHARS = {
 
 let yen = parseInt(localStorage.getItem('op_yen') ?? '100', 10);
 let ownedChars = JSON.parse(localStorage.getItem('op_owned') ?? '["luffy"]');
+let damageRecords = JSON.parse(localStorage.getItem('op_dmg_lb') ?? '[{"name":"Luffy","dmg":420},{"name":"Zoro","dmg":380},{"name":"Shanks","dmg":310}]');
+let matchDamageP1 = 0, matchDamageP2 = 0;
+
 let gameMode = 'pvp';
 let gameState = 'lobby'; // lobby | playing | result
+let p2IsAI = false;
 
 // Camera 360° & Âm thanh
 let camYaw = 0, camPitch = 0.42, camDistOffset = 0;
@@ -343,7 +436,7 @@ function lerpAngle(a, b, t) {
 }
 
 // =========================================================================
-// 2. THREE.JS SCENE & ĐẤU TRƯỜNG MARINE TOWN 3D
+// 2. THREE.JS SCENE & ĐẤU TRƯỜNG MARINE TOWN / WANO SUNSET 3D
 // =========================================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x6ec6ff);
@@ -456,12 +549,97 @@ const sail = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.2), new THREE.MeshBas
 sail.position.set(0, 6, 0.4); ship.add(sail);
 ship.position.set(38, -0.5, -42); ship.rotation.y = -0.5; scene.add(ship);
 
+// Bầu trời mây 3D trôi nhẹ (PHẦN 1)
+const cloudGroup = new THREE.Group();
+scene.add(cloudGroup);
+const clouds = [];
+for (let i = 0; i < 16; i++) {
+  const c = new THREE.Mesh(
+    new THREE.BoxGeometry(6 + Math.random() * 8, 1.8 + Math.random() * 1.5, 4 + Math.random() * 5),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 })
+  );
+  c.position.set((Math.random() - 0.5) * 140, 22 + Math.random() * 12, (Math.random() - 0.5) * 140);
+  cloudGroup.add(c);
+  clouds.push({ mesh: c, speed: 0.8 + Math.random() * 1.2 });
+}
+
+// Hoa anh đào / bụi ánh sáng lơ lửng (PHẦN 1)
+const ambientParts = [];
+const petalGeo = new THREE.PlaneGeometry(0.28, 0.28);
+const petalMat = new THREE.MeshBasicMaterial({ color: 0xffb7c5, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+for (let i = 0; i < 60; i++) {
+  const p = new THREE.Mesh(petalGeo, petalMat);
+  p.position.set((Math.random() - 0.5) * 48, 2 + Math.random() * 16, (Math.random() - 0.5) * 48);
+  scene.add(p);
+  ambientParts.push({
+    mesh: p,
+    vy: 0.7 + Math.random() * 0.9,
+    vx: 0.6 + Math.random() * 0.8,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+// Nút đổi Map nhanh (Marine Town <-> Wano Sunset)
+let currentMap = 'marine';
+const mapBtn = document.createElement('button');
+mapBtn.className = 'btn';
+mapBtn.textContent = 'MAP: MARINE TOWN';
+mapBtn.style.cssText = 'position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:12; font-size:12px; padding:6px 14px;';
+mapBtn.onclick = () => {
+  if (currentMap === 'marine') {
+    currentMap = 'wano';
+    mapBtn.textContent = 'MAP: WANO SUNSET';
+    scene.background.setHex(0xff8c66);
+    scene.fog.color.setHex(0xff9e7a);
+    sunLight.color.setHex(0xffcc88);
+    sea.material.color.setHex(0x1e3a5f);
+  } else {
+    currentMap = 'marine';
+    mapBtn.textContent = 'MAP: MARINE TOWN';
+    scene.background.setHex(0x6ec6ff);
+    scene.fog.color.setHex(0x8cd2ff);
+    sunLight.color.setHex(0xfff5db);
+    sea.material.color.setHex(0x0e7490);
+  }
+};
+document.body.appendChild(mapBtn);
+
+// Nút Bật/Tắt BGM (PHẦN 4)
+let bgmEnabled = false;
+let bgmInterval = null;
+const bgmNotes = [220, 220, 261.63, 293.66, 329.63, 293.66, 261.63, 196, 220, 220, 329.63, 392, 440, 392, 329.63, 293.66];
+let bgmStep = 0;
+
+function toggleBgm() {
+  ensureAudio();
+  bgmEnabled = !bgmEnabled;
+  bgmBtn.textContent = bgmEnabled ? '🔊 BGM: ON' : '🔇 BGM: OFF';
+  if (bgmEnabled) {
+    bgmInterval = setInterval(() => {
+      if (!bgmEnabled) return;
+      const freq = bgmNotes[bgmStep % bgmNotes.length];
+      bgmStep++;
+      playSfx(freq, 0.16, gameState === 'playing' ? 'sawtooth' : 'triangle', 0.035);
+      if (bgmStep % 2 === 0) playSfx(freq / 2, 0.22, 'square', 0.03);
+    }, 210);
+  } else {
+    clearInterval(bgmInterval);
+  }
+}
+
+const bgmBtn = document.createElement('button');
+bgmBtn.className = 'btn';
+bgmBtn.textContent = '🔇 BGM: OFF';
+bgmBtn.style.cssText = 'position:fixed; top:14px; right:18px; z-index:12; font-size:12px; padding:6px 12px;';
+bgmBtn.onclick = toggleBgm;
+document.body.appendChild(bgmBtn);
+
 // Groups quản lý Lobby & Battle
 const lobbyGroup = new THREE.Group(); scene.add(lobbyGroup);
 const battleGroup = new THREE.Group(); scene.add(battleGroup);
 
 // =========================================================================
-// 3. TẠO HÌNH NHÂN VẬT 3D ĐÚNG NGUYÊN TÁC
+// 3. TẠO HÌNH NHÂN VẬT 3D ĐÚNG NGUYÊN TÁC (GỒM SANJI, ACE, SHANKS)
 // =========================================================================
 function createCharacterRig(charId) {
   const root = new THREE.Group();
@@ -470,11 +648,17 @@ function createCharacterRig(charId) {
 
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2c29b, roughness: 0.7 });
   const isKaido = charId === 'kaido';
+  const isSanji = charId === 'sanji';
+  const isAce = charId === 'ace';
+  const isShanks = charId === 'shanks';
   const scale = isKaido ? 1.48 : (charId === 'blackbeard' ? 1.25 : 1.0);
 
   let shirtColor = 0xcc2222, pantsColor = 0x1d4ed8, hairColor = 0x111111;
   if (charId === 'nami') { shirtColor = 0x0ea5e9; pantsColor = 0x1e40af; hairColor = 0xf97316; }
   if (charId === 'zoro') { shirtColor = 0x15803d; pantsColor = 0x1f2937; hairColor = 0x22c55e; }
+  if (isSanji) { shirtColor = 0x111827; pantsColor = 0x111827; hairColor = 0xfacc15; }
+  if (isAce) { shirtColor = 0xf2c29b; pantsColor = 0x1f2937; hairColor = 0x111111; }
+  if (isShanks) { shirtColor = 0xf8fafc; pantsColor = 0x1e293b; hairColor = 0x991b1b; }
   if (charId === 'kaido') { shirtColor = 0x27272a; pantsColor = 0x3b0764; hairColor = 0x09090b; }
   if (charId === 'blackbeard') { shirtColor = 0x111827; pantsColor = 0x1f2937; hairColor = 0x09090b; }
 
@@ -483,7 +667,7 @@ function createCharacterRig(charId) {
   const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 });
 
   // Thân (Torso)
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.52), shirtMat);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.52), isAce ? skinMat : shirtMat);
   torso.position.y = 1.35; torso.castShadow = true; body.add(torso);
 
   // Đầu
@@ -510,6 +694,25 @@ function createCharacterRig(charId) {
     hair.position.set(0, 2.2, -0.26); body.add(hair);
     const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.72), hairMat);
     hairTop.position.y = 2.62; body.add(hairTop);
+  } else if (isSanji) {
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), hairMat);
+    hair.position.y = 2.62; body.add(hair);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+    tie.position.set(0, 1.4, 0.27); body.add(tie);
+  } else if (isAce) {
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.25, 0.72), hairMat);
+    hair.position.y = 2.58; body.add(hair);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+    brim.position.y = 2.68; body.add(brim);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+    top.position.y = 2.86; body.add(top);
+    const beads = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    beads.rotation.x = Math.PI / 2; beads.position.y = 1.92; body.add(beads);
+  } else if (isShanks) {
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.32, 0.72), hairMat);
+    hair.position.y = 2.62; body.add(hair);
+    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.35, 0.18), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    cape.position.set(0, 1.35, -0.34); body.add(cape);
   } else if (charId === 'kaido') {
     const cape = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.1, 0.4), new THREE.MeshStandardMaterial({ color: 0x581c87 }));
     cape.position.set(0, 1.6, -0.35); body.add(cape);
@@ -526,11 +729,11 @@ function createCharacterRig(charId) {
 
   // Khớp Tay
   const leftArm = new THREE.Group(); leftArm.position.set(-0.66, 1.75, 0); body.add(leftArm);
-  const laMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.9, 0.32), charId === 'luffy' ? shirtMat : skinMat);
+  const laMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.9, 0.32), (charId === 'luffy' || isSanji) ? shirtMat : skinMat);
   laMesh.position.y = -0.35; laMesh.castShadow = true; leftArm.add(laMesh);
 
   const rightArm = new THREE.Group(); rightArm.position.set(0.66, 1.75, 0); body.add(rightArm);
-  const raMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.9, 0.32), charId === 'luffy' ? shirtMat : skinMat);
+  const raMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.9, 0.32), (charId === 'luffy' || isSanji) ? shirtMat : skinMat);
   raMesh.position.y = -0.35; raMesh.castShadow = true; rightArm.add(raMesh);
 
   // Vũ khí đặc trưng
@@ -540,6 +743,9 @@ function createCharacterRig(charId) {
     const blade2 = blade.clone(); leftArm.add(blade2);
     const bladeMouth = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.8 }));
     bladeMouth.position.set(0, 2.08, 0.38); body.add(bladeMouth);
+  } else if (isShanks) {
+    const gryphon = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.3), new THREE.MeshStandardMaterial({ color: 0xfef2f2, metalness: 0.9 }));
+    gryphon.position.set(0, -0.7, 1.1); rightArm.add(gryphon);
   } else if (charId === 'nami') {
     const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
     staff.rotation.x = Math.PI / 2; staff.position.set(0, -0.7, 0.65); rightArm.add(staff);
@@ -551,6 +757,9 @@ function createCharacterRig(charId) {
     darkOrb.position.set(0, -0.82, 0); leftArm.add(darkOrb);
     const quakeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.8 }));
     quakeOrb.position.set(0, -0.82, 0); rightArm.add(quakeOrb);
+  } else if (isAce) {
+    const fireOrb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff3b00, transparent: true, opacity: 0.82 }));
+    fireOrb.position.set(0, -0.82, 0); rightArm.add(fireOrb);
   }
 
   // Khớp Chân
@@ -561,6 +770,11 @@ function createCharacterRig(charId) {
   const rightLeg = new THREE.Group(); rightLeg.position.set(0.24, 0.82, 0); body.add(rightLeg);
   const rlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.82, 0.36), pantsMat);
   rlMesh.position.y = -0.41; rlMesh.castShadow = true; rightLeg.add(rlMesh);
+
+  if (isSanji) {
+    const fireLeg = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.82 }));
+    fireLeg.position.set(0, -0.78, 0); rightLeg.add(fireLeg);
+  }
 
   root.scale.setScalar(scale);
   return { root, body, leftArm, rightArm, leftLeg, rightLeg };
@@ -679,7 +893,20 @@ function spawnSlashArc(attacker, color, radius = 4.2, dur = 0.25, tilt = 0) {
   });
 }
 
-// HÀM TẠO CÁNH TAY CAO SU BÁM DÍNH VÀO VAI NHÂN VẬT
+function spawnConquerorHaki(attacker) {
+  spawnGroundRing(attacker.x, attacker.z, 0x000000, 14, 0.65, 0.25);
+  spawnGroundRing(attacker.x, attacker.z, 0xdc2626, 12.5, 0.55, 0.35);
+  spawnEnergyPillar(attacker.x, attacker.z, 0x991b1b, 2.4, 18, 0.45);
+  for (let i = 0; i < 4; i++) {
+    spawnLightningBolt(
+      attacker.x + (Math.random() - 0.5) * 8,
+      attacker.z + (Math.random() - 0.5) * 8,
+      0xff2233,
+      0.45
+    );
+  }
+}
+
 function spawnAttachedRubberArm(attacker, maxLen, radius, isHaki, duration, sideOffset = 0.52, isElephant = false) {
   const armGroup = new THREE.Group();
   armGroup.position.set(sideOffset, 1.45, 0.05);
@@ -692,7 +919,7 @@ function spawnAttachedRubberArm(attacker, maxLen, radius, isHaki, duration, side
 
   const sleeve = new THREE.Mesh(
     new THREE.CylinderGeometry(radius * 1.15, radius * 1.05, isElephant ? 0.85 : 0.35, 12),
-    new THREE.MeshStandardMaterial({ color: 0xcc2222, roughness: 0.7 })
+    new THREE.MeshStandardMaterial({ color: attacker.awakened ? 0xf8fafc : 0xcc2222, roughness: 0.7 })
   );
   sleeve.rotation.x = Math.PI / 2;
   sleeve.position.z = isElephant ? 0.4 : 0.15;
@@ -731,8 +958,24 @@ function spawnAttachedRubberArm(attacker, maxLen, radius, isHaki, duration, side
   });
 }
 
+function spawnFloatingDamage(worldX, worldY, worldZ, amount, isCrit = false) {
+  const v = new THREE.Vector3(worldX, worldY + 2.6, worldZ);
+  v.project(camera);
+  if (v.z > 1) return;
+  const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+
+  const el = document.createElement('div');
+  el.className = 'dmg-float' + (isCrit ? ' crit' : '');
+  el.textContent = isCrit ? `${amount}!` : `${amount}`;
+  el.style.left = `${sx + (Math.random() - 0.5) * 32}px`;
+  el.style.top = `${sy}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 750);
+}
+
 // =========================================================================
-// 5. TRẠNG THÁI TRẬN ĐẤU, COMBAT & ANIMATION
+// 5. TRẠNG THÁI TRẬN ĐẤU, COMBAT, AWAKENING & ANIMATION
 // =========================================================================
 let players = [];
 let boss = null;
@@ -751,6 +994,7 @@ function createFighter(pid, charId, x, z, angle) {
     pid, charId, data, rig, mesh: rig.root,
     x, y: 0, z, vx: 0, vy: 0, vz: 0, angle,
     hp: data.maxHp, maxHp: data.maxHp,
+    rage: 0, awakened: false, awakeTimer: 0,
     cds: [0, 0, 0, 0], comboStep: 0, comboReset: 0, hitCount: 0, hitComboTimer: 0,
     animState: 'idle', animTimer: 0, flashTimer: 0, onGround: true
   };
@@ -777,21 +1021,61 @@ function getTargetsFor(attacker) {
 }
 
 function applyDamage(attacker, target, dmg, knock = 8, isUlt = false) {
-  target.hp = Math.max(0, target.hp - dmg);
+  const finalDmg = (attacker && attacker.awakened) ? Math.round(dmg * 1.45) : dmg;
+  target.hp = Math.max(0, target.hp - finalDmg);
   target.flashTimer = 0.14;
   const dx = target.x - attacker.x, dz = target.z - attacker.z;
   const d = Math.hypot(dx, dz) || 1;
   target.vx += (dx / d) * knock;
   target.vz += (dz / d) * knock;
   target.vy = isUlt ? 9 : 4;
+
   if (!attacker.isBoss) {
     attacker.hitCount++;
     attacker.hitComboTimer = 2.4;
+    if (!attacker.awakened) attacker.rage = Math.min(100, (attacker.rage || 0) + (isUlt ? 24 : 14));
   }
+  if (attacker && attacker.pid === 1) matchDamageP1 += finalDmg;
+  if (attacker && attacker.pid === 2) matchDamageP2 += finalDmg;
+  if (target && !target.isBoss && !target.awakened) target.rage = Math.min(100, (target.rage || 0) + 10);
+
   shakeAmt = Math.max(shakeAmt, isUlt ? 0.95 : 0.25);
   hitStopTimer = isUlt ? 0.12 : 0.03;
   spawnDebris(target.x, target.z, 0xffd54f, isUlt ? 14 : 4);
+  spawnFloatingDamage(target.x, target.y, target.z, finalDmg, isUlt || finalDmg >= 24);
   playSfx(isUlt ? 110 : 190, isUlt ? 0.35 : 0.1, 'sawtooth', isUlt ? 0.14 : 0.07);
+}
+
+function activateAwakening(p) {
+  if (!p || p.hp <= 0 || p.awakened || (p.rage || 0) < 100) return;
+  p.awakened = true;
+  p.rage = 100;
+  p.awakeTimer = 14;
+
+  const auraColor = p.charId === 'luffy' ? 0xffffff : (p.charId === 'zoro' ? 0x22c55e : (p.charId === 'shanks' ? 0xdc2626 : (p.charId === 'sanji' || p.charId === 'ace' ? 0xff6b00 : 0xa855f7)));
+  const aura = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.12, 10, 32),
+    new THREE.MeshBasicMaterial({ color: auraColor, transparent: true, opacity: 0.9 })
+  );
+  aura.rotation.x = Math.PI / 2;
+  aura.position.y = 0.2;
+  aura.name = 'awakeAura';
+  p.mesh.add(aura);
+
+  if (p.charId === 'luffy') {
+    p.mesh.traverse(o => {
+      if (o.isMesh && o.material && o.material.color) {
+        if (o.material.color.getHex() === 0xcc2222) o.material.color.setHex(0xf8fafc);
+      }
+    });
+    triggerCutscene(p, 'GEAR 5: NIKA AWAKENING!');
+  } else {
+    triggerCutscene(p, `${p.data.name.toUpperCase()} AWAKENING!`);
+  }
+
+  spawnGroundRing(p.x, p.z, auraColor, 11, 0.7, 0.35);
+  spawnEnergyPillar(p.x, p.z, auraColor, 2.5, 20, 0.65);
+  playSfx(520, 0.4, 'sawtooth', 0.14);
 }
 
 function triggerCutscene(attacker, title) {
@@ -812,7 +1096,6 @@ function useSkill(attacker, slot) {
   const range = slot === 3 ? 7.8 : 5.2;
   let ultHit = false;
 
-  // HIỆU ỨNG THEO TỪNG NHÂN VẬT
   if (attacker.charId === 'luffy') {
     if (slot === 0) {
       attacker.animState = 'pistol'; attacker.animTimer = 0.28;
@@ -852,6 +1135,40 @@ function useSkill(attacker, slot) {
       spawnEnergyPillar(hitX, hitZ, 0x22c55e, 2.0, 16, 0.55);
       spawnGroundRing(hitX, hitZ, 0x22c55e, 9.0, 0.55);
     }
+  } else if (attacker.charId === 'shanks') {
+    attacker.animState = 'pistol'; attacker.animTimer = 0.35;
+    spawnSlashArc(attacker, 0xdc2626, slot === 3 ? 7.2 : 4.5, slot === 3 ? 0.55 : 0.28, slot * 0.2);
+    if (slot === 1) { attacker.vx += fx * 24; attacker.vz += fz * 24; }
+    if (slot === 2 || slot === 3) spawnConquerorHaki(attacker);
+  } else if (attacker.charId === 'sanji') {
+    attacker.animState = 'pistol'; attacker.animTimer = 0.32;
+    spawnGroundRing(hitX, hitZ, 0xff6b00, slot === 3 ? 9.0 : 4.5, 0.45);
+    if (slot === 1) { attacker.vy = 10; attacker.vx += fx * 18; attacker.vz += fz * 18; }
+    if (slot === 3) {
+      spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.2, 15, 0.55);
+      spawnDebris(hitX, hitZ, 0xfacc15, 14);
+    }
+  } else if (attacker.charId === 'ace') {
+    attacker.animState = 'pistol'; attacker.animTimer = 0.35;
+    spawnGroundRing(hitX, hitZ, 0xff3b00, slot === 3 ? 11.0 : 5.0, 0.5);
+    if (slot === 2) spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.6, 18, 0.55);
+    if (slot === 3) {
+      const sun = new THREE.Mesh(
+        new THREE.SphereGeometry(3.8, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xff4500, transparent: true, opacity: 0.92 })
+      );
+      sun.position.set(hitX, 8, hitZ);
+      battleGroup.add(sun);
+      vfxList.push({
+        mesh: sun, life: 0.75, maxLife: 0.75,
+        update(t) {
+          sun.position.y = 8 - t * 6.5;
+          sun.scale.setScalar(1 + t * 0.65);
+          sun.material.opacity = 1 - t * 0.6;
+        }
+      });
+      spawnEnergyPillar(hitX, hitZ, 0xf97316, 3.2, 20, 0.65);
+    }
   } else if (attacker.charId === 'nami') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.32;
     spawnLightningBolt(hitX, hitZ, 0xfff066, 0.35);
@@ -879,7 +1196,6 @@ function useSkill(attacker, slot) {
     }
   }
 
-  // Tính sát thương (KHÔNG tự aim, theo đúng hướng hitX/hitZ)
   getTargetsFor(attacker).forEach(t => {
     const dist = Math.hypot(t.x - hitX, t.z - hitZ);
     if (dist <= range) {
@@ -939,12 +1255,41 @@ function updateFlash(f, dt) {
 }
 
 // =========================================================================
-// 6. UI, SHOP, START MATCH & RESULT
+// 6. UI, SHOP, LEADERBOARD, START MATCH & RESULT
 // =========================================================================
 function setMode(m) {
   gameMode = m;
   document.getElementById('btnPvp').classList.toggle('active', m === 'pvp');
   document.getElementById('btnCoop').classList.toggle('active', m === 'coop');
+}
+
+function toggleP2AI() {
+  p2IsAI = !p2IsAI;
+  const aiBtn = document.getElementById('btnAiToggle');
+  aiBtn.textContent = p2IsAI ? 'P2: MÁY (AI)' : 'P2: NGƯỜI CHƠI';
+  aiBtn.classList.toggle('active', p2IsAI);
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById('lbList');
+  if (!list) return;
+  damageRecords.sort((a, b) => b.dmg - a.dmg);
+  damageRecords = damageRecords.slice(0, 6);
+  list.innerHTML = damageRecords.map((r, i) => `
+    <div class="lb-row ${i === 0 ? 'top1' : ''}">
+      <span>#${i + 1} ${r.name}</span>
+      <span>${r.dmg.toLocaleString()} DMG</span>
+    </div>
+  `).join('');
+}
+
+function recordDamage(name, dmg) {
+  if (dmg <= 0) return;
+  damageRecords.push({ name, dmg: Math.round(dmg) });
+  damageRecords.sort((a, b) => b.dmg - a.dmg);
+  damageRecords = damageRecords.slice(0, 6);
+  localStorage.setItem('op_dmg_lb', JSON.stringify(damageRecords));
+  renderLeaderboard();
 }
 
 function populateSelects() {
@@ -953,6 +1298,7 @@ function populateSelects() {
   s1.innerHTML = ''; s2.innerHTML = '';
   ownedChars.forEach(id => {
     const c = CHARS[id];
+    if (!c) return;
     s1.innerHTML += `<option value="${id}">${c.icon} ${c.name}</option>`;
     s2.innerHTML += `<option value="${id}">${c.icon} ${c.name}</option>`;
   });
@@ -1010,6 +1356,7 @@ function renderSkillHud(containerId, player, isP1) {
 
 function startMatch() {
   ensureAudio();
+  matchDamageP1 = 0; matchDamageP2 = 0;
   gameState = 'playing';
   document.getElementById('lobby').classList.add('hidden');
   document.getElementById('resultModal').classList.add('hidden');
@@ -1046,6 +1393,8 @@ function returnToLobby() {
 
 function showResult(title, reward) {
   gameState = 'result';
+  if (players[0]) recordDamage(`P1 ${players[0].data.name}`, matchDamageP1);
+  if (players[1]) recordDamage(`P2 ${players[1].data.name}`, matchDamageP2);
   if (reward > 0) { yen += reward; saveData(); }
   document.getElementById('resultTitle').textContent = title;
   document.getElementById('resultSub').textContent = reward > 0 ? `+${reward.toLocaleString()} Yen!` : 'Thử lại nhé!';
@@ -1065,7 +1414,7 @@ function checkVictory() {
 }
 
 // =========================================================================
-// 7. INPUT (DI CHUYỂN 360° & CAMERA ORBIT)
+// 7. INPUT (DI CHUYỂN 360°, CAMERA ORBIT & PHÍM NỘ T/U)
 // =========================================================================
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -1074,12 +1423,17 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyG') useSkill(players[0], 1);
   if (e.code === 'KeyH') useSkill(players[0], 2);
   if (e.code === 'KeyR') useSkill(players[0], 3);
-  if (e.code === 'KeyJ') useSkill(players[1], 0);
-  if (e.code === 'KeyK') useSkill(players[1], 1);
-  if (e.code === 'KeyL') useSkill(players[1], 2);
-  if (e.code === 'KeyI') useSkill(players[1], 3);
+  if (e.code === 'KeyT' && players[0]) activateAwakening(players[0]);
+
+  if (!p2IsAI) {
+    if (e.code === 'KeyJ') useSkill(players[1], 0);
+    if (e.code === 'KeyK') useSkill(players[1], 1);
+    if (e.code === 'KeyL') useSkill(players[1], 2);
+    if (e.code === 'KeyI') useSkill(players[1], 3);
+    if (e.code === 'KeyU' && players[1]) activateAwakening(players[1]);
+    if ((e.code === 'Enter' || e.code === 'Slash') && players[1].onGround) { players[1].vy = 11.5; players[1].onGround = false; }
+  }
   if (e.code === 'Space' && players[0].onGround) { players[0].vy = 11.5; players[0].onGround = false; }
-  if ((e.code === 'Enter' || e.code === 'Slash') && players[1].onGround) { players[1].vy = 11.5; players[1].onGround = false; }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -1105,10 +1459,26 @@ window.addEventListener('resize', () => {
 // 8. VÒNG LẶP CHÍNH
 // =========================================================================
 let lastTime = performance.now();
+let aiThinkCd = 0;
+
 function animate(now) {
   requestAnimationFrame(animate);
   let dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+
+  // Môi trường sống động (mây, sóng biển, hoa rơi)
+  clouds.forEach(c => {
+    c.mesh.position.x += c.speed * dt;
+    if (c.mesh.position.x > 75) c.mesh.position.x = -75;
+  });
+  sea.position.y = -1.6 + Math.sin(now * 0.0018) * 0.18;
+  ambientParts.forEach(pt => {
+    pt.mesh.position.y -= pt.vy * dt;
+    pt.mesh.position.x += Math.sin(now * 0.002 + pt.phase) * pt.vx * dt;
+    pt.mesh.rotation.x += dt * 1.5;
+    pt.mesh.rotation.y += dt * 1.2;
+    if (pt.mesh.position.y < 0.2) pt.mesh.position.y = 18;
+  });
 
   if (gameState === 'lobby') {
     if (previewRig) previewRig.root.rotation.y += dt * 0.65;
@@ -1131,32 +1501,59 @@ function animate(now) {
   const camFwdX = -Math.sin(camYaw), camFwdZ = -Math.cos(camYaw);
   const camRightX = Math.cos(camYaw), camRightZ = -Math.sin(camYaw);
 
-  // Di chuyển 2 người chơi
+  // AI cho P2 nếu bật
+  if (p2IsAI && players[1] && players[1].hp > 0) {
+    const ai = players[1];
+    const target = (gameMode === 'coop' && boss && boss.hp > 0) ? boss : players[0];
+    if (target && target.hp > 0) {
+      const dx = target.x - ai.x, dz = target.z - ai.z, dist = Math.hypot(dx, dz) || 1;
+      ai.angle = lerpAngle(ai.angle, Math.atan2(dx, dz), 0.16);
+      if (dist > 4.6) {
+        ai.vx = THREE.MathUtils.lerp(ai.vx, (dx / dist) * 9.5, 0.15);
+        ai.vz = THREE.MathUtils.lerp(ai.vz, (dz / dist) * 9.5, 0.15);
+      } else if (dist < 2.4) {
+        ai.vx = THREE.MathUtils.lerp(ai.vx, -(dx / dist) * 5.0, 0.12);
+        ai.vz = THREE.MathUtils.lerp(ai.vz, -(dz / dist) * 5.0, 0.12);
+      }
+      aiThinkCd -= dt;
+      if (aiThinkCd <= 0 && dist < 7.2) {
+        aiThinkCd = 0.55 + Math.random() * 0.55;
+        if ((ai.rage || 0) >= 100 && !ai.awakened) activateAwakening(ai);
+        else if (ai.cds[3] <= 0 && dist < 6.8 && Math.random() < 0.35) useSkill(ai, 3);
+        else if (ai.cds[2] <= 0 && dist < 6.0 && Math.random() < 0.45) useSkill(ai, 2);
+        else if (ai.cds[1] <= 0 && dist < 7.0 && Math.random() < 0.5) useSkill(ai, 1);
+        else useSkill(ai, 0);
+      }
+    }
+  }
+
+  // Di chuyển & cập nhật Nộ cho 2 người chơi
   players.forEach((p, idx) => {
     if (p.hp <= 0) return;
     p.cds = p.cds.map(c => Math.max(0, c - dt));
     if (p.comboReset > 0) { p.comboReset -= dt; if (p.comboReset <= 0) p.comboStep = 0; }
     if (p.hitComboTimer > 0) { p.hitComboTimer -= dt; if (p.hitComboTimer <= 0) p.hitCount = 0; }
 
-    let ix = 0, iz = 0;
-    if (idx === 0) {
-      if (keys['KeyW']) iz += 1; if (keys['KeyS']) iz -= 1;
-      if (keys['KeyA']) ix -= 1; if (keys['KeyD']) ix += 1;
-    } else {
-      if (keys['ArrowUp']) iz += 1; if (keys['ArrowDown']) iz -= 1;
-      if (keys['ArrowLeft']) ix -= 1; if (keys['ArrowRight']) ix += 1;
-    }
-
-    const mvX = camFwdX * iz + camRightX * ix;
-    const mvZ = camFwdZ * iz + camRightZ * ix;
-    const mLen = Math.hypot(mvX, mvZ);
-    if (mLen > 0.01) {
-      const spd = 10.5;
-      p.vx = THREE.MathUtils.lerp(p.vx, (mvX / mLen) * spd, 0.22);
-      p.vz = THREE.MathUtils.lerp(p.vz, (mvZ / mLen) * spd, 0.22);
-      p.angle = lerpAngle(p.angle, Math.atan2(mvX, mvZ), 0.22);
-    } else {
-      p.vx *= 0.82; p.vz *= 0.82;
+    if (idx === 0 || !p2IsAI) {
+      let ix = 0, iz = 0;
+      if (idx === 0) {
+        if (keys['KeyW']) iz += 1; if (keys['KeyS']) iz -= 1;
+        if (keys['KeyA']) ix -= 1; if (keys['KeyD']) ix += 1;
+      } else {
+        if (keys['ArrowUp']) iz += 1; if (keys['ArrowDown']) iz -= 1;
+        if (keys['ArrowLeft']) ix -= 1; if (keys['ArrowRight']) ix += 1;
+      }
+      const mvX = camFwdX * iz + camRightX * ix;
+      const mvZ = camFwdZ * iz + camRightZ * ix;
+      const mLen = Math.hypot(mvX, mvZ);
+      if (mLen > 0.01) {
+        const spd = p.awakened ? 13.0 : 10.5;
+        p.vx = THREE.MathUtils.lerp(p.vx, (mvX / mLen) * spd, 0.22);
+        p.vz = THREE.MathUtils.lerp(p.vz, (mvZ / mLen) * spd, 0.22);
+        p.angle = lerpAngle(p.angle, Math.atan2(mvX, mvZ), 0.22);
+      } else {
+        p.vx *= 0.82; p.vz *= 0.82;
+      }
     }
 
     p.vy -= 28 * dt;
@@ -1164,6 +1561,14 @@ function animate(now) {
     if (p.y <= 0) { p.y = 0; p.vy = 0; p.onGround = true; }
     const distR = Math.hypot(p.x, p.z);
     if (distR > ARENA_R - 1) { p.x = (p.x / distR) * (ARENA_R - 1); p.z = (p.z / distR) * (ARENA_R - 1); }
+
+    if (p.awakened) {
+      p.awakeTimer -= dt;
+      const aura = p.mesh.getObjectByName('awakeAura');
+      if (aura) { aura.rotation.z += 0.12; aura.scale.setScalar(1 + Math.sin(now * 0.01) * 0.12); }
+      p.rage = Math.max(0, (p.awakeTimer / 14) * 100);
+      if (p.awakeTimer <= 0) { p.awakened = false; if (aura) p.mesh.remove(aura); }
+    }
 
     p.mesh.position.set(p.x, p.y, p.z);
     p.mesh.rotation.y = p.angle;
@@ -1217,10 +1622,16 @@ function animate(now) {
   // Cập nhật HUD
   document.getElementById('p1HpText').textContent = `${Math.ceil(players[0].hp)}/${players[0].maxHp}`;
   document.getElementById('p1HpFill').style.width = `${(players[0].hp / players[0].maxHp) * 100}%`;
+  document.getElementById('p1RageFill').style.width = `${Math.floor(players[0].rage || 0)}%`;
+  document.getElementById('p1RageBar').classList.toggle('rage-ready', (players[0].rage || 0) >= 100 && !players[0].awakened);
   document.getElementById('p1Combo').textContent = players[0].hitCount > 1 ? `${players[0].hitCount} COMBO!` : '';
+
   document.getElementById('p2HpText').textContent = `${Math.ceil(players[1].hp)}/${players[1].maxHp}`;
   document.getElementById('p2HpFill').style.width = `${(players[1].hp / players[1].maxHp) * 100}%`;
+  document.getElementById('p2RageFill').style.width = `${Math.floor(players[1].rage || 0)}%`;
+  document.getElementById('p2RageBar').classList.toggle('rage-ready', (players[1].rage || 0) >= 100 && !players[1].awakened);
   document.getElementById('p2Combo').textContent = players[1].hitCount > 1 ? `${players[1].hitCount} COMBO!` : '';
+
   renderSkillHud('p1Skills', players[0], true);
   renderSkillHud('p2Skills', players[1], false);
   if (boss) {
@@ -1247,10 +1658,11 @@ function animate(now) {
   checkVictory();
   renderer.render(scene, camera);
 }
-    
+
 saveData();
+renderLeaderboard();
 populateSelects();
 requestAnimationFrame(animate);
-</>
+</script>
 </body>
 </html>
