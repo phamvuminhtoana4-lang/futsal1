@@ -6,48 +6,49 @@ const worldNameEl = document.getElementById('world-name');
 const subStatusEl = document.getElementById('sub-status');
 const dialogTextEl = document.getElementById('dialog-text');
 
-// --- NẠP TOÀN BỘ ẢNH TỪ assets/ ---
+// --- NẠP TOÀN BỘ ẢNH ĐÚNG ĐƯỜNG DẪN THƯ MỤC TRÊN GITHUB CỦA BẠN ---
 function loadImg(src) {
     const img = new Image();
-    img.src = src;
+    img.src = encodeURI(src); // Tự động xử lý dấu tiếng Việt & dấu cách cho GitHub Pages
     return img;
 }
 
 const assets = {
-    // Thế giới thực
-    guild: loadImg('assets/guild.png'),
-    rankBooth: loadImg('assets/rank_booth.png'),
-    gym: loadImg('assets/gym.png'),
-    portal: loadImg('assets/portal.png'),
-    tree: loadImg('assets/tree.png'),
-    lamp: loadImg('assets/lamp.png'),
-    bench: loadImg('assets/bench.png'),
-    police: loadImg('assets/police.png'),
-    npcMan: loadImg('assets/npc_man.png'),
-    npcWoman: loadImg('assets/npc_woman.png'),
+    // 1. Thế giới thực (phòng tập & cảnh)
+    guild: loadImg('phòng tập/screenshot_1798107319.png'),
+    rankBooth: loadImg('phòng tập/screenshot_1798107369.png'),
+    gym: loadImg('phòng tập/screenshot_1798107388.png'),
 
-    // P1 - Sung Jin-Woo
-    p1Idle: loadImg('assets/p1_idle.png'),
-    p1Run: loadImg('assets/p1_run.png'),
-    p1Atk: loadImg('assets/p1_atk.png'),
-    p1Skill: loadImg('assets/p1_skill.png'),
-    p1Dash: loadImg('assets/p1_dash.png'),
+    portal: loadImg('cảnh/screenshot_1798107406.png'),
+    tree: loadImg('cảnh/screenshot_1798108001.png'),
+    lamp: loadImg('cảnh/screenshot_1798108020.png'),
+    bench: loadImg('cảnh/screenshot_1798108027.png'),
+    police: loadImg('cảnh/screenshot_1798108038.png'),
+    npcMan: loadImg('cảnh/screenshot_1798108044.png'),
+    npcWoman: loadImg('cảnh/screenshot_1798108051.png'),
 
-    // P2 - Cha Hae-In
-    p2Idle: loadImg('assets/p2_idle.png'),
-    p2Run: loadImg('assets/p2_run.png'),
-    p2Atk: loadImg('assets/p2_atk.png'),
-    p2Skill: loadImg('assets/p2_skill.png'),
-    p2Dash: loadImg('assets/p2_dash.png'),
+    // 2. Nhân vật P1 - Sung Jin-Woo (sung)
+    p1Idle: loadImg('sung/screenshot_1798108454.png'),
+    p1Run: loadImg('sung/screenshot_1798108465.png'),
+    p1Atk: loadImg('sung/screenshot_1798108470.png'),
+    p1Skill: loadImg('sung/screenshot_1798108476.png'),
+    p1Dash: loadImg('sung/screenshot_1798108476.png'),
 
-    // Hầm ngục
-    bossGolem: loadImg('assets/boss_golem.png'),
-    goblin: loadImg('assets/goblin.png'),
-    shadowKnight: loadImg('assets/shadow_knight.png'),
-    crystal: loadImg('assets/crystal.png'),
-    chest: loadImg('assets/chest.png'),
-    swordLoot: loadImg('assets/sword_loot.png'),
-    gold: loadImg('assets/gold.png')
+    // 3. Nhân vật P2 - Cha Hae-In (nữ thợ săn)
+    p2Idle: loadImg('nữ thợ săn/screenshot_1798108328.png'),
+    p2Run: loadImg('nữ thợ săn/screenshot_1798108341.png'),
+    p2Atk: loadImg('nữ thợ săn/screenshot_1798108373.png'),
+    p2Skill: loadImg('nữ thợ săn/screenshot_1798108398.png'),
+    p2Dash: loadImg('nữ thợ săn/screenshot_1798108403.png'),
+
+    // 4. Hầm ngục (quái vật)
+    bossGolem: loadImg('quái vật/screenshot_1798108090.png'),
+    shadowKnight: loadImg('quái vật/screenshot_1798108116.png'),
+    goblin: loadImg('quái vật/screenshot_1798108123.png'),
+    crystal: loadImg('quái vật/screenshot_1798108167.png'),
+    chest: loadImg('quái vật/screenshot_1798108173.png'),
+    swordLoot: loadImg('quái vật/screenshot_1798108184.png'),
+    gold: loadImg('quái vật/screenshot_1798108195.png')
 };
 
 function isLoaded(img) {
@@ -408,7 +409,6 @@ function drawPlayer(p) {
     const bob = (p.moving && !isLoaded(img)) ? Math.sin(Date.now() / 80) * 3 : 0;
 
     ctx.save();
-    // Vẽ bóng dưới chân nếu chưa có sprite (tránh bóng đôi)
     if (!isLoaded(img)) {
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath();
@@ -422,7 +422,6 @@ function drawPlayer(p) {
         ctx.drawImage(img, -p.w / 2, 0, p.w, p.h);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
     } else {
-        // Fallback nếu chưa có file ảnh
         ctx.fillStyle = p.id === 'P1' ? '#0f172a' : '#f8fafc';
         ctx.fillRect(p.x + 8, p.y + 18 + bob, p.w - 16, p.h - 18);
         ctx.fillStyle = '#fde68a';
