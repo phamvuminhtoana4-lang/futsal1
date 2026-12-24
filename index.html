@@ -252,7 +252,7 @@
     </div>
   </div>
 
-<script>
+<>
 // =========================================================================
 // 1. CẤU HÌNH NHÂN VẬT, TIỀN TỆ & LƯU TRỮ
 // =========================================================================
@@ -1247,10 +1247,421 @@ function animate(now) {
   checkVictory();
   renderer.render(scene, camera);
 }
+// =========================================================================
+// NÂNG CẤP PHẦN 1: SHANKS, MAP WANO, MÂY TRÔI 3D, HAKI & SÓNG BIỂN
+// =========================================================================
 
+// 1. Thêm nhân vật SHANKS (Haki Bá Vương) vào danh sách
+CHARS.shanks = {
+  id: 'shanks',
+  name: 'Shanks',
+  price: 25000,
+  maxHp: 165,
+  color: 0x991b1b,
+  badge: '#991b1b',
+  icon: '🗡️',
+  skills: [
+    { key: 'F', key2: 'J', name: 'Gryphon Slash', cd: 0.4, dmg: 13 },
+    { key: 'G', key2: 'K', name: 'Divine Flash', cd: 3.2, dmg: 22 },
+    { key: 'H', key2: 'L', name: 'Conqueror Haki', cd: 5.0, dmg: 25 },
+    { key: 'R', key2: 'I', name: 'Kamusari', cd: 9.5, dmg: 44, ultTitle: 'KAMUSARI: DIVINE DEPARTURE!' }
+  ]
+};
+
+// 2. Tạo bầu trời mây 3D trôi nhẹ
+const cloudGroup = new THREE.Group();
+scene.add(cloudGroup);
+const clouds = [];
+for (let i = 0; i < 16; i++) {
+  const c = new THREE.Mesh(
+    new THREE.BoxGeometry(6 + Math.random() * 8, 1.8 + Math.random() * 1.5, 4 + Math.random() * 5),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 })
+  );
+  c.position.set((Math.random() - 0.5) * 140, 22 + Math.random() * 12, (Math.random() - 0.5) * 140);
+  cloudGroup.add(c);
+  clouds.push({ mesh: c, speed: 0.8 + Math.random() * 1.2 });
+}
+
+// 3. Tạo cánh hoa anh đào / bụi ánh sáng lơ lửng trong đấu trường
+const ambientParts = [];
+const petalGeo = new THREE.PlaneGeometry(0.28, 0.28);
+const petalMat = new THREE.MeshBasicMaterial({ color: 0xffb7c5, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+for (let i = 0; i < 60; i++) {
+  const p = new THREE.Mesh(petalGeo, petalMat);
+  p.position.set((Math.random() - 0.5) * 48, 2 + Math.random() * 16, (Math.random() - 0.5) * 48);
+  scene.add(p);
+  ambientParts.push({
+    mesh: p,
+    vy: 0.7 + Math.random() * 0.9,
+    vx: 0.6 + Math.random() * 0.8,
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+// 4. Hiệu ứng sóng Haki Bá Vương (đỏ - đen) cho Shanks
+function spawnConquerorHaki(attacker) {
+  spawnGroundRing(attacker.x, attacker.z, 0x000000, 14, 0.65, 0.25);
+  spawnGroundRing(attacker.x, attacker.z, 0xdc2626, 12.5, 0.55, 0.35);
+  spawnEnergyPillar(attacker.x, attacker.z, 0x991b1b, 2.4, 18, 0.45);
+  for (let i = 0; i < 4; i++) {
+    spawnLightningBolt(
+      attacker.x + (Math.random() - 0.5) * 8,
+      attacker.z + (Math.random() - 0.5) * 8,
+      0xff2233,
+      0.45
+    );
+  }
+}
+
+// 5. Nút đổi Map nhanh (Marine Town <-> Wano Sunset) gắn góc trên màn hình
+let currentMap = 'marine';
+const mapBtn = document.createElement('button');
+mapBtn.className = 'btn';
+mapBtn.textContent = 'MAP: MARINE TOWN';
+mapBtn.style.cssText = 'position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:12; font-size:12px; padding:6px 14px;';
+mapBtn.onclick = () => {
+  if (currentMap === 'marine') {
+    currentMap = 'wano';
+    mapBtn.textContent = 'MAP: WANO SUNSET';
+    scene.background.setHex(0xff8c66);
+    scene.fog.color.setHex(0xff9e7a);
+    sunLight.color.setHex(0xffcc88);
+    sea.material.color.setHex(0x1e3a5f);
+  } else {
+    currentMap = 'marine';
+    mapBtn.textContent = 'MAP: MARINE TOWN';
+    scene.background.setHex(0x6ec6ff);
+    scene.fog.color.setHex(0x8cd2ff);
+    sunLight.color.setHex(0xfff5db);
+    sea.material.color.setHex(0x0e7490);
+  }
+};
+document.body.appendChild(mapBtn);
+
+// 6. Vòng lặp cập nhật mây trôi, sóng biển và hoa rơi
+let envLast = performance.now();
+function animateEnvironment(now) {
+  requestAnimationFrame(animateEnvironment);
+  const dt = Math.min(0.05, (now - envLast) / 1000);
+  envLast = now;
+
+  // Mây trôi ngang bầu trời
+  clouds.forEach(c => {
+    c.mesh.position.x += c.speed * dt;
+    if (c.mesh.position.x > 75) c.mesh.position.x = -75;
+  });
+
+  // Sóng biển nhấp nhô nhẹ
+  sea.position.y = -1.6 + Math.sin(now * 0.0018) * 0.18;
+
+  // Hoa anh đào / bụi sáng rơi (chỉ hiện rõ khi ở Map Wano hoặc nhẹ ở Marine)
+  ambientParts.forEach(pt => {
+    pt.mesh.position.y -= pt.vy * dt;
+    pt.mesh.position.x += Math.sin(now * 0.002 + pt.phase) * pt.vx * dt;
+    pt.mesh.rotation.x += dt * 1.5;
+    pt.mesh.rotation.y += dt * 1.2;
+    if (pt.mesh.position.y < 0.2) pt.mesh.position.y = 18;
+  });
+}
+requestAnimationFrame(animateEnvironment);
+   // =========================================================================
+// NÂNG CẤP PHẦN 2: THANH NỘ (AWAKENING / GEAR 5) & SỐ SÁT THƯƠNG NỔI 3D
+// =========================================================================
+
+// 1. CSS cho Thanh Nộ và Số sát thương nổi
+const p2Style = document.createElement('style');
+p2Style.textContent = `
+  .rage-bar {
+    height: 10px; background: #0f172a; border-radius: 999px;
+    overflow: hidden; border: 1px solid #f59e0b; margin-top: 6px;
+  }
+  .rage-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
+    transition: width 0.12s linear;
+  }
+  .rage-ready {
+    box-shadow: 0 0 12px #fde047;
+    animation: ragePulse 0.6s infinite alternate;
+  }
+  @keyframes ragePulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.45); }
+  }
+  .dmg-float {
+    position: fixed; z-index: 25; pointer-events: none;
+    font-weight: 900; font-size: 24px; color: #ffe066;
+    text-shadow: 0 2px 0 #7f1d1d, 0 0 8px #000;
+    transform: translate(-50%, -50%);
+    animation: floatUp 0.75s ease-out forwards;
+  }
+  .dmg-float.crit {
+    font-size: 32px; color: #ff4d6d;
+    text-shadow: 0 3px 0 #450a0a, 0 0 14px #fde047;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+    25% { opacity: 1; transform: translate(-50%, -85%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+  }
+`;
+document.head.appendChild(p2Style);
+
+// 2. Chèn thanh Nộ vào HUD của P1 và P2
+function injectRageBars() {
+  const boxes = document.querySelectorAll('#hud .hp-box');
+  if (boxes.length >= 2 && !document.getElementById('p1RageFill')) {
+    boxes[0].insertAdjacentHTML('beforeend', `<div class="rage-bar" id="p1RageBar"><div id="p1RageFill" class="rage-fill"></div></div>`);
+    boxes[1].insertAdjacentHTML('beforeend', `<div class="rage-bar" id="p2RageBar"><div id="p2RageFill" class="rage-fill"></div></div>`);
+  }
+}
+injectRageBars();
+
+// 3. Hàm hiển thị số sát thương nổi chiếu từ tọa độ 3D lên màn hình
+function spawnFloatingDamage(worldX, worldY, worldZ, amount, isCrit = false) {
+  const v = new THREE.Vector3(worldX, worldY + 2.6, worldZ);
+  v.project(camera);
+  if (v.z > 1) return;
+  const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+
+  const el = document.createElement('div');
+  el.className = 'dmg-float' + (isCrit ? ' crit' : '');
+  el.textContent = isCrit ? `${amount}!` : `${amount}`;
+  el.style.left = `${sx + (Math.random() - 0.5) * 32}px`;
+  el.style.top = `${sy}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 750);
+}
+
+// 4. Nâng cấp applyDamage gốc để tự cộng Nộ & hiện số sát thương nổi
+const _origApplyDamage = applyDamage;
+applyDamage = function(attacker, target, dmg, knock = 8, isUlt = false) {
+  // Nếu attacker đang trong trạng thái Thức Tỉnh (Awakening), tăng 45% sát thương
+  const finalDmg = attacker && attacker.awakened ? Math.round(dmg * 1.45) : dmg;
+  _origApplyDamage(attacker, target, finalDmg, knock, isUlt);
+
+  // Cộng Nộ cho cả người đánh và người bị đánh
+  if (attacker && !attacker.isBoss && !attacker.awakened) {
+    attacker.rage = Math.min(100, (attacker.rage || 0) + (isUlt ? 24 : 14));
+  }
+  if (target && !target.isBoss && !target.awakened) {
+    target.rage = Math.min(100, (target.rage || 0) + 10);
+  }
+
+  // Hiện số sát thương nổi trên màn hình
+  spawnFloatingDamage(target.x, target.y, target.z, finalDmg, isUlt || finalDmg >= 24);
+};
+
+// 5. Kích hoạt Thức Tỉnh (Awakening / Gear 5)
+function activateAwakening(p) {
+  if (!p || p.hp <= 0 || p.awakened || (p.rage || 0) < 100) return;
+  p.awakened = true;
+  p.rage = 100;
+  p.awakeTimer = 14; // Duy trì 14 giây
+
+  const auraColor = p.charId === 'luffy' ? 0xffffff : (p.charId === 'zoro' ? 0x22c55e : (p.charId === 'shanks' ? 0xdc2626 : 0xa855f7));
+  const aura = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.12, 10, 32),
+    new THREE.MeshBasicMaterial({ color: auraColor, transparent: true, opacity: 0.9 })
+  );
+  aura.rotation.x = Math.PI / 2;
+  aura.position.y = 0.2;
+  aura.name = 'awakeAura';
+  p.mesh.add(aura);
+
+  // Hiệu ứng biến hình Gear 5 cho Luffy (đổi màu hào quang sáng rực)
+  if (p.charId === 'luffy') {
+    p.mesh.traverse(o => {
+      if (o.isMesh && o.material && o.material.color) {
+        if (o.material.color.getHex() === 0xcc2222) o.material.color.setHex(0xf8fafc);
+      }
+    });
+    triggerCutscene(p, 'GEAR 5: NIKA AWAKENING!');
+  } else {
+    triggerCutscene(p, `${p.data.name.toUpperCase()} AWAKENING!`);
+  }
+
+  spawnGroundRing(p.x, p.z, auraColor, 11, 0.7, 0.35);
+  spawnEnergyPillar(p.x, p.z, auraColor, 2.5, 20, 0.65);
+  playSfx(520, 0.4, 'sawtooth', 0.14);
+}
+
+// Phím kích hoạt Thức Tỉnh: P1 bấm `T`, P2 bấm `U`
+window.addEventListener('keydown', e => {
+  if (gameState !== 'playing') return;
+  if (e.code === 'KeyT' && players[0]) activateAwakening(players[0]);
+  if (e.code === 'KeyU' && players[1]) activateAwakening(players[1]);
+});
+
+// 6. Vòng lặp cập nhật thanh Nộ & thời gian Thức Tỉnh
+function updateAwakeningLoop() {
+  requestAnimationFrame(updateAwakeningLoop);
+  if (gameState !== 'playing' || !players.length) return;
+
+  players.forEach((p, idx) => {
+    const rageVal = Math.floor(p.rage || 0);
+    const fillEl = document.getElementById(idx === 0 ? 'p1RageFill' : 'p2RageFill');
+    const barEl = document.getElementById(idx === 0 ? 'p1RageBar' : 'p2RageBar');
+    if (fillEl) fillEl.style.width = `${rageVal}%`;
+    if (barEl) barEl.classList.toggle('rage-ready', rageVal >= 100 && !p.awakened);
+
+    if (p.awakened) {
+      p.awakeTimer -= 0.016;
+      const aura = p.mesh.getObjectByName('awakeAura');
+      if (aura) {
+        aura.rotation.z += 0.12;
+        aura.scale.setScalar(1 + Math.sin(performance.now() * 0.01) * 0.12);
+      }
+      p.rage = Math.max(0, (p.awakeTimer / 14) * 100);
+      if (p.awakeTimer <= 0) {
+        p.awakened = false;
+        if (aura) p.mesh.remove(aura);
+      }
+    }
+  });
+}
+requestAnimationFrame(updateAwakeningLoop);
+        // =========================================================================
+// NÂNG CẤP PHẦN 3: MOST DAMAGE LEADERBOARD & CHẾ ĐỘ ĐẤU VỚI MÁY (AI 1v1)
+// =========================================================================
+
+// 1. CSS cho Bảng xếp hạng Most Damage ở sảnh Lobby
+const p3Style = document.createElement('style');
+p3Style.textContent = `
+  #leaderboardBox {
+    position: fixed; left: 20px; top: 84px; width: 250px;
+    background: rgba(15, 23, 42, 0.85); border: 3px solid #ffd54f;
+    border-radius: 14px; padding: 12px; z-index: 11; pointer-events: auto;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+  }
+  #leaderboardBox h3 {
+    text-align: center; color: #ffe066; font-size: 16px; letter-spacing: 1px;
+    border-bottom: 2px solid #ffd54f; padding-bottom: 6px; margin-bottom: 8px;
+  }
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 8px; border-radius: 8px; font-size: 13px; font-weight: 800;
+    margin-bottom: 4px; background: rgba(255,255,255,0.08);
+  }
+  .lb-row.top1 { background: linear-gradient(90deg, rgba(250,204,21,0.35), rgba(250,204,21,0.08)); color: #fde047; }
+`;
+document.head.appendChild(p3Style);
+
+// 2. Tạo UI Bảng xếp hạng Most Damage
+const lbBox = document.createElement('div');
+lbBox.id = 'leaderboardBox';
+lbBox.innerHTML = `<h3>🏆 MOST DAMAGE</h3><div id="lbList"></div>`;
+document.getElementById('lobby').appendChild(lbBox);
+
+// Dữ liệu lưu kỷ lục sát thương cao nhất
+let damageRecords = JSON.parse(localStorage.getItem('op_dmg_lb') ?? '[{"name":"Luffy","dmg":420},{"name":"Zoro","dmg":380},{"name":"Shanks","dmg":310}]');
+let matchDamageP1 = 0, matchDamageP2 = 0;
+
+function renderLeaderboard() {
+  const list = document.getElementById('lbList');
+  if (!list) return;
+  damageRecords.sort((a, b) => b.dmg - a.dmg);
+  damageRecords = damageRecords.slice(0, 6);
+  list.innerHTML = damageRecords.map((r, i) => `
+    <div class="lb-row ${i === 0 ? 'top1' : ''}">
+      <span>#${i + 1} ${r.name}</span>
+      <span>${r.dmg.toLocaleString()} DMG</span>
+    </div>
+  `).join('');
+}
+renderLeaderboard();
+
+function recordDamage(name, dmg) {
+  if (dmg <= 0) return;
+  damageRecords.push({ name, dmg: Math.round(dmg) });
+  damageRecords.sort((a, b) => b.dmg - a.dmg);
+  damageRecords = damageRecords.slice(0, 6);
+  localStorage.setItem('op_dmg_lb', JSON.stringify(damageRecords));
+  renderLeaderboard();
+}
+
+// 3. Nút bật/tắt AI cho P2 (Chế độ 1 mình đấu với Máy)
+let p2IsAI = false;
+const modeSwitch = document.querySelector('.mode-switch');
+if (modeSwitch && !document.getElementById('btnAiToggle')) {
+  const aiBtn = document.createElement('button');
+  aiBtn.id = 'btnAiToggle';
+  aiBtn.className = 'btn';
+  aiBtn.textContent = 'P2: NGƯỜI CHƠI';
+  aiBtn.onclick = () => {
+    p2IsAI = !p2IsAI;
+    aiBtn.textContent = p2IsAI ? 'P2: MÁY (AI)' : 'P2: NGƯỜI CHƠI';
+    aiBtn.classList.toggle('active', p2IsAI);
+  };
+  modeSwitch.appendChild(aiBtn);
+}
+
+// 4. Bọc lại applyDamage để cộng dồn tổng sát thương trận đấu
+const _origApplyDamageP3 = applyDamage;
+applyDamage = function(attacker, target, dmg, knock = 8, isUlt = false) {
+  _origApplyDamageP3(attacker, target, dmg, knock, isUlt);
+  if (attacker && attacker.pid === 1) matchDamageP1 += dmg;
+  if (attacker && attacker.pid === 2) matchDamageP2 += dmg;
+};
+
+// 5. Bọc lại startMatch & showResult để reset và lưu kỷ lục sát thương
+const _origStartMatchP3 = startMatch;
+startMatch = function() {
+  matchDamageP1 = 0; matchDamageP2 = 0;
+  _origStartMatchP3();
+};
+
+const _origShowResultP3 = showResult;
+showResult = function(title, reward) {
+  if (players[0]) recordDamage(`P1 ${players[0].data.name}`, matchDamageP1);
+  if (players[1]) recordDamage(`P2 ${players[1].data.name}`, matchDamageP2);
+  _origShowResultP3(title, reward);
+};
+
+// 6. Vòng lặp điều khiển AI thông minh cho P2 khi bật "P2: MÁY (AI)"
+let aiThinkCd = 0;
+function updateP2AI() {
+  requestAnimationFrame(updateP2AI);
+  if (gameState !== 'playing' || !p2IsAI || !players[1] || players[1].hp <= 0) return;
+  const ai = players[1];
+  const target = (gameMode === 'coop' && boss && boss.hp > 0) ? boss : players[0];
+  if (!target || target.hp <= 0) return;
+
+  const dx = target.x - ai.x, dz = target.z - ai.z;
+  const dist = Math.hypot(dx, dz) || 1;
+  ai.angle = lerpAngle(ai.angle, Math.atan2(dx, dz), 0.16);
+
+  // Giữ khoảng cách & áp sát thông minh
+  if (dist > 4.6) {
+    ai.vx = THREE.MathUtils.lerp(ai.vx, (dx / dist) * 9.5, 0.15);
+    ai.vz = THREE.MathUtils.lerp(ai.vz, (dz / dist) * 9.5, 0.15);
+  } else if (dist < 2.4) {
+    ai.vx = THREE.MathUtils.lerp(ai.vx, -(dx / dist) * 5.0, 0.12);
+    ai.vz = THREE.MathUtils.lerp(ai.vz, -(dz / dist) * 5.0, 0.12);
+  }
+
+  aiThinkCd -= 0.016;
+  if (aiThinkCd <= 0 && dist < 7.2) {
+    aiThinkCd = 0.55 + Math.random() * 0.55;
+    if ((ai.rage || 0) >= 100 && !ai.awakened) {
+      activateAwakening(ai);
+    } else if (ai.cds[3] <= 0 && dist < 6.8 && Math.random() < 0.35) {
+      useSkill(ai, 3);
+    } else if (ai.cds[2] <= 0 && dist < 6.0 && Math.random() < 0.45) {
+      useSkill(ai, 2);
+    } else if (ai.cds[1] <= 0 && dist < 7.0 && Math.random() < 0.5) {
+      useSkill(ai, 1);
+    } else {
+      useSkill(ai, 0);
+    }
+  }
+}
+requestAnimationFrame(updateP2AI);
+      
 saveData();
 populateSelects();
 requestAnimationFrame(animate);
-</script>
+</>
 </body>
 </html>
