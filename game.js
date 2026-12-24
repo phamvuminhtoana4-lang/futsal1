@@ -161,7 +161,48 @@ const ASSETS = {
 const WORLD_W = 2400;
 const WORLD_H = 1350;
 const camera = { x: 0, y: 0 };
+// Bấm F3 để hiện/ẩn khung xanh vùng đi được (giúp căn chỉnh cực dễ)
+let debugWalkable = false;
+window.addEventListener('keydown', e => {
+    if (e.key === 'F3') { e.preventDefault(); debugWalkable = !debugWalkable; }
+});
 
+// Các khu vực ĐI ĐƯỢC trong Đại Hầm Ngục (tọa độ trên map 2400 x 1350)
+// Đấu trường trung tâm + các hành lang chính nối sang trái/phải/bắc/nam
+const DUNGEON_WALKABLE_ZONES = [
+    // Đấu trường tròn trung tâm
+    { type: 'circle', cx: 1200, cy: 675, r: 300 },
+    // Hành lang Bắc - Nam
+    { type: 'rect', x: 1080, y: 120, w: 240, h: 1120 },
+    // Hành lang Đông - Tây
+    { type: 'rect', x: 260, y: 560, w: 1880, h: 230 },
+    // Phòng bên trái (khu nước / phế tích)
+    { type: 'rect', x: 180, y: 240, w: 580, h: 860 },
+    // Phòng trên phải (tàn tích)
+    { type: 'rect', x: 1480, y: 160, w: 480, h: 360 },
+    // Phòng dưới phải (hầm mộ)
+    { type: 'rect', x: 1460, y: 840, w: 520, h: 340 },
+    // Hang pha lê mana bên phải
+    { type: 'rect', x: 1860, y: 260, w: 380, h: 860 }
+];
+
+function isPointWalkable(x, y) {
+    if (gameState !== 'DUNGEON') {
+        return x >= 60 && x <= WORLD_W - 60 && y >= 100 && y <= WORLD_H - 60;
+    }
+    return DUNGEON_WALKABLE_ZONES.some(z => {
+        if (z.type === 'circle') return Math.hypot(x - z.cx, y - z.cy) <= z.r;
+        return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+    });
+}
+
+// Di chuyển có kiểm tra tường: chặn xuyên tường & trượt dọc theo mép tường
+function moveWithCollision(ent, dx, dy) {
+    const nx = ent.x + dx;
+    const ny = ent.y + dy;
+    if (isPointWalkable(nx, ent.y)) ent.x = nx;
+    if (isPointWalkable(ent.x, ny)) ent.y = ny;
+}
 const keys = {};
 const justPressed = {};
 window.addEventListener('keydown', e => {
