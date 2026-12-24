@@ -1658,7 +1658,188 @@ function updateP2AI() {
   }
 }
 requestAnimationFrame(updateP2AI);
-      
+ // =========================================================================
+// NÂNG CẤP PHẦN 4: NHẠC NỀN BGM, SANJI (DIABLE JAMBE) & ACE (MERA MERA)
+// =========================================================================
+
+// 1. Thêm 2 nhân vật mới: SANJI & ACE vào danh sách Shop
+CHARS.sanji = {
+  id: 'sanji',
+  name: 'Sanji',
+  price: 1200,
+  maxHp: 135,
+  color: 0xf59e0b,
+  badge: '#d97706',
+  icon: '🔥',
+  skills: [
+    { key: 'F', key2: 'J', name: 'Collier Kick', cd: 0.38, dmg: 11 },
+    { key: 'G', key2: 'K', name: 'Sky Walk', cd: 2.8, dmg: 18 },
+    { key: 'H', key2: 'L', name: 'Mouton Shot', cd: 4.5, dmg: 25 },
+    { key: 'R', key2: 'I', name: 'Ifrit Jambe', cd: 9.0, dmg: 42, ultTitle: 'DIABLE / IFRIT JAMBE!' }
+  ]
+};
+
+CHARS.ace = {
+  id: 'ace',
+  name: 'Ace',
+  price: 2500,
+  maxHp: 140,
+  color: 0xea580c,
+  badge: '#c2410c',
+  icon: '☄️',
+  skills: [
+    { key: 'F', key2: 'J', name: 'Fire Fist', cd: 0.44, dmg: 12 },
+    { key: 'G', key2: 'K', name: 'Fire Gun', cd: 3.0, dmg: 19 },
+    { key: 'H', key2: 'L', name: 'Flame Pillar', cd: 4.8, dmg: 26 },
+    { key: 'R', key2: 'I', name: 'Dai Enkai: Entei', cd: 9.5, dmg: 44, ultTitle: 'DAI ENKAI: ENTEI!' }
+  ]
+};
+
+// 2. Tạo hình 3D riêng cho Sanji (tóc vàng, vest đen, chân lửa) & Ace (mũ cao bồi cam, vòng hạt đỏ, nắm đấm lửa)
+const _origCreateCharRigP4 = createCharacterRig;
+createCharacterRig = function(charId) {
+  if (charId !== 'sanji' && charId !== 'ace') return _origCreateCharRigP4(charId);
+
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2c29b, roughness: 0.7 });
+  const isSanji = charId === 'sanji';
+
+  const torso = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 1.15, 0.5),
+    isSanji ? new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 }) : skinMat
+  );
+  torso.position.y = 1.35; torso.castShadow = true; body.add(torso);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.66), skinMat);
+  head.position.y = 2.3; head.castShadow = true; body.add(head);
+
+  if (isSanji) {
+    // Tóc vàng đặc trưng + cà vạt xanh
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    hair.position.y = 2.62; body.add(hair);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+    tie.position.set(0, 1.4, 0.26); body.add(tie);
+  } else {
+    // Mũ cao bồi cam + vòng cổ hạt đỏ của Ace
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.25, 0.72), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+    hair.position.y = 2.58; body.add(hair);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+    brim.position.y = 2.68; body.add(brim);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+    top.position.y = 2.86; body.add(top);
+    const beads = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    beads.rotation.x = Math.PI / 2; beads.position.y = 1.92; body.add(beads);
+  }
+
+  const armMat = isSanji ? new THREE.MeshStandardMaterial({ color: 0x111827 }) : skinMat;
+  const leftArm = new THREE.Group(); leftArm.position.set(-0.64, 1.75, 0); body.add(leftArm);
+  const laMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.88, 0.3), armMat);
+  laMesh.position.y = -0.35; laMesh.castShadow = true; leftArm.add(laMesh);
+
+  const rightArm = new THREE.Group(); rightArm.position.set(0.64, 1.75, 0); body.add(rightArm);
+  const raMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.88, 0.3), armMat);
+  raMesh.position.y = -0.35; raMesh.castShadow = true; rightArm.add(raMesh);
+
+  const legMat = isSanji ? new THREE.MeshStandardMaterial({ color: 0x111827 }) : new THREE.MeshStandardMaterial({ color: 0x1f2937 });
+  const leftLeg = new THREE.Group(); leftLeg.position.set(-0.23, 0.82, 0); body.add(leftLeg);
+  const llMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.82, 0.34), legMat);
+  llMesh.position.y = -0.41; llMesh.castShadow = true; leftLeg.add(llMesh);
+
+  const rightLeg = new THREE.Group(); rightLeg.position.set(0.23, 0.82, 0); body.add(rightLeg);
+  const rlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.82, 0.34), legMat);
+  rlMesh.position.y = -0.41; rlMesh.castShadow = true; rightLeg.add(rlMesh);
+
+  // Hào quang lửa cho chân phải Sanji / nắm đấm phải Ace
+  const fireOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 12, 12),
+    new THREE.MeshBasicMaterial({ color: isSanji ? 0xff6b00 : 0xff3b00, transparent: true, opacity: 0.78 })
+  );
+  if (isSanji) {
+    fireOrb.position.set(0, -0.78, 0);
+    rightLeg.add(fireOrb);
+  } else {
+    fireOrb.position.set(0, -0.8, 0);
+    rightArm.add(fireOrb);
+  }
+
+  return { root, body, leftArm, rightArm, leftLeg, rightLeg };
+};
+
+// 3. Hiệu ứng chiêu thức riêng cho Sanji (chân lửa) & Ace (Hỏa Cầu Entei khổng lồ)
+const _origUseSkillP4 = useSkill;
+useSkill = function(attacker, slot) {
+  const fx = Math.sin(attacker.angle), fz = Math.cos(attacker.angle);
+  const hitX = attacker.x + fx * (slot === 3 ? 6.5 : 4.2);
+  const hitZ = attacker.z + fz * (slot === 3 ? 6.5 : 4.2);
+
+  if (attacker.charId === 'sanji' && attacker.cds[slot] <= 0 && gameState === 'playing') {
+    spawnGroundRing(hitX, hitZ, 0xff6b00, slot === 3 ? 9.0 : 4.5, 0.45);
+    if (slot === 1) { attacker.vy = 10; attacker.vx += fx * 18; attacker.vz += fz * 18; }
+    if (slot === 3) {
+      spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.2, 15, 0.55);
+      spawnDebris(hitX, hitZ, 0xfacc15, 14);
+    }
+  } else if (attacker.charId === 'ace' && attacker.cds[slot] <= 0 && gameState === 'playing') {
+    spawnGroundRing(hitX, hitZ, 0xff3b00, slot === 3 ? 11.0 : 5.0, 0.5);
+    if (slot === 2) spawnEnergyPillar(hitX, hitZ, 0xff5500, 2.6, 18, 0.55);
+    if (slot === 3) {
+      // Mặt trời lửa Entei khổng lồ rơi từ trên cao
+      const sun = new THREE.Mesh(
+        new THREE.SphereGeometry(3.8, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xff4500, transparent: true, opacity: 0.92 })
+      );
+      sun.position.set(hitX, 8, hitZ);
+      battleGroup.add(sun);
+      vfxList.push({
+        mesh: sun, life: 0.75, maxLife: 0.75,
+        update(t) {
+          sun.position.y = 8 - t * 6.5;
+          sun.scale.setScalar(1 + t * 0.65);
+          sun.material.opacity = 1 - t * 0.6;
+        }
+      });
+      spawnEnergyPillar(hitX, hitZ, 0xf97316, 3.2, 20, 0.65);
+    }
+  }
+
+  _origUseSkillP4(attacker, slot);
+};
+
+// 4. Hệ thống Nhạc nền chiến đấu (BGM) tổng hợp bằng Web Audio API + Nút Bật/Tắt
+let bgmEnabled = false;
+let bgmInterval = null;
+const bgmNotes = [220, 220, 261.63, 293.66, 329.63, 293.66, 261.63, 196, 220, 220, 329.63, 392, 440, 392, 329.63, 293.66];
+let bgmStep = 0;
+
+function toggleBgm() {
+  ensureAudio();
+  bgmEnabled = !bgmEnabled;
+  bgmBtn.textContent = bgmEnabled ? '🔊 BGM: ON' : '🔇 BGM: OFF';
+  if (bgmEnabled) {
+    bgmInterval = setInterval(() => {
+      if (!bgmEnabled) return;
+      const freq = bgmNotes[bgmStep % bgmNotes.length];
+      bgmStep++;
+      playSfx(freq, 0.16, gameState === 'playing' ? 'sawtooth' : 'triangle', 0.035);
+      if (bgmStep % 2 === 0) playSfx(freq / 2, 0.22, 'square', 0.03);
+    }, 210);
+  } else {
+    clearInterval(bgmInterval);
+  }
+}
+
+const bgmBtn = document.createElement('button');
+bgmBtn.className = 'btn';
+bgmBtn.textContent = '🔇 BGM: OFF';
+bgmBtn.style.cssText = 'position:fixed; top:14px; right:18px; z-index:12; font-size:12px; padding:6px 12px;';
+bgmBtn.onclick = toggleBgm;
+document.body.appendChild(bgmBtn);
+
+// Cập nhật lại Shop & danh sách chọn để hiện ngay Shanks, Sanji, Ace
+if (typeof populateSelects === 'function') populateSelects();     
 saveData();
 populateSelects();
 requestAnimationFrame(animate);
