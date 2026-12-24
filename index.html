@@ -919,7 +919,58 @@ function useSkill(attacker, slot) {
     vfxList.push({ mesh: dome, life: 0.45, maxLife: 0.45, update(t) { dome.scale.setScalar(1 + t * 0.4); dome.material.opacity = (1 - t) * 0.8; } });
     if (slot === 1) { attacker.x += fx * 6.5; attacker.z += fz * 6.5; spawnGroundRing(attacker.x, attacker.z, 0x0ea5e9, 4.5, 0.35); }
     if (slot === 2) spawnLightningBolt(hitX, hitZ, 0x38bdf8, 0.45);
-    if (slot === 3) { spawnEnergyPillar(hitX, hitZ, 0x0ea5e9, 2.8, 22, 0.65); spawnLightningBolt(hitX, hitZ, 0xe0f2fe, 0.55); spawnGroundRing(hitX, hitZ, 0x38bdf8, 12.0, 0.65); }
+    if (slot === 3) {
+      const target = getTargetsFor(attacker)[0];
+      const tx = target ? target.x : hitX;
+      const tz = target ? target.z : hitZ;
+      const dashes = 6;
+      for (let i = 0; i < dashes; i++) {
+        setTimeout(() => {
+          if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+          const side = i % 2 === 0 ? 1 : -1;
+          const ang = (i * 1.15) + Math.PI * 0.25;
+          const dist = 4.2;
+          attacker.x = tx + Math.cos(ang) * dist * side;
+          attacker.z = tz + Math.sin(ang) * dist * side;
+          attacker.y = 0.6 + (i % 2) * 0.9;
+          attacker.angle = Math.atan2(tx - attacker.x, tz - attacker.z);
+          attacker.animState = 'pistol'; attacker.animTimer = 0.22;
+          spawnSlashArc(attacker, i % 2 === 0 ? 0x38bdf8 : 0xe0f2fe, 5.2, 0.28, (i - 2) * 0.35);
+          spawnLightningBolt(tx + (Math.random()-0.5)*2, tz + (Math.random()-0.5)*2, 0x38bdf8, 0.25);
+          spawnGroundRing(attacker.x, attacker.z, 0x0ea5e9, 3.2, 0.22, 0.3);
+          playSfx(520 + i * 70, 0.08, 'sawtooth', 0.09);
+        }, i * 190);
+      }
+      // Nhát cuối: bay vọt lên cao trên đầu đối thủ
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        attacker.x = tx;
+        attacker.z = tz + 0.4;
+        attacker.y = 11.5;
+        attacker.vy = 0;
+        attacker.angle = Math.atan2(tx - attacker.x, tz - attacker.z);
+        attacker.animState = 'rocket'; attacker.animTimer = 0.45;
+        spawnGroundRing(tx, tz, 0x38bdf8, 9.0, 0.45, 0.25);
+        playSfx(740, 0.18, 'sine', 0.11);
+      }, dashes * 190 + 140);
+      // Đâm thẳng từ trên xuống xuyên qua đối thủ (Puncture Wille!)
+      setTimeout(() => {
+        if (!attacker || attacker.hp <= 0 || gameState !== 'playing') return;
+        attacker.x = tx;
+        attacker.z = tz;
+        attacker.y = 0;
+        attacker.vy = -12;
+        attacker.animState = 'elephant'; attacker.animTimer = 0.7;
+        spawnEnergyPillar(tx, tz, 0x0ea5e9, 3.6, 28, 1.1);
+        spawnEnergyPillar(tx, tz, 0xe0f2fe, 1.8, 30, 0.9);
+        spawnGroundRing(tx, tz, 0x38bdf8, 15.0, 0.85, 0.32);
+        spawnGroundRing(tx, tz, 0xffffff, 11.5, 0.7, 0.22);
+        for (let k = 0; k < 5; k++) spawnLightningBolt(tx + (Math.random()-0.5)*5, tz + (Math.random()-0.5)*5, 0x7dd3fc, 0.55);
+        spawnDebris(tx, tz, 0x38bdf8, 28);
+        shakeAmt = 1.6;
+        playSfx(95, 0.45, 'sawtooth', 0.16);
+      }, dashes * 190 + 580);
+    }
   } else if (attacker.charId === 'doflamingo') {
     attacker.animState = 'pistol'; attacker.animTimer = 0.34; spawnSlashArc(attacker, 0xec4899, slot === 3 ? 7.5 : 4.5, 0.35, slot * 0.3);
     if (slot === 1) spawnEnergyPillar(hitX, hitZ, 0xff5500, 1.8, 14, 0.4);
