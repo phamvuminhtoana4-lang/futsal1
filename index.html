@@ -3,2156 +3,1389 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SOLO LEVELING: SONG HÙNG HẦM NGỤC</title>
+  <title>SOLO LEVELING — Phòng Thử Nghiệm 14 Địa Điểm &amp; Game Thế Giới Mở</title>
   <style>
-    /* =========================================================
-       1. GIAO DIỆN TOÀN MÀN HÌNH & PHONG CÁCH [HỆ THỐNG]
-       ========================================================= */
     :root {
-      --sys-blue: #38bdf8;
-      --sys-deep: #0b1628;
-      --sys-border: #7dd3fc;
-      --sys-glow: rgba(56, 189, 248, 0.55);
-      --p1-col: #38bdf8;
-      --p1-dark: #1d4ed8;
-      --p2-col: #fbbf24;
-      --p2-dark: #b45309;
-      --shadow-col: #a855f7;
-      --danger: #f43f5e;
-      --ok: #34d399;
+      --bg: #040814;
+      --bg2: #081024;
+      --panel: rgba(8, 16, 36, 0.90);
+      --panel-strong: rgba(5, 11, 24, 0.96);
+      --border: rgba(56, 189, 248, 0.32);
+      --border-strong: rgba(56, 189, 248, 0.65);
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --gold: #facc15;
+      --text: #eef6ff;
+      --muted: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: #070d19;
-      color: #f0f9ff;
-      font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI', Consolas, monospace;
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
-    #gameCanvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
+    /* ================= SCROLLBAR ================= */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(4, 8, 20, 0.7); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
 
-    /* Thanh điều khiển chính giữa trên cùng */
-    .top-bar {
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      background: rgba(7, 16, 33, 0.9);
-      border: 2px solid var(--sys-border);
-      box-shadow: 0 0 0 2px #0a2540, 0 0 18px var(--sys-glow);
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
+    /* ================= SYSTEM BUTTONS & PILLS ================= */
     .sys-btn {
       appearance: none;
-      border: 1.5px solid #93c5fd;
-      background: linear-gradient(180deg, #163159 0%, #0d1f3c 100%);
-      color: #e0f2fe;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      padding: 6px 11px;
-      border-radius: 4px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(180deg, rgba(16, 32, 64, 0.95), rgba(8, 16, 36, 0.95));
+      color: var(--text);
+      font-family: inherit; font-weight: 700; font-size: 12px;
+      padding: 6px 11px; border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      transition: all 0.14s ease;
     }
-
-    .sys-btn:hover {
-      filter: brightness(1.2);
-      transform: translateY(-1px);
-      box-shadow: 0 0 10px rgba(125, 211, 252, 0.5);
+    .sys-btn:hover { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); transform: translateY(-1px); }
+    .sys-btn:active { transform: translateY(0); }
+    .sys-btn.active {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.95), rgba(7, 89, 133, 0.95));
+      border-color: #7dd3fc; box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
     }
+    .sys-btn.purple { border-color: rgba(168, 85, 247, 0.6); background: linear-gradient(180deg, rgba(88, 28, 135, 0.9), rgba(59, 7, 100, 0.95)); }
+    .sys-btn.purple:hover { border-color: #d8b4fe; box-shadow: 0 0 14px rgba(168, 85, 247, 0.45); }
+    .sys-btn.emerald { border-color: rgba(16, 185, 129, 0.6); background: linear-gradient(180deg, rgba(6, 95, 70, 0.92), rgba(6, 78, 59, 0.96)); }
+    .sys-btn.amber { border-color: rgba(245, 158, 11, 0.65); background: linear-gradient(180deg, rgba(146, 64, 14, 0.92), rgba(120, 53, 15, 0.96)); }
+    .sys-btn.rose { border-color: rgba(244, 63, 94, 0.65); background: linear-gradient(180deg, rgba(159, 18, 57, 0.92), rgba(136, 19, 55, 0.96)); }
+    .sys-btn.sm { font-size: 11px; padding: 4px 8px; }
 
-    .sys-btn:active { transform: translateY(1px); }
-
-    .sys-btn.pvp-btn {
-      background: linear-gradient(180deg, #be123c 0%, #881337 100%);
-      border-color: #fda4af;
-      color: #fff1f2;
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 6px; border-radius: 4px;
+      font-family: var(--mono); font-size: 10px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.16); white-space: nowrap;
     }
+    .b-hub { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
+    .b-s { background: rgba(244, 63, 94, 0.2); color: #fda4af; border-color: rgba(244, 63, 94, 0.55); }
+    .b-nat { background: rgba(250, 204, 21, 0.18); color: #fde047; border-color: rgba(250, 204, 21, 0.55); }
+    .b-ex { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.6); }
+    .b-ec { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+    .b-surv { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.55); }
+    .b-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.6); }
+    .b-wait { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+    .b-warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(245, 158, 11, 0.6); }
+    .b-err { background: rgba(244, 63, 94, 0.25); color: #fecdd3; border-color: rgba(244, 63, 94, 0.7); }
 
-    .sys-btn.coop-btn {
-      background: linear-gradient(180deg, #0284c7 0%, #075985 100%);
-      border-color: #bae6fd;
-      color: #f0f9ff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    /* ================= TOPBAR ================= */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 50;
+      background: linear-gradient(180deg, rgba(6, 13, 30, 0.98), rgba(4, 8, 20, 0.94));
+      border-bottom: 1.5px solid var(--border-strong);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.14);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 10px; backdrop-filter: blur(8px);
     }
-
-    .sys-btn.active-toggle {
-      background: linear-gradient(180deg, #059669 0%, #065f46 100%);
-      border-color: #6ee7b7;
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 6px;
+      border: 1.5px solid var(--cyan);
+      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.4), rgba(168, 85, 247, 0.25));
+      display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
     }
-
-    .top-pill {
-      padding: 4px 9px;
-      background: rgba(2, 6, 23, 0.8);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #e0f2fe;
-    }
-
-    /* Banner nhiệm vụ / tầng ngắn gọn dưới top bar */
-    .quest-banner {
-      position: fixed;
-      top: 56px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 35;
-      padding: 4px 12px;
-      background: rgba(7, 16, 33, 0.84);
-      border: 1px solid rgba(125, 211, 252, 0.5);
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #bae6fd;
-      pointer-events: none;
-      text-shadow: 0 1px 2px #000;
+    .brand-title {
+      font-weight: 900; font-size: 13px; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #7dd3fc, #ffffff, #d8b4fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       white-space: nowrap;
     }
+    .brand-sub { font-family: var(--mono); font-size: 9px; color: var(--cyan); letter-spacing: 1.1px; opacity: 0.85; }
+    .nav-modes { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .top-right { display: flex; align-items: center; gap: 6px; }
 
-    /* Popup thông báo [HỆ THỐNG] */
-    .system-toast {
-      position: fixed;
-      bottom: 48px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      z-index: 42;
-      min-width: 300px;
-      max-width: 560px;
-      padding: 10px 16px;
-      background: rgba(7, 18, 38, 0.94);
-      border: 2px solid #7dd3fc;
-      box-shadow: 0 0 0 2px #0c2c52, 0 0 22px rgba(56, 189, 248, 0.55);
-      border-radius: 6px;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+    /* ================= VIEWS ================= */
+    .mode-view {
+      position: fixed; top: 48px; left: 0; right: 0; bottom: 0;
+      display: none; overflow: hidden;
+    }
+    .mode-view.active { display: flex; }
+
+    /* ================= MODE 1: TESTBENCH ================= */
+    #view-test { flex-direction: row; background: #03060f; }
+
+    .tb-sidebar {
+      width: 286px; min-width: 250px; height: 100%;
+      background: var(--panel-strong);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .tb-side-head {
+      padding: 10px; border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .prog-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .prog-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #bae6fd; font-family: var(--mono); }
+    .prog-bar { height: 7px; border-radius: 99px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.3); overflow: hidden; }
+    .prog-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.25s ease; }
+
+    .search-box {
+      width: 100%; padding: 6px 9px; border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(4, 8, 20, 0.95);
+      color: var(--text); font-size: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(56, 189, 248, 0.25); }
+    .filter-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    .ftab {
+      font-size: 10px; font-weight: 700; padding: 4px 6px; border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.7);
+      color: var(--muted); cursor: pointer; text-align: center;
+    }
+    .ftab.active { border-color: var(--cyan); color: #e0f2fe; background: rgba(14, 116, 144, 0.45); }
+
+    .loc-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .loc-card {
+      padding: 8px 9px; border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(12, 22, 44, 0.75);
+      cursor: pointer; transition: all 0.12s ease;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .loc-card:hover { border-color: rgba(56, 189, 248, 0.65); background: rgba(16, 32, 64, 0.9); }
+    .loc-card.selected {
+      border-color: var(--cyan);
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.4), rgba(30, 27, 75, 0.45));
+      box-shadow: inset 3px 0 0 var(--cyan), 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+    .lc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .lc-name { font-size: 12px; font-weight: 800; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lc-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+    .tb-main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; position: relative; }
+    .tb-canvas-wrap { flex: 1; position: relative; overflow: hidden; background: #02050c; }
+    #testCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    #testCanvas:active { cursor: grabbing; }
+
+    /* Floating viewport toolbar */
+    .vp-toolbar {
+      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 15;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; flex-wrap: wrap;
+    }
+    .vp-cluster {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      padding: 4px 6px; border-radius: 8px;
+      background: rgba(5, 11, 24, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .vp-hint {
+      position: absolute; bottom: 10px; left: 10px; z-index: 12; pointer-events: none;
+      padding: 5px 10px; border-radius: 6px;
+      background: rgba(5, 11, 24, 0.82); border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 11px; color: #cbd5e1; font-family: var(--mono);
+    }
+    .vp-tooltip {
+      position: absolute; z-index: 18; pointer-events: none;
+      padding: 6px 10px; border-radius: 6px;
+      background: rgba(4, 9, 22, 0.94); border: 1px solid var(--cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      font-size: 11px; display: none; max-width: 240px;
+    }
+    .vp-tooltip b { color: #7dd3fc; display: block; margin-bottom: 2px; }
+
+    /* Bottom Inspector Panel */
+    .tb-inspector {
+      height: 176px; min-height: 158px;
+      background: var(--panel-strong);
+      border-top: 1.5px solid var(--border-strong);
+      padding: 10px 14px;
+      display: grid; grid-template-columns: 1.45fr 1fr 1.1fr; gap: 14px;
+      overflow-y: auto;
+    }
+    .ins-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ins-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--cyan);
+      letter-spacing: 0.7px; text-transform: uppercase;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding-bottom: 3px;
+    }
+    .ins-title { font-size: 15px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ins-desc { font-size: 11.5px; color: #cbd5e1; line-height: 1.42; }
+    .ins-kv { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10.5px; font-family: var(--mono); color: #94a3b8; }
+    .ins-kv span b { color: #e2e8f0; }
+
+    .diag-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .diag-chip {
+      padding: 4px 7px; border-radius: 5px; font-size: 10.5px; font-family: var(--mono); font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .ins-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    /* ================= MODE 2: WORLD ATLAS ================= */
+    #view-map {
+      position: fixed; background: radial-gradient(circle at 50% 45%, #0b1838 0%, #040814 75%);
+      flex-direction: column;
+    }
+    #atlasCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .atlas-hud {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 15;
+      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px;
+    }
+    .atlas-card {
+      pointer-events: auto;
+      background: var(--panel); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 10px 12px; max-width: 340px;
+      backdrop-filter: blur(8px); box-shadow: 0 8px 28px rgba(0,0,0,0.6);
     }
 
-    .system-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    /* ================= MODE 3 & 4: CO-OP & PVP ================= */
+    #view-game { flex-direction: column; background: #02050c; }
+    .game-subbar {
+      height: 38px; padding: 0 10px;
+      background: rgba(6, 12, 26, 0.96);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .game-stage { flex: 1; position: relative; overflow: hidden; }
+    #gameCanvas { display: block; width: 100%; height: 100%; }
+
+    .p-hud {
+      position: absolute; top: 10px; z-index: 14; pointer-events: none;
+      width: 245px; max-width: calc(46% - 16px);
+      background: rgba(5, 11, 24, 0.85); border: 1.5px solid var(--cyan);
+      border-radius: 8px; padding: 7px 9px; backdrop-filter: blur(4px);
+    }
+    .p-hud.p1 { left: 10px; }
+    .p-hud.p2 { right: 10px; border-color: var(--amber); }
+    .p-hud-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+    .gbar { height: 8px; border-radius: 4px; background: #0f172a; overflow: hidden; margin-bottom: 3px; position: relative; border: 1px solid rgba(255,255,255,0.1); }
+    .gbar.mp { height: 5px; }
+    .gbar > i { display: block; height: 100%; transition: width 0.08s linear; }
+    .gbar.hp > i { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .gbar.mp > i { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .gbar span { position: absolute; inset: 0; font-size: 8px; line-height: 7px; font-family: var(--mono); text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
+
+    .p-keys {
+      position: absolute; bottom: 8px; z-index: 14; pointer-events: none;
+      background: rgba(5, 11, 24, 0.8); border: 1px solid rgba(148,163,184,0.3);
+      border-radius: 6px; padding: 4px 8px; font-size: 10px; font-family: var(--mono); color: #dbeafe;
+    }
+    .p-keys.p1 { left: 10px; border-left: 3px solid var(--cyan); }
+    .p-keys.p2 { right: 10px; border-left: 3px solid var(--amber); }
+    .p-keys kbd { background: #1e293b; border: 1px solid #64748b; border-radius: 3px; padding: 0 4px; color: #fff; }
+
+    .pvp-center-score {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 16;
+      padding: 5px 16px; border-radius: 99px;
+      background: rgba(5, 11, 24, 0.92); border: 1.5px solid var(--rose);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+      font-family: var(--mono); font-weight: 900; font-size: 14px; color: #fff;
+      display: none; align-items: center; gap: 10px;
+    }
+    .pvp-center-score.show { display: inline-flex; }
+
+    .pvp-banner {
+      position: absolute; inset: 0; z-index: 20; display: none;
+      align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+      background: rgba(4, 8, 20, 0.6); backdrop-filter: blur(4px);
+    }
+    .pvp-banner.show { display: flex; }
+
+    /* ================= MODALS ================= */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2, 5, 12, 0.8); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 960px; max-height: 88vh;
+      background: linear-gradient(180deg, rgba(9, 17, 38, 0.99), rgba(4, 8, 20, 0.99));
+      border: 1.5px solid var(--cyan); border-radius: 10px;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 10px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .modal-title { font-size: 14px; font-weight: 900; color: #7dd3fc; }
+    .modal-body { flex: 1; overflow-y: auto; padding: 12px 14px; }
+    .code-pre {
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
+      color: #dbeafe; background: #030712; padding: 12px; border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.25); overflow-x: auto; white-space: pre;
+      user-select: text; -webkit-user-select: text;
+    }
+    table.bench-table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-family: var(--mono); }
+    table.bench-table th, table.bench-table td {
+      padding: 7px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: left;
+    }
+    table.bench-table th { color: #7dd3fc; background: rgba(14, 116, 144, 0.18); position: sticky; top: 0; }
+    table.bench-table tr:hover td { background: rgba(56, 189, 248, 0.08); }
+
+    .sys-toast {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 120; padding: 7px 16px; border-radius: 7px;
+      background: rgba(5, 11, 24, 0.96); border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
+      font-size: 12px; font-weight: 800; color: #e0f2fe;
+      opacity: 0; pointer-events: none; transition: all 0.22s ease;
+    }
+    .sys-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    select.sys-select {
+      background: #060d20; color: var(--text); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; outline: none;
     }
 
-    .system-toast .sys-tag {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      color: #38bdf8;
-      margin-bottom: 2px;
-    }
-
-    .system-toast .sys-msg {
-      font-size: 13px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    /* Chú thích phím gọn ở góc dưới */
-    .controls-bar {
-      position: fixed;
-      bottom: 10px;
-      z-index: 30;
-      background: rgba(7, 16, 33, 0.82);
-      border: 1px solid rgba(125, 211, 252, 0.38);
-      border-radius: 5px;
-      padding: 4px 10px;
-      font-size: 11px;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .controls-bar.p1 { left: 12px; border-left: 3px solid var(--p1-col); }
-    .controls-bar.p2 { right: 12px; border-right: 3px solid var(--p2-col); }
-
-    kbd {
-      display: inline-block;
-      background: #0f2547;
-      border: 1px solid #7dd3fc;
-      border-bottom-width: 2px;
-      border-radius: 3px;
-      padding: 1px 5px;
-      font-size: 10px;
-      font-weight: 900;
-      color: #f8fafc;
-    }
-
-    /* Lớp phủ Menu / Pause / Kết quả */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, rgba(12, 28, 56, 0.72), rgba(3, 8, 20, 0.92));
-      backdrop-filter: blur(4px);
-      padding: 16px;
-    }
-    .overlay.hidden { display: none; }
-
-    .sys-modal {
-      width: 100%;
-      max-width: 740px;
-      background: linear-gradient(180deg, rgba(10, 23, 46, 0.96) 0%, rgba(6, 13, 28, 0.97) 100%);
-      border: 2px solid #7dd3fc;
-      box-shadow: 0 0 0 3px #0c2952, 0 0 40px rgba(56, 189, 248, 0.35);
-      border-radius: 8px;
-      padding: 24px 26px;
-      text-align: center;
-    }
-
-    .sys-header {
-      display: inline-block;
-      padding: 3px 14px;
-      border: 1px solid #7dd3fc;
-      background: rgba(14, 116, 144, 0.25);
-      color: #7dd3fc;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      margin-bottom: 10px;
-    }
-
-    .title-main {
-      font-size: clamp(24px, 4vw, 38px);
-      font-weight: 900;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, #7dd3fc, #f8fafc, #fbbf24);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-      text-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
-    }
-
-    .title-sub {
-      color: #94a3b8;
-      font-size: 13px;
-      margin-bottom: 18px;
-      line-height: 1.5;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 20px;
-      text-align: left;
-    }
-
-    .hero-card {
-      background: rgba(15, 29, 54, 0.85);
-      border: 1.5px solid rgba(125, 211, 252, 0.4);
-      border-radius: 6px;
-      padding: 12px 14px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-    .hero-card.p1 { border-left: 4px solid var(--p1-col); }
-    .hero-card.p2 { border-left: 4px solid var(--p2-col); }
-
-    .hero-preview {
-      width: 64px;
-      height: 64px;
-      flex-shrink: 0;
-      background: rgba(4, 10, 22, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 6px;
-      image-rendering: pixelated;
-    }
-
-    .hero-info h3 {
-      font-size: 14px;
-      font-weight: 900;
-      margin-bottom: 4px;
-    }
-    .hero-card.p1 h3 { color: #7dd3fc; }
-    .hero-card.p2 h3 { color: #fcd34d; }
-
-    .hero-info p {
-      font-size: 11px;
-      color: #cbd5e1;
-      line-height: 1.65;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .btn-lg {
-      font-size: 14px;
-      padding: 11px 22px;
-    }
-
-    @media (max-width: 720px) {
-      .cards-grid { grid-template-columns: 1fr; }
-      .controls-bar { display: none; }
-      .top-bar { flex-wrap: wrap; max-width: 96vw; justify-content: center; }
+    @media (max-width: 1080px) {
+      .tb-sidebar { width: 230px; min-width: 210px; }
+      .tb-inspector { grid-template-columns: 1fr 1fr; height: auto; max-height: 210px; }
+      .brand-sub { display: none; }
     }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas"></canvas>
 
-  <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
-  <div class="top-bar" id="topBar">
-    <span class="top-pill" id="floorPill">TẦNG 1</span>
-    <button class="sys-btn pvp-btn" id="btnToggleMode" title="Phím tắt: P">⚔️ PVP (GỘP MÀN)</button>
-    <button class="sys-btn active-toggle" id="btnBalance" style="display:none;" title="Cân bằng chỉ số 2 bên trong PvP">⚖️ Cân Bằng: BẬT</button>
-    <span class="top-pill" id="pvpScorePill" style="display:none;">P1 0 - 0 P2</span>
-    <button class="sys-btn" id="btnSound" title="Bật/Tắt âm thanh">🔊</button>
-    <button class="sys-btn" id="btnPause" title="Tạm dừng (Esc)">⏸️</button>
-    <button class="sys-btn" id="btnRestart" title="Chơi lại từ đầu">🔄</button>
-  </div>
-
-  <!-- BANNER NHIỆM VỤ -->
-  <div class="quest-banner" id="questBanner">[HỆ THỐNG] Phá Tinh Thể Mana & Hạ Boss Chỉ Huy Đỏ Igris ở Đền Đá Đông Bắc!</div>
-
-  <!-- THÔNG BÁO POPUP [HỆ THỐNG] -->
-  <div class="system-toast" id="systemToast">
-    <div class="sys-tag">[HỆ THỐNG]</div>
-    <div class="sys-msg" id="systemToastMsg">Chào mừng Thợ Săn!</div>
-  </div>
-
-  <!-- CHÚ THÍCH PHÍM GỌN -->
-  <div class="controls-bar p1">
-    <strong style="color:#7dd3fc">P1</strong>
-    <span><kbd>WASD</kbd> Đi</span>
-    <span><kbd>F</kbd> Chém</span>
-    <span><kbd>G</kbd> Lướt</span>
-    <span><kbd>E</kbd> Trỗi Dậy</span>
-  </div>
-  <div class="controls-bar p2">
-    <strong style="color:#fcd34d">P2</strong>
-    <span><kbd>↑↓←→</kbd> Đi</span>
-    <span><kbd>J</kbd> Chém</span>
-    <span><kbd>K</kbd> Lướt</span>
-    <span><kbd>L</kbd> Kiếm Vũ</span>
-  </div>
-
-  <!-- MÀN HÌNH ĐĂNG NHẬP HỆ THỐNG -->
-  <div class="overlay" id="menuOverlay">
-    <div class="sys-modal">
-      <div class="sys-header">[HỆ THỐNG] ĐĂNG NHẬP THỢ SĂN</div>
-      <div class="title-main">SOLO LEVELING: SONG HÙNG HẦM NGỤC</div>
-      <div class="title-sub">
-        Game hành động phiêu lưu Pixel-Art 16-bit 2 người chơi trên 1 PC.<br/>
-        <strong>Co-op</strong> chia đôi màn hình khám phá Hầm Ngục &bull; Bấm <strong>⚔️ PVP</strong> (hoặc phím <kbd>P</kbd>) gộp màn so tài tại Đền Đá Cartenon!
+  <!-- ================= TOP BAR ================= -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">[S]</div>
+      <div>
+        <div class="brand-title">SOLO LEVELING — 14 ĐỊA ĐIỂM</div>
+        <div class="brand-sub">PHÒNG THỬ NGHIỆM &amp; THẾ GIỚI MỞ</div>
       </div>
-      <div class="cards-grid">
-        <div class="hero-card p1">
-          <canvas class="hero-preview" id="previewP1" width="16" height="16"></canvas>
-          <div class="hero-info">
-            <h3>P1 — Thợ Săn Bóng Tối</h3>
-            <p>
-              Di chuyển: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br/>
-              Song Dao: <kbd>F</kbd> &bull; Lướt Bóng: <kbd>G</kbd><br/>
-              Đặc biệt: <kbd>E</kbd> <strong>Trỗi Dậy (ARISE)</strong>
-            </p>
+    </div>
+
+    <nav class="nav-modes">
+      <button class="sys-btn active" id="navTest">🧪 Phòng Thử Nghiệm</button>
+      <button class="sys-btn" id="navMap">🗺️ Bản Đồ Thế Giới</button>
+      <button class="sys-btn" id="navCoop">🎮 Vào Game Co-op</button>
+      <button class="sys-btn rose" id="navPvp">⚔️ PvP (Gộp Màn)</button>
+    </nav>
+
+    <div class="top-right">
+      <span class="badge b-ok" id="topApproved">✓ 0/14</span>
+      <button class="sys-btn sm" id="btnSound" title="Âm thanh tổng hợp">🔊</button>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: TESTBENCH ================= -->
+  <section class="mode-view active" id="view-test">
+    <aside class="tb-sidebar">
+      <div class="tb-side-head">
+        <div class="prog-wrap">
+          <div class="prog-top">
+            <span>TIẾN ĐỘ DUYỆT</span>
+            <span id="progText">0 / 14</span>
           </div>
+          <div class="prog-bar"><i id="progFill"></i></div>
         </div>
-        <div class="hero-card p2">
-          <canvas class="hero-preview" id="previewP2" width="16" height="16"></canvas>
-          <div class="hero-info">
-            <h3>P2 — Nữ Kiếm Sư Ánh Sáng</h3>
-            <p>
-              Di chuyển: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><br/>
-              Kiếm Quang: <kbd>J</kbd>/<kbd>Num1</kbd> &bull; Lướt: <kbd>K</kbd>/<kbd>Num2</kbd><br/>
-              Đặc biệt: <kbd>L</kbd>/<kbd>Num3</kbd> <strong>Kiếm Vũ Quang Minh</strong>
-            </p>
-          </div>
+        <input class="search-box" id="locSearch" placeholder="Tìm địa điểm (Seoul, Jeju, Demon...)" />
+        <div class="filter-tabs" id="filterTabs">
+          <button class="ftab active" data-filter="all">Tất cả (14)</button>
+          <button class="ftab" data-filter="openworld">Thế giới mở (5)</button>
+          <button class="ftab" data-filter="dungeon">Dungeon (6)</button>
+          <button class="ftab" data-filter="multiverse">Đa chiều (3)</button>
         </div>
       </div>
-      <div class="modal-actions">
-        <button class="sys-btn coop-btn btn-lg" id="btnStartCoop">🗺️ BẮT ĐẦU CO-OP</button>
-        <button class="sys-btn pvp-btn btn-lg" id="btnStartPvp">⚔️ VÀO ĐẤU PVP</button>
+      <div class="loc-list" id="locList"></div>
+    </aside>
+
+    <main class="tb-main">
+      <div class="tb-canvas-wrap" id="testCanvasWrap">
+        <canvas id="testCanvas"></canvas>
+
+        <div class="vp-toolbar">
+          <div class="vp-cluster">
+            <button class="sys-btn sm active" data-light="day">☀ Sáng</button>
+            <button class="sys-btn sm" data-light="dusk">🌅 Hoàng Hôn</button>
+            <button class="sys-btn sm" data-light="night">🌙 Đêm</button>
+          </div>
+          <div class="vp-cluster">
+            <button class="sys-btn sm" id="btnZoomOut">−</button>
+            <span class="badge b-hub" id="zoomLabel">100%</span>
+            <button class="sys-btn sm" id="btnZoomIn">+</button>
+          </div>
+          <div class="vp-cluster">
+            <button class="sys-btn sm" id="btnToggleDebug">👁 Va chạm &amp; Lưới</button>
+            <button class="sys-btn sm" id="btnToggleTour">🎥 Tự động quay</button>
+            <button class="sys-btn sm active" id="btnToggleWeather">🌦 Thời tiết</button>
+          </div>
+        </div>
+
+        <div class="vp-hint" id="testHint">
+          WASD/↑↓←→: Di chuyển thợ săn test · Kéo chuột: Xoay camera · Hover/Click công trình: Xem Landmark
+        </div>
+        <div class="vp-tooltip" id="vpTooltip"></div>
+      </div>
+
+      <div class="tb-inspector">
+        <div class="ins-box">
+          <div class="ins-head">
+            <span>[HỆ THỐNG] THÔNG TIN ĐỊA ĐIỂM</span>
+            <span id="insGroupTag" class="badge b-hub">openworld</span>
+          </div>
+          <div class="ins-title">
+            <span id="insName">Seoul</span>
+            <span class="badge b-hub" id="insRank">HUB</span>
+            <span class="badge b-wait" id="insApproveBadge">Chờ test</span>
+          </div>
+          <div class="ins-desc" id="insDesc">...</div>
+          <div class="ins-kv">
+            <span>Sự kiện: <b id="insArc">-</b></span>
+            <span>NPC/Boss: <b id="insBoss">-</b></span>
+            <span>Landmark: <b id="insLmCount">0</b></span>
+            <span>Kích thước: <b>1280×960 (32px)</b></span>
+          </div>
+        </div>
+
+        <div class="ins-box">
+          <div class="ins-head">
+            <span>KIỂM TRA TỰ ĐỘNG (DIAGNOSTICS)</span>
+            <span id="insFps" style="color:#6ee7b7;">60 FPS</span>
+          </div>
+          <div class="diag-grid" id="diagGrid"></div>
+          <div style="font-size:10px;color:#94a3b8;font-family:var(--mono);margin-top:auto;" id="diagDetail">
+            Chờ chạy kiểm tra...
+          </div>
+        </div>
+
+        <div class="ins-box">
+          <div class="ins-head"><span>HÀNH ĐỘNG TÍCH HỢP</span></div>
+          <div class="ins-actions">
+            <button class="sys-btn emerald sm" id="btnApprove">✓ Duyệt Đưa Vào Game</button>
+            <button class="sys-btn sm" id="btnViewCode">&lt;/&gt; Xem Code Module</button>
+            <button class="sys-btn amber sm" id="btnBenchAll">⚡ Test Nhanh 14 Địa Điểm</button>
+            <button class="sys-btn purple sm" id="btnTestCoopHere">🎮 Test Chơi Co-op Ở Đây</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ================= VIEW 2: WORLD ATLAS ================= -->
+  <section class="mode-view" id="view-map">
+    <canvas id="atlasCanvas"></canvas>
+    <div class="atlas-hud">
+      <div class="atlas-card">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--cyan);font-weight:800;margin-bottom:4px;">[BẢN ĐỒ THẾ GIỚI] 14 ĐỊA ĐIỂM KẾT NỐI</div>
+        <div id="atlasTitle" style="font-size:15px;font-weight:900;margin-bottom:4px;">Chọn 1 địa điểm trên bản đồ</div>
+        <div id="atlasDesc" style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">Nhấn vào các nút phát sáng để xem thông tin và dịch chuyển tức thì P1 / P2.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="sys-btn sm active" id="btnAtlasP1">P1 Dịch Chuyển</button>
+          <button class="sys-btn sm amber" id="btnAtlasP2">P2 Dịch Chuyển</button>
+          <button class="sys-btn sm purple" id="btnAtlasTest">🧪 Mở Phòng Test</button>
+        </div>
+      </div>
+      <div class="atlas-card" style="max-width:260px;">
+        <div style="font-size:11px;font-weight:800;color:#e2e8f0;margin-bottom:4px;">Chú thích đường kết nối</div>
+        <div style="font-size:10.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
+          <span><b style="color:#38bdf8;">●</b> Thế giới mở (Seoul, Jeju, Nhật, Mỹ, Trung)</span>
+          <span><b style="color:#f59e0b;">●</b> Dungeon đô thị &amp; sự kiện</span>
+          <span><b style="color:#a855f7;">●</b> Thế giới đa chiều (Chaos, Penalty, Gap)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 3 & 4: CO-OP & PVP ================= -->
+  <section class="mode-view" id="view-game">
+    <div class="game-subbar">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="badge b-hub" id="gameModeBadge">CO-OP CHIA ĐÔI</span>
+        <select class="sys-select" id="selPreset">
+          <option value="alpha_num">⌨ Chữ (WASD) + 🔢 Số (Numpad/Mũi tên)</option>
+          <option value="alpha_pad0">⌨ Chữ (WASD) + 🎮 Tay cầm #1</option>
+          <option value="num_pad0">🔢 Số + 🎮 Tay cầm #1</option>
+          <option value="pad0_pad1">🎮 Tay cầm #1 + Tay cầm #2</option>
+        </select>
+        <span class="badge b-wait" id="gpBadge">🎮 0 Tay cầm</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;">
+        <label style="font-size:11px;color:#cbd5e1;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="chkApprovedOnly" /> Chỉ load đã duyệt
+        </label>
+        <select class="sys-select" id="selArenaMap" title="Chọn bản đồ đấu PvP / Dịch chuyển"></select>
+        <button class="sys-btn sm" id="btnSpawnTargets">👾 Thử Quái</button>
+        <button class="sys-btn sm rose" id="btnTogglePvpInGame">⚔️ Gộp Màn PvP</button>
+      </div>
+    </div>
+
+    <div class="game-stage" id="gameStage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="p-hud p1" id="hudP1">
+        <div class="p-hud-row">
+          <span style="color:#7dd3fc;">P1 · Shadow Hunter</span>
+          <span id="p1LocName" style="color:#bae6fd;font-size:10px;">Seoul</span>
+        </div>
+        <div class="gbar hp"><i id="p1HpBar" style="width:100%"></i><span id="p1HpTxt">200/200</span></div>
+        <div class="gbar mp"><i id="p1MpBar" style="width:100%"></i></div>
+      </div>
+
+      <div class="p-hud p2" id="hudP2">
+        <div class="p-hud-row">
+          <span style="color:#fcd34d;">P2 · Light Blade</span>
+          <span id="p2LocName" style="color:#fde68a;font-size:10px;">Seoul</span>
+        </div>
+        <div class="gbar hp"><i id="p2HpBar" style="width:100%"></i><span id="p2HpTxt">200/200</span></div>
+        <div class="gbar mp"><i id="p2MpBar" style="width:100%"></i></div>
+      </div>
+
+      <div class="pvp-center-score" id="pvpScoreBox">
+        <span style="color:#7dd3fc;">P1 <b id="pvpS1">0</b></span>
+        <span style="color:#94a3b8;">— BO3 —</span>
+        <span style="color:#fcd34d;"><b id="pvpS2">0</b> P2</span>
+      </div>
+
+      <div class="p-keys p1" id="keysP1"><kbd>WASD</kbd> Đi · <kbd>F</kbd> Chém · <kbd>E</kbd> Kỹ năng · <kbd>Shift</kbd> Lướt · <kbd>Q</kbd> Cổng · <kbd>M</kbd> Map</div>
+      <div class="p-keys p2" id="keysP2"><kbd>↑↓←→</kbd> Đi · <kbd>Num1</kbd> Chém · <kbd>Num2</kbd> Kỹ năng · <kbd>RShift</kbd> Lướt · <kbd>Num3</kbd> Cổng</div>
+
+      <div class="pvp-banner" id="pvpBanner">
+        <div id="pvpWinText" style="font-size:34px;font-weight:900;color:#fde047;text-shadow:0 0 24px rgba(250,204,21,0.5);">P1 CHIẾN THẮNG!</div>
+        <div style="display:flex;gap:10px;">
+          <button class="sys-btn rose" id="btnPvpRematch">⚔️ Đấu Lại</button>
+          <button class="sys-btn" id="btnPvpReturn">↩ Quay Lại Co-op</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODAL: CODE VIEWER ================= -->
+  <div class="modal-bg" id="codeModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="codeModalTitle">Xem Code Module</div>
+        <div style="display:flex;gap:6px;">
+          <button class="sys-btn sm active" id="btnCopyCode">📋 Copy Code</button>
+          <button class="sys-btn sm emerald" id="btnDownloadCode">⬇ Tải file .js</button>
+          <button class="sys-btn sm rose" data-close="codeModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="code-pre" id="codePre"></div>
       </div>
     </div>
   </div>
 
-  <!-- MÀN HÌNH TẠM DỪNG -->
-  <div class="overlay hidden" id="pauseOverlay">
-    <div class="sys-modal" style="max-width:440px;">
-      <div class="sys-header">[HỆ THỐNG]</div>
-      <div class="title-main" style="font-size:28px;">TẠM DỪNG</div>
-      <div class="title-sub">Trận đấu đang được giữ nguyên trạng thái.</div>
-      <div class="modal-actions">
-        <button class="sys-btn coop-btn btn-lg" id="btnResume">▶️ TIẾP TỤC</button>
-        <button class="sys-btn btn-lg" id="btnPauseRestart">🔄 CHƠI LẠI</button>
+  <!-- ================= MODAL: BENCHMARK 14 LOCATIONS ================= -->
+  <div class="modal-bg" id="benchModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">⚡ Kết Quả Test Nhanh 14 Địa Điểm (Headless Benchmark)</div>
+        <div style="display:flex;gap:6px;">
+          <button class="sys-btn sm emerald" id="btnApproveAllPass">✓ Duyệt Tất Cả Đạt Chuẩn</button>
+          <button class="sys-btn sm rose" data-close="benchModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>#</th><th>ID / Tên</th><th>Rank</th><th>Trạng thái</th><th>TB Render (ms)</th><th>Landmarks</th><th>Va chạm</th><th>Spawn</th>
+            </tr>
+          </thead>
+          <tbody id="benchTbody"></tbody>
+        </table>
       </div>
     </div>
   </div>
 
-  <!-- MÀN HÌNH KẾT QUẢ (PVP CHIẾN THẮNG / CO-OP THẤT BẠI) -->
-  <div class="overlay hidden" id="resultOverlay">
-    <div class="sys-modal" style="max-width:500px;">
-      <div class="sys-header" id="resultTag">[HỆ THỐNG]</div>
-      <div class="title-main" id="resultTitle" style="font-size:30px;">CHIẾN THẮNG!</div>
-      <div class="title-sub" id="resultDesc">...</div>
-      <div class="modal-actions" id="resultActions"></div>
-    </div>
-  </div>
+  <div class="sys-toast" id="sysToast">Thông báo Hệ Thống</div>
 
   <script>
     'use strict';
 
-    /* =========================================================
-       2. HỆ THỐNG ÂM THANH WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
-       ========================================================= */
+    /* =========================================================================
+       [GAME_HOOKS — GAN NHAN VAT & TU CHAT SAU NAY]
+       Khu vực mở rộng sạch sẽ để sau này gắn nhân vật, tư chất, nghề nghiệp.
+       ========================================================================= */
+    const GAME_HOOKS = {
+      characters: [],
+      awakeningClasses: [],
+      customSkills: {},
+      onLocationEnter: null,
+      onEnemyDefeated: null
+    };
+
+    /* =========================================================================
+       UTILITIES: DETERMINISTIC PRNG, AUDIO & HELPERS
+       ========================================================================= */
+    const WORLD_W = 1280;
+    const WORLD_H = 960;
+    const TILE = 32;
+    const SAVE_APPROVED_KEY = 'solo_14_approved_v1';
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hashStr(s) {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+
     const Sound = {
-      ctx: null,
-      enabled: true,
+      ctx: null, enabled: true,
       init() {
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       },
-      tone(freq, endFreq, dur, type = 'square', vol = 0.12, delay = 0) {
+      tone(f1, f2, dur, type = 'triangle', vol = 0.06, delay = 0) {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== freq) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-        }
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        this.init(); if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f1, t);
+        if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
       },
-      noise(dur = 0.1, vol = 0.08) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const size = Math.floor(this.ctx.sampleRate * dur);
-        const buf = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
-        src.connect(gain);
-        gain.connect(this.ctx.destination);
-        src.start();
-      },
-      slash(isLight) {
-        if (isLight) {
-          this.tone(720, 260, 0.11, 'triangle', 0.13);
-          this.noise(0.08, 0.05);
-        } else {
-          this.tone(420, 120, 0.09, 'sawtooth', 0.1);
-          this.noise(0.06, 0.06);
-        }
-      },
-      dash() {
-        this.tone(260, 620, 0.12, 'triangle', 0.09);
-        this.noise(0.09, 0.05);
-      },
-      hit() {
-        this.tone(180, 65, 0.08, 'square', 0.11);
-      },
-      crystal() {
-        this.tone(980, 1520, 0.12, 'sine', 0.12);
-        this.tone(1320, 1980, 0.14, 'triangle', 0.09, 0.04);
-      },
-      arise() {
-        // Âm trầm hùng "ARISE" vang vọng
-        this.tone(95, 52, 0.65, 'sawtooth', 0.16);
-        this.tone(142, 74, 0.65, 'triangle', 0.14, 0.05);
-        this.tone(220, 330, 0.45, 'sine', 0.1, 0.12);
-      },
-      lightDance() {
-        [523, 659, 784, 1046].forEach((f, i) => {
-          this.tone(f, f * 1.1, 0.16, 'triangle', 0.12, i * 0.045);
-        });
-      },
-      levelUp() {
-        [440, 554, 659, 880, 1108].forEach((f, i) => {
-          this.tone(f, f, 0.18, 'triangle', 0.13, i * 0.07);
-        });
-      },
-      gong() {
-        this.tone(130, 98, 0.9, 'sawtooth', 0.14);
-        this.tone(260, 196, 0.85, 'sine', 0.12);
-      },
-      ko() {
-        this.tone(240, 48, 0.55, 'sawtooth', 0.18);
-        this.noise(0.28, 0.12);
-      }
+      click() { this.tone(620, 820, 0.04, 'sine', 0.04); },
+      slash() { this.tone(420, 140, 0.08, 'sawtooth', 0.06); },
+      skill() { this.tone(240, 720, 0.18, 'triangle', 0.07); this.tone(180, 90, 0.2, 'sawtooth', 0.05, 0.06); },
+      hit() { this.tone(160, 55, 0.07, 'square', 0.07); },
+      approve() { [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.1, 'triangle', 0.05, i * 0.05)); }
     };
 
-    /* =========================================================
-       3. HẰNG SỐ & BỘ VẼ SPRITE PIXEL-ART THỦ CÔNG (16x16)
-       ========================================================= */
-    const TILE = 32;
-    const MAP_W = 56;
-    const MAP_H = 42;
-    const ARENA_W = 28;
-    const ARENA_H = 18;
-    const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'];
-
-    // Tạo offscreen canvas từ ma trận ký tự pixel
-    function makeSprite(rows, palette) {
-      const h = rows.length;
-      const w = rows[0].length;
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const g = c.getContext('2d');
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const ch = rows[y][x];
-          if (ch !== '.' && palette[ch]) {
-            g.fillStyle = palette[ch];
-            g.fillRect(x, y, 1, 1);
-          }
-        }
-      }
-      return c;
-    }
-
-    const SPRITES = {
-      // P1: Thợ Săn Bóng Tối (Sung Jin-Woo)
-      p1: makeSprite([
-        '.....kkkkkk.....',
-        '....khhhhhhk....',
-        '...khhssshhhk...',
-        '...khsewesehk...',
-        '....kssssssk....',
-        '...kcbbbbbbck...',
-        '..kccbbddbbcck..',
-        '..kccbbddbbcck.g',
-        '.kcccbbbbbbcccgg',
-        '.k.kccbbbbcck.g.',
-        '....kccbbcck....',
-        '....kbb..bbk....',
-        '....kbb..bbk....',
-        '....kdd..ddk....',
-        '....kss..ssk....',
-        '................'
-      ], {
-        k: '#090d16', h: '#1e293b', s: '#f5d0b5', e: '#38bdf8', w: '#ffffff',
-        c: '#0f172a', b: '#1d4ed8', d: '#0b1930', g: '#7dd3fc'
-      }),
-      // P2: Nữ Kiếm Sư Ánh Sáng (Cha Hae-In)
-      p2: makeSprite([
-        '.....yyyyyy.....',
-        '....yyyyyyyy....',
-        '...yyssssssyy...',
-        '...yysbwbsbyy...',
-        '....yssssssy....',
-        '...kwwwwwwwwk...',
-        '..kwwggggggwwk.l',
-        '..kwwgwwwwgwwkll',
-        '..k.kggggggk.ll.',
-        '....kwwggwwk.l..',
-        '....kww..wwk....',
-        '....kgg..ggk....',
-        '....kww..wwk....',
-        '....kgg..ggk....',
-        '....kdd..ddk....',
-        '................'
-      ], {
-        k: '#3b2408', y: '#facc15', s: '#fde2cf', b: '#f59e0b', w: '#f8fafc',
-        g: '#f59e0b', d: '#78350f', l: '#fef08a'
-      }),
-      // Lính Bóng Tối (Igris mini / Soldier)
-      shadow: makeSprite([
-        '......pppp......',
-        '.....ppbbpp.....',
-        '....pkbkkbkp....',
-        '....pkekkekp....',
-        '.....kkkkkk.....',
-        '...ppkkkkkkpp...',
-        '..ppkkbbbbkkpp..',
-        '..p.kkbbbbkk.p.b',
-        '....kkbbbbkk..bb',
-        '....kkkkkkkk..b.',
-        '.....kk..kk.....',
-        '.....kk..kk.....',
-        '....ppp..ppp....',
-        '................',
-        '................',
-        '................'
-      ], {
-        k: '#09071a', p: '#a855f7', b: '#38bdf8', e: '#7dd3fc'
-      }),
-      // Yêu tinh (Goblin)
-      goblin: makeSprite([
-        '................',
-        '.....gggggg.....',
-        '...gggggggggg...',
-        '..gggrggrggggg..',
-        '...gggggggggg...',
-        '....gkkkkkkg....',
-        '...ggbbbbbbgg...',
-        '..gg.bbbbbb.gg..',
-        '.....bbbbbb.....',
-        '.....bb..bb.....',
-        '....gg....gg....',
-        '....dd....dd....',
-        '................',
-        '................',
-        '................',
-        '................'
-      ], {
-        g: '#4ade80', r: '#ef4444', k: '#14532d', b: '#92400e', d: '#451a03'
-      }),
-      // Pháp sư Xương (Bone Mage)
-      mage: makeSprite([
-        '.....pppppp.....',
-        '....ppwwwwpp....',
-        '....pwkwkwkp....',
-        '....pwwwwwwp....',
-        '.....ppkkpp.....',
-        '...pppppppppp...',
-        '..ppwwppppwwpp..',
-        '..p.pppppppp.p.f',
-        '....pppppppp..ff',
-        '....ppwwwwpp..f.',
-        '....pp....pp....',
-        '...kkk....kkk...',
-        '................',
-        '................',
-        '................',
-        '................'
-      ], {
-        p: '#6b21a8', w: '#f1f5f9', k: '#0f172a', f: '#fb923c'
-      }),
-      // Kỵ sĩ Đá (Stone Knight)
-      knight: makeSprite([
-        '....kkkkkkkk....',
-        '...kssssssssk...',
-        '..ksskkkkkkssk..',
-        '..ksskerrkessk..',
-        '..ksskkkkkkssk..',
-        '.kssssssssssssk.',
-        '.kssddddddddssk.',
-        '.kssddssssddssk.',
-        '..kssddddddssk..',
-        '..kssssssssssk..',
-        '...kss....ssk...',
-        '...kdd....ddk...',
-        '..kkkk....kkkk..',
-        '................',
-        '................',
-        '................'
-      ], {
-        k: '#1e293b', s: '#94a3b8', d: '#475569', e: '#f43f5e', r: '#fb7185'
-      }),
-      // Boss Chỉ Huy Đỏ Igris (16x16 phóng lớn)
-      igris: makeSprite([
-        '.......rr.......',
-        '......rrrr......',
-        '.....krrrrk.....',
-        '....krkkkkrrk...',
-        '...krrkeekrrk...',
-        '..krrkkkkkkrrk..',
-        '.kkrrrrrrrrrrkk.',
-        '.kkrkkddddkkrkk.',
-        'krrkddrrrrddkrrk',
-        'krrkddrrrrddkrrk',
-        '.kk.kddddddk.kk.',
-        '....krr..rrk....',
-        '....kdd..ddk....',
-        '...krrr..rrrk...',
-        '...kkkk..kkkk...',
-        '................'
-      ], {
-        k: '#1f070c', r: '#e11d48', d: '#450a14', e: '#fef08a'
-      }),
-      // Tinh thể Mana
-      crystal: makeSprite([
-        '.......cc.......',
-        '......cccc......',
-        '.....cbwwbc.....',
-        '....cbbwwbbc....',
-        '...ccbbwwbbcc...',
-        '...ccbbwwbbcc...',
-        '....cbbwwbbc....',
-        '..c..cbbbbc..c..',
-        '.ccc.cbbbb..ccc.',
-        '.cbbccbbbbccbbc.',
-        '..ccbbbbbbbbcc..',
-        '...cccccccccc...',
-        '................',
-        '................',
-        '................',
-        '................'
-      ], {
-        c: '#0284c7', b: '#38bdf8', w: '#e0f2fe'
-      }),
-      // Rương kho báu
-      chest: makeSprite([
-        '................',
-        '................',
-        '..kkkkkkkkkkkk..',
-        '.kbbbbbbbbbbbbk.',
-        '.kbyyyyyyyyyybk.',
-        '.kbbbbbbbbbbbbk.',
-        '.kyyyykkkkkyyyk.',
-        '.kbbbbkyyykbbbk.',
-        '.kbbbbkkkkkbbbk.',
-        '.kbbbbbbbbbbbbk.',
-        '..kkkkkkkkkkkk..',
-        '................',
-        '................',
-        '................',
-        '................',
-        '................'
-      ], {
-        k: '#271405', b: '#92400e', y: '#facc15'
-      })
-    };
-
-    // Vẽ preview cho 2 thẻ nhân vật trên Menu
-    function drawPreviews() {
-      ['previewP1', 'previewP2'].forEach((id, idx) => {
-        const c = document.getElementById(id);
-        if (!c) return;
-        const g = c.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        g.clearRect(0, 0, c.width, c.height);
-        g.drawImage(idx === 0 ? SPRITES.p1 : SPRITES.p2, 0, 0, c.width, c.height);
-      });
-    }
-
-    /* =========================================================
-       4. TRẠNG THÁI TOÀN CỤC CỦA GAME
-       ========================================================= */
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
-
-    function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
-      canvas.width = Math.floor(viewW * dpr);
-      canvas.height = Math.floor(viewH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = false;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    const keys = new Set();
-    const justPressed = new Set();
-
-    // Chặn hành vi mặc định của phím mũi tên/Space và lưu trạng thái phím
-    window.addEventListener('keydown', (e) => {
-      const code = e.code;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
-        e.preventDefault();
-      }
-      if (!keys.has(code)) justPressed.add(code);
-      keys.add(code);
-
-      if (code === 'Escape' && state.screen === 'playing') {
-        togglePause();
-      } else if (code === 'KeyP' && state.screen === 'playing') {
-        toggleMode();
-      }
-    });
-    window.addEventListener('keyup', (e) => keys.delete(e.code));
-    window.addEventListener('blur', () => {
-      keys.clear();
-      justPressed.clear();
-    });
-
-    const state = {
-      screen: 'menu',       // 'menu' | 'playing' | 'paused' | 'gameover'
-      mode: 'coop',         // 'coop' | 'pvp'
-      floor: 1,
-      time: 0,
-      hitstop: 0,
-      shake: 0,
-      // Chuyển cảnh gộp màn hình (0 = chia đôi Co-op, 1 = gộp 1 màn PvP)
-      mergeLerp: 0,
-      // PvP
-      pvpBalance: true,
-      pvpScore: [0, 0],
-      pvpCountdown: 0,
-      pvpRoundOver: 0,
-      pvpOrbTimer: 8,
-      pvpOrbs: [],
-      // Lưu trạng thái Co-op khi chuyển sang PvP
-      savedCoop: null,
-      // Dữ liệu thế giới hiện tại
-      coopMap: [],
-      arenaMap: [],
-      players: [],
-      enemies: [],
-      shadows: [],
-      crystals: [],
-      chests: [],
-      corpses: [],
-      projectiles: [],
-      particles: [],
-      texts: [],
-      slashes: [],
-      portalActive: false,
-      portalPos: { x: 0, y: 0 },
-      cameras: [{ x: 0, y: 0 }, { x: 0, y: 0 }],
-      toastTimer: 0
-    };
-
-    function showToast(msg, dur = 3.0) {
-      const el = document.getElementById('systemToast');
-      const m = document.getElementById('systemToastMsg');
-      m.textContent = msg;
+    function toast(msg, ms = 2500) {
+      const el = document.getElementById('sysToast');
+      el.textContent = msg;
       el.classList.add('show');
-      state.toastTimer = dur;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), ms);
     }
 
-    /* =========================================================
-       5. KHỞI TẠO BẢN ĐỒ CO-OP (56×42) & ĐẤU TRƯỜNG PVP (28×18)
-       Mã tile:
-         0: Đá rêu sáng (đi được)
-         1: Tường đá cổ / Vách hầm ngục (chặn)
-         2: Lát đá Quảng Trường / Đền Cổ (đi được)
-         3: Vòng phép Hồi Phục (Quảng Trường An Toàn)
-         4: Cỏ xanh / Khu vực Cổng ngoài
-         5: Trụ đá cổ (chặn)
-         6: Tượng thần đá Cartenon (chặn)
-         7: Đuốc sáng (chặn nhẹ / trang trí)
-       ========================================================= */
-    function generateCoopMap(floor) {
-      const map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(0));
+    // Helper vẽ hộp 2.5D có đổ bóng
+    function drawBox25(ctx, x, y, w, h, topCol, frontCol, sideCol = null, depth = 16, shadow = true) {
+      if (shadow) {
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.fillRect(x + 8, y + h - 2, w + 4, 14);
+      }
+      ctx.fillStyle = frontCol;
+      ctx.fillRect(x, y + h - depth, w, depth);
+      ctx.fillStyle = topCol;
+      ctx.fillRect(x, y, w, h - depth);
+      if (sideCol) {
+        ctx.fillStyle = sideCol;
+        ctx.fillRect(x + w - 10, y, 10, h);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
 
-      // Viền tường đá
-      for (let y = 0; y < MAP_H; y++) {
-        for (let x = 0; x < MAP_W; x++) {
-          if (x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1) map[y][x] = 1;
+    function drawGatePortal(ctx, x, y, r, col1, col2, t) {
+      ctx.save();
+      const pulse = 1 + Math.sin(t * 4) * 0.08;
+      const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r * 1.9 * pulse);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.28, col1);
+      g.addColorStop(0.7, col2 + '66');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(x, y, r * 1.8 * pulse, r * 1.2 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = col1; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(x, y, r * 0.9, r * 1.15, 0, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.ellipse(x, y, r * 0.65, r * 0.85, t * 0.7, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawMarker(ctx, x, y, label, col = '#facc15', t = 0) {
+      const bob = Math.sin(t * 3.5 + x * 0.01) * 3;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(x, y + 10, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y - 6 + bob, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(4,8,20,0.85)';
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillRect(x - tw / 2, y - 32 + bob, tw, 15);
+      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(x - tw / 2, y - 32 + bob, tw, 15);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(label, x, y - 21 + bob);
+      ctx.restore();
+    }
+
+    function drawCherryTree(ctx, x, y, s, t, color = '#f472b6') {
+      const sway = Math.sin(t * 1.4 + x * 0.03) * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(x + 4, y + 10, 18 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5b3a29'; ctx.fillRect(x - 4 * s, y - 16 * s, 8 * s, 26 * s);
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x + sway, y - 22 * s, 18 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 11 * s + sway, y - 16 * s, 12 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 12 * s + sway, y - 15 * s, 13 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      ctx.beginPath(); ctx.arc(x - 4 * s + sway, y - 28 * s, 7 * s, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawPineTree(ctx, x, y, s, col1 = '#14532d', col2 = '#166534', snow = false) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(x + 3, y + 8, 16 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4a3222'; ctx.fillRect(x - 4 * s, y - 8 * s, 8 * s, 16 * s);
+      for (let i = 0; i < 3; i++) {
+        const w = (22 - i * 5) * s, ty = y - (8 + i * 14) * s;
+        ctx.fillStyle = i % 2 === 0 ? col1 : col2;
+        ctx.beginPath(); ctx.moveTo(x - w, ty); ctx.lineTo(x + w, ty); ctx.lineTo(x, ty - 22 * s); ctx.closePath(); ctx.fill();
+        if (snow) {
+          ctx.fillStyle = 'rgba(224,242,254,0.92)';
+          ctx.beginPath(); ctx.moveTo(x - w * 0.55, ty - 10 * s); ctx.lineTo(x + w * 0.55, ty - 10 * s); ctx.lineTo(x, ty - 22 * s); ctx.closePath(); ctx.fill();
         }
       }
+    }
 
-      // 1. Quảng Trường Cổng An Toàn (Phía Nam trung tâm)
-      for (let y = 29; y <= 38; y++) {
-        for (let x = 18; x <= 37; x++) {
-          map[y][x] = (y === 29 || y === 38 || x === 18 || x === 37) ? 4 : 2;
-        }
-      }
-      // Vòng phép hồi HP/MP giữa quảng trường
-      for (let y = 32; y <= 35; y++) {
-        for (let x = 26; x <= 29; x++) map[y][x] = 3;
-      }
-
-      // Con đường đá nối từ Quảng Trường lên Hầm Ngục & Đền Đá
-      for (let y = 12; y <= 29; y++) {
-        map[y][27] = 2; map[y][28] = 2;
-      }
-      for (let x = 10; x <= 46; x++) {
-        map[20][x] = 2; map[21][x] = 2;
-      }
-
-      // 2. Mỏ Tinh Thể Mana (Góc Tây Bắc)
-      for (let y = 4; y <= 16; y++) {
-        for (let x = 4; x <= 20; x++) {
-          map[y][x] = (Math.random() < 0.14) ? 5 : 0;
-        }
-      }
-
-      // 3. Tàn Tích Hầm Ngục (Tường & trụ rải rác ở khu giữa)
-      const walls = [
-        [23, 14, 10, 1], [14, 12, 1, 6], [34, 13, 1, 6],
-        [10, 25, 6, 1], [40, 25, 8, 1], [22, 24, 1, 4], [33, 24, 1, 4]
-      ];
-      walls.forEach(([wx, wy, ww, wh]) => {
-        for (let y = wy; y < wy + wh; y++) {
-          for (let x = wx; x < wx + ww; x++) {
-            if (y > 0 && y < MAP_H - 1 && x > 0 && x < MAP_W - 1) map[y][x] = 1;
+    /* =========================================================================
+       [MODULE DIA DIEM — DE DUNG & COPY VAO GAME]
+       14 địa điểm hoàn chỉnh từ Solo Leveling. Mỗi địa điểm tự chứa:
+       - meta, atlasPos, links, spawn, collisions, portals, landmarks, lights
+       - renderGround(ctx, t, rng)
+       - renderProps(ctx, t, rng)
+       - renderOverlay(ctx, t, weatherOn)
+       ========================================================================= */
+    const LOCATION_REGISTRY = {
+      /* 1. SEOUL */
+      seoul: {
+        id: 'seoul', name: 'Seoul (Hàn Quốc)', group: 'openworld', rank: 'HUB', rankClass: 'b-hub',
+        arc: 'Trung tâm câu chuyện', bossNpc: 'Go Gunhee, Woo Jinchul',
+        desc: 'Trụ sở Hiệp Hội Thợ Săn Hàn Quốc bằng kính xanh đậm, cầu skybridge, sông Hàn gợn sóng, công viên hoa anh đào và Cổng đô thị xanh.',
+        atlasPos: { x: 0.44, y: 0.34 }, links: ['jeju_island', 'gwanak_mountain', 'hapjeong_subway', 'japan_nation', 'china_nation', 'cartenon_temple'],
+        spawn: { x: 640, y: 515 },
+        collisions: [
+          { x: 480, y: 120, w: 220, h: 170 }, { x: 110, y: 110, w: 180, h: 140 }, { x: 850, y: 120, w: 170, h: 145 },
+          { x: 1060, y: 130, w: 150, h: 130 }, { x: 0, y: 690, w: 460, h: 190 }, { x: 740, y: 690, w: 540, h: 190 }
+        ],
+        portals: [{ x: 1110, y: 470, r: 34, target: 'hapjeong_subway', label: 'Cổng Hapjeong' }],
+        landmarks: [
+          { x: 590, y: 205, name: 'Trụ sở Hiệp Hội Thợ Săn', role: 'HUB chính · Huy hiệu [H]' },
+          { x: 560, y: 360, name: 'Go Gunhee', role: 'NPC · Chủ tịch Hiệp Hội' },
+          { x: 690, y: 380, name: 'Woo Jinchul', role: 'NPC · Chánh thanh tra' },
+          { x: 600, y: 785, name: 'Cầu bắc qua Sông Hàn', role: 'Đường kết nối phía Nam' },
+          { x: 240, y: 540, name: 'Công viên Hoa Anh Đào', role: 'Khu thư giãn & NPC' },
+          { x: 1110, y: 470, name: 'Cổng Đô Thị Xanh', role: 'Portal → Hapjeong Subway' }
+        ],
+        lights: [
+          { x: 590, y: 200, r: 190, color: '#38bdf8' },
+          { x: 1110, y: 470, r: 150, color: '#38bdf8' },
+          { x: 320, y: 400, r: 90, color: '#fde68a' },
+          { x: 920, y: 400, r: 90, color: '#fde68a' }
+        ],
+        renderGround(ctx, t, rng) {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Asphalt roads + crosswalks
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 390, WORLD_W, 130);
+          ctx.fillRect(520, 0, 160, WORLD_H);
+          ctx.fillStyle = '#e2e8f0';
+          for (let i = 0; i < 6; i++) {
+            ctx.fillRect(535 + i * 24, 385, 14, 18);
+            ctx.fillRect(535 + i * 24, 518, 14, 18);
+          }
+          // Park lawn
+          ctx.fillStyle = '#166534'; ctx.fillRect(40, 520, 440, 150);
+          ctx.fillStyle = '#15803d';
+          for (let i = 0; i < 20; i++) ctx.fillRect(50 + rng() * 410, 530 + rng() * 130, 18, 8);
+          // Han River
+          const rg = ctx.createLinearGradient(0, 690, 0, 880);
+          rg.addColorStop(0, '#0369a1'); rg.addColorStop(0.5, '#0284c7'); rg.addColorStop(1, '#075985');
+          ctx.fillStyle = rg; ctx.fillRect(0, 690, WORLD_W, 190);
+          ctx.strokeStyle = 'rgba(186,230,253,0.35)'; ctx.lineWidth = 2;
+          for (let i = 0; i < 26; i++) {
+            const rx = ((i * 80 + t * 28) % (WORLD_W + 80)) - 40;
+            const ry = 710 + (i % 5) * 34;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 42, ry); ctx.stroke();
+          }
+          // Bridge
+          ctx.fillStyle = '#334155'; ctx.fillRect(460, 678, 280, 214);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(460, 678, 12, 214); ctx.fillRect(728, 678, 12, 214);
+          ctx.fillStyle = '#facc15';
+          for (let y = 695; y < 880; y += 30) ctx.fillRect(597, y, 6, 16);
+        },
+        renderProps(ctx, t, rng) {
+          // HQ Tower + Skybridge
+          drawBox25(ctx, 480, 120, 220, 170, '#0f2547', '#081730', '#061124', 36);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(486, 126, 208, 124);
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+            ctx.fillStyle = ((r + c) % 3 === 0) ? 'rgba(125,211,252,0.55)' : 'rgba(56,189,248,0.18)';
+            ctx.fillRect(496 + c * 24, 136 + r * 20, 16, 12);
+          }
+          // Glowing H shield
+          ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(590, 198, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = '900 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('H', 590, 208);
+          // Skybridge
+          ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.fillRect(290, 178, 190, 26);
+          ctx.strokeStyle = '#7dd3fc'; ctx.strokeRect(290, 178, 190, 26);
+          // Surrounding skyscrapers
+          drawBox25(ctx, 110, 110, 180, 140, '#1e3a5f', '#132642', '#0b182c', 28);
+          drawBox25(ctx, 850, 120, 170, 145, '#1e293b', '#0f172a', '#090e1a', 30);
+          drawBox25(ctx, 1060, 130, 150, 130, '#1f2937', '#111827', '#080c14', 28);
+          // Cherry blossoms
+          [[100,585],[175,620],[260,575],[350,615],[430,575]].forEach(([x,y]) => drawCherryTree(ctx, x, y, 1.05, t));
+          // Blue urban gate
+          drawGatePortal(ctx, 1110, 470, 34, '#38bdf8', '#0284c7', t);
+          // NPCs
+          drawMarker(ctx, 560, 360, 'Go Gunhee', '#38bdf8', t);
+          drawMarker(ctx, 690, 380, 'Woo Jinchul', '#7dd3fc', t);
+        },
+        renderOverlay(ctx, t, weatherOn) {
+          if (!weatherOn) return;
+          ctx.fillStyle = 'rgba(249,168,212,0.85)';
+          for (let i = 0; i < 24; i++) {
+            const x = ((i * 73 + t * 28) % WORLD_W), y = ((i * 51 + t * 18) % WORLD_H);
+            ctx.beginPath(); ctx.ellipse(x, y, 3, 2, t + i, 0, Math.PI * 2); ctx.fill();
           }
         }
-      });
+      },
 
-      // 4. Đền Đá Cartenon — Phòng Boss Igris (Góc Đông Bắc)
-      for (let y = 3; y <= 15; y++) {
-        for (let x = 38; x <= 52; x++) {
-          map[y][x] = 2;
+      /* 2. JEJU ISLAND */
+      jeju_island: {
+        id: 'jeju_island', name: 'Jeju Island (Đảo Jeju)', group: 'openworld', rank: 'S', rankClass: 'b-s',
+        arc: 'Jeju Island Raid', bossNpc: 'Ant King (Beru)',
+        desc: 'Bãi biển cát trắng hoang tàn, đá núi lửa bazan, trực thăng rơi bốc khói và ụ tổ Kiến khổng lồ tím-nâu với kén trứng phát sáng.',
+        atlasPos: { x: 0.45, y: 0.62 }, links: ['seoul', 'japan_nation'],
+        spawn: { x: 300, y: 690 },
+        collisions: [
+          { x: 560, y: 180, w: 260, h: 170 }, { x: 250, y: 410, w: 150, h: 80 }, { x: 860, y: 510, w: 110, h: 75 }
+        ],
+        portals: [{ x: 180, y: 760, r: 28, target: 'seoul', label: 'Về Seoul' }],
+        landmarks: [
+          { x: 690, y: 260, name: 'Tổ Kiến Chúa (Ant Nest)', role: 'Dungeon Boss · Đảo Jeju' },
+          { x: 690, y: 380, name: 'Ant King (Beru)', role: 'Boss Hạng S' },
+          { x: 325, y: 450, name: 'Trực thăng quân sự rơi', role: 'Di tích chiến trường' },
+          { x: 180, y: 760, name: 'Bến thuyền rút lui', role: 'Portal → Seoul' }
+        ],
+        lights: [{ x: 690, y: 260, r: 210, color: '#a855f7' }, { x: 325, y: 450, r: 110, color: '#f97316' }],
+        renderGround(ctx, t, rng) {
+          ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Sand beach + island
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath(); ctx.ellipse(640, 490, 590, 390, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#78716c';
+          ctx.beginPath(); ctx.ellipse(640, 460, 510, 310, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3f6212';
+          ctx.beginPath(); ctx.ellipse(640, 450, 460, 260, 0, 0, Math.PI * 2); ctx.fill();
+          // Crater cracks around nest
+          ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(690, 280);
+            ctx.lineTo(690 + Math.cos(a) * (110 + rng() * 60), 280 + Math.sin(a) * (80 + rng() * 45)); ctx.stroke();
+          }
+          // Ocean waves
+          ctx.strokeStyle = 'rgba(224,242,254,0.45)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(640, 490, 600 + Math.sin(t * 2) * 8, 400 + Math.sin(t * 2) * 6, 0, 0, Math.PI * 2); ctx.stroke();
+        },
+        renderProps(ctx, t, rng) {
+          // Ant Nest mound
+          ctx.fillStyle = '#3b1d2a';
+          ctx.beginPath(); ctx.ellipse(690, 265, 130, 88, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1f0d16';
+          ctx.beginPath(); ctx.ellipse(690, 290, 58, 34, 0, 0, Math.PI * 2); ctx.fill();
+          // Glowing eggs/slime
+          for (let i = 0; i < 10; i++) {
+            const ex = 550 + rng() * 280, ey = 325 + rng() * 60;
+            ctx.fillStyle = 'rgba(192,132,252,0.75)';
+            ctx.beginPath(); ctx.ellipse(ex, ey, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          // Wrecked helicopter
+          drawBox25(ctx, 250, 410, 150, 58, '#475569', '#334155', '#1e293b', 18);
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(270, 420); ctx.lineTo(395, 455); ctx.stroke();
+          // Smoke puff
+          for (let i = 0; i < 5; i++) {
+            ctx.fillStyle = 'rgba(100,116,139,0.45)';
+            ctx.beginPath(); ctx.arc(330 + Math.sin(t + i) * 12, 395 - ((t * 22 + i * 24) % 90), 12 + i * 3, 0, Math.PI * 2); ctx.fill();
+          }
+          // Volcanic rocks & palms
+          ctx.fillStyle = '#292524';
+          [[860,510,55,36],[930,540,42,30]].forEach(([x,y,w,h]) => ctx.fillRect(x,y,w,h));
+          drawCherryTree(ctx, 180, 620, 0.9, t, '#65a30d');
+          drawCherryTree(ctx, 1040, 630, 1.0, t, '#4d7c0f');
+          drawGatePortal(ctx, 180, 760, 28, '#38bdf8', '#0284c7', t);
+          drawMarker(ctx, 690, 380, 'Ant King (Beru)', '#f43f5e', t);
+        },
+        renderOverlay(ctx, t, weatherOn) {
+          if (!weatherOn) return;
+          ctx.fillStyle = 'rgba(192,132,252,0.55)';
+          for (let i = 0; i < 18; i++) ctx.fillRect((i * 85 + t * 20) % WORLD_W, (i * 49 + t * 14) % WORLD_H, 3, 3);
         }
-      }
-      // Tượng thần đá phía trên phòng Boss
-      map[4][45] = 6;
-      map[6][40] = 5; map[6][50] = 5;
-      map[12][40] = 5; map[12][50] = 5;
+      },
 
-      // Rải thêm đuốc ánh vàng ở lối đi
-      [[25, 29], [30, 29], [25, 20], [30, 20], [39, 14], [51, 14]].forEach(([tx, ty]) => {
-        if (map[ty] && map[ty][tx] !== undefined) map[ty][tx] = 7;
-      });
-
-      return map;
-    }
-
-    function generateArenaMap() {
-      const map = Array.from({ length: ARENA_H }, () => Array(ARENA_W).fill(2));
-      for (let y = 0; y < ARENA_H; y++) {
-        for (let x = 0; x < ARENA_W; x++) {
-          if (x === 0 || y === 0 || x === ARENA_W - 1 || y === ARENA_H - 1) map[y][x] = 1;
-        }
-      }
-      // 4 trụ đá đối xứng để núp/né đòn
-      map[5][7] = 5; map[5][ARENA_W - 8] = 5;
-      map[ARENA_H - 6][7] = 5; map[ARENA_H - 6][ARENA_W - 8] = 5;
-      // Tượng thần đá trang trí phía Bắc đấu trường
-      map[1][Math.floor(ARENA_W / 2) - 1] = 6;
-      map[1][Math.floor(ARENA_W / 2)] = 6;
-      // Đuốc góc sân
-      map[2][2] = 7; map[2][ARENA_W - 3] = 7;
-      map[ARENA_H - 3][2] = 7; map[ARENA_H - 3][ARENA_W - 3] = 7;
-      return map;
-    }
-
-    function isSolidTile(map, tx, ty) {
-      if (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length) return true;
-      const t = map[ty][tx];
-      return t === 1 || t === 5 || t === 6 || t === 7;
-    }
-
-    /* =========================================================
-       6. TẠO NHÂN VẬT, QUÁI, TINH THỂ & RƯƠNG
-       ========================================================= */
-    function createPlayer(id) {
-      const isP1 = id === 1;
-      return {
-        id,
-        name: isP1 ? 'P1' : 'P2',
-        title: isP1 ? 'Thợ Săn Bóng Tối' : 'Kiếm Sư Ánh Sáng',
-        x: (isP1 ? 26.5 : 29.5) * TILE,
-        y: 33.5 * TILE,
-        vx: 0, vy: 0,
-        r: 11,
-        facing: isP1 ? 0 : Math.PI,
-        hp: 140, maxHp: 140,
-        mp: 100, maxMp: 100,
-        atk: 22,
-        level: 1, exp: 0, expNext: 80,
-        gold: 0,
-        rankIdx: 0,
-        speed: 172,
-        atkCd: 0,
-        dashCd: 0, dashTime: 0,
-        specCd: 0,
-        invuln: 0,
-        flash: 0,
-        downed: false,
-        reviveProg: 0,
-        combo: 0,
-        stepAnim: 0
-      };
-    }
-
-    function spawnCoopEntities(floor) {
-      const mult = 1 + (floor - 1) * 0.35;
-      state.enemies = [];
-      state.crystals = [];
-      state.chests = [];
-      state.corpses = [];
-      state.shadows = [];
-      state.projectiles = [];
-      state.portalActive = false;
-
-      // Tinh thể Mana ở mỏ Tây Bắc và rải rác
-      const crystalSpots = [
-        [7, 6], [10, 7], [13, 6], [8, 11], [12, 12], [16, 9], [18, 13],
-        [44, 28], [48, 30], [10, 31], [14, 34]
-      ];
-      crystalSpots.forEach(([tx, ty]) => {
-        if (!isSolidTile(state.coopMap, tx, ty)) {
-          state.crystals.push({
-            x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE,
-            hp: Math.round(45 * mult), maxHp: Math.round(45 * mult),
-            flash: 0
+      /* 3. JAPAN NATION */
+      japan_nation: {
+        id: 'japan_nation', name: 'Japan Nation (Nhật Bản)', group: 'openworld', rank: 'S', rankClass: 'b-s',
+        arc: 'Japan Crisis', bossNpc: 'Goto Ryuji (Draw Sword)',
+        desc: 'Đạo trường bang Draw Sword mái ngói đen, cửa giấy Shoji ấm áp, hồ cá Koi với cầu gỗ đỏ, đèn đá Toro, rừng trúc và cánh hoa anh đào.',
+        atlasPos: { x: 0.64, y: 0.36 }, links: ['seoul', 'jeju_island', 'tokyo_s_gate'],
+        spawn: { x: 640, y: 690 },
+        collisions: [{ x: 420, y: 150, w: 440, h: 170 }, { x: 240, y: 470, w: 260, h: 140 }],
+        portals: [{ x: 1090, y: 490, r: 30, target: 'tokyo_s_gate', label: 'Tokyo S-Gate' }],
+        landmarks: [
+          { x: 640, y: 230, name: 'Đạo trường Draw Sword', role: 'Trụ sở thợ săn Nhật' },
+          { x: 370, y: 540, name: 'Hồ cá Koi & Cầu Đỏ', role: 'Cảnh quan truyền thống' },
+          { x: 1090, y: 490, name: 'Đường đến Tokyo S-Gate', role: 'Portal → Tokyo S-Rank Gate' }
+        ],
+        lights: [{ x: 640, y: 260, r: 210, color: '#fbbf24' }, { x: 560, y: 480, r: 80, color: '#fde68a' }, { x: 1090, y: 490, r: 140, color: '#a855f7' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#365314'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Stone path
+          ctx.fillStyle = '#78716c'; ctx.fillRect(580, 310, 120, 650);
+          ctx.fillStyle = '#a8a29e';
+          for (let y = 330; y < 920; y += 34) ctx.fillRect(595, y, 90, 22);
+          // Horizon warning glow at east
+          const hg = ctx.createLinearGradient(960, 0, WORLD_W, 0);
+          hg.addColorStop(0, 'rgba(249,115,22,0)'); hg.addColorStop(1, 'rgba(249,115,22,0.28)');
+          ctx.fillStyle = hg; ctx.fillRect(960, 0, 320, WORLD_H);
+          // Koi pond
+          ctx.fillStyle = '#0c4a6e';
+          ctx.beginPath(); ctx.ellipse(370, 540, 140, 82, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6; ctx.stroke();
+          // Swimming koi
+          for (let i = 0; i < 4; i++) {
+            const a = t * 0.8 + i * 1.6;
+            ctx.fillStyle = i % 2 === 0 ? '#f97316' : '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(370 + Math.cos(a) * 75, 540 + Math.sin(a) * 35, 9, 4, a + 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+          // Red arched bridge
+          ctx.fillStyle = '#b91c1c'; ctx.fillRect(320, 480, 100, 120);
+          ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2; ctx.strokeRect(322, 482, 96, 116);
+        },
+        renderProps(ctx, t) {
+          // Dojo mansion
+          drawBox25(ctx, 420, 150, 440, 170, '#1e293b', '#7c2d12', '#0f172a', 44);
+          // Warm Shoji windows
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = 'rgba(253,224,71,0.75)'; ctx.fillRect(455 + i * 62, 260, 44, 38);
+            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2; ctx.strokeRect(455 + i * 62, 260, 44, 38);
+          }
+          // Bamboo grove & sakura
+          for (let i = 0; i < 10; i++) {
+            ctx.fillStyle = '#4d7c0f'; ctx.fillRect(80 + i * 24, 150 + (i % 3) * 30, 8, 220);
+          }
+          drawCherryTree(ctx, 940, 260, 1.15, t); drawCherryTree(ctx, 880, 630, 1.0, t);
+          // Stone lanterns
+          [[555,480],[725,480]].forEach(([x,y]) => {
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(x - 6, y - 20, 12, 28);
+            ctx.fillStyle = '#fde047'; ctx.fillRect(x - 4, y - 16, 8, 8);
           });
-        }
-      });
-
-      // Rương kho báu
-      [[6, 14], [48, 22], [12, 27], [42, 6], [48, 6]].forEach(([tx, ty]) => {
-        if (!isSolidTile(state.coopMap, tx, ty)) {
-          state.chests.push({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, opened: false });
-        }
-      });
-
-      // Quái thường
-      const mobs = [
-        ['goblin', 22, 18], ['goblin', 25, 16], ['goblin', 31, 18], ['goblin', 17, 22],
-        ['goblin', 35, 22], ['goblin', 42, 24], ['goblin', 12, 10],
-        ['mage', 16, 15], ['mage', 36, 16], ['mage', 45, 27], ['mage', 15, 29],
-        ['knight', 27, 13], ['knight', 39, 18], ['knight', 20, 26]
-      ];
-      mobs.forEach(([type, tx, ty]) => {
-        const baseHp = type === 'goblin' ? 55 : type === 'mage' ? 68 : 135;
-        const baseAtk = type === 'goblin' ? 11 : type === 'mage' ? 15 : 22;
-        state.enemies.push({
-          id: Math.random(),
-          type,
-          isBoss: false,
-          x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE,
-          r: type === 'knight' ? 14 : 11,
-          hp: Math.round(baseHp * mult), maxHp: Math.round(baseHp * mult),
-          atk: Math.round(baseAtk * mult),
-          speed: type === 'goblin' ? 92 : type === 'mage' ? 56 : 52,
-          cd: 1.2, telegraph: 0, flash: 0
-        });
-      });
-
-      // Boss Chỉ Huy Đỏ Igris ở Đền Đá Cartenon (Góc Đông Bắc)
-      state.enemies.push({
-        id: 'boss_igris',
-        type: 'igris',
-        isBoss: true,
-        name: 'CHỈ HUY ĐỎ IGRIS',
-        x: 45.5 * TILE, y: 9.5 * TILE,
-        r: 20,
-        hp: Math.round(520 * mult), maxHp: Math.round(520 * mult),
-        atk: Math.round(26 * mult),
-        speed: 74,
-        cd: 1.5, telegraph: 0, teleType: 'slam', flash: 0
-      });
-    }
-
-    function initNewCoopGame() {
-      state.floor = 1;
-      state.mode = 'coop';
-      state.mergeLerp = 0;
-      state.coopMap = generateCoopMap(1);
-      state.arenaMap = generateArenaMap();
-      state.players = [createPlayer(1), createPlayer(2)];
-      spawnCoopEntities(1);
-      state.cameras[0] = { x: state.players[0].x, y: state.players[0].y };
-      state.cameras[1] = { x: state.players[1].x, y: state.players[1].y };
-      state.pvpScore = [0, 0];
-      updateTopUI();
-      showToast('Nhiệm vụ Khẩn Cấp: Phá Tinh Thể & Hạ Boss Igris (Đông Bắc)!');
-    }
-
-    function nextFloor() {
-      state.floor += 1;
-      state.coopMap = generateCoopMap(state.floor);
-      state.players.forEach((p, idx) => {
-        p.x = (idx === 0 ? 26.5 : 29.5) * TILE;
-        p.y = 33.5 * TILE;
-        p.downed = false;
-        p.hp = p.maxHp;
-        p.mp = p.maxMp;
-      });
-      spawnCoopEntities(state.floor);
-      Sound.levelUp();
-      updateTopUI();
-      showToast(`Đã tiến vào Hầm Ngục Tầng ${state.floor}! Quái vật mạnh hơn!`);
-    }
-
-    /* =========================================================
-       7. CHUYỂN ĐỔI MƯỢT MÀ GIỮA CO-OP (CHIA MÀN) & PVP (GỘP MÀN)
-       ========================================================= */
-    function startPvpMatch(resetScore = true) {
-      if (state.mode === 'coop') {
-        // Lưu toàn bộ trạng thái Co-op để quay lại không mất tiến độ
-        state.savedCoop = {
-          players: state.players.map(p => ({ ...p })),
-          shadows: state.shadows.map(s => ({ ...s })),
-          projectiles: state.projectiles.map(b => ({ ...b }))
-        };
-      }
-      state.mode = 'pvp';
-      if (resetScore) state.pvpScore = [0, 0];
-      state.pvpOrbs = [];
-      state.pvpOrbTimer = 10;
-      state.pvpCountdown = 3.1;
-      state.pvpRoundOver = 0;
-      state.shadows = [];
-      state.projectiles = [];
-
-      // Đặt vị trí đối xứng trong Đấu Trường Cartenon
-      const cy = (ARENA_H / 2) * TILE;
-      state.players.forEach((p, idx) => {
-        p.x = (idx === 0 ? 4.5 : ARENA_W - 4.5) * TILE;
-        p.y = cy;
-        p.facing = idx === 0 ? 0 : Math.PI;
-        p.downed = false;
-        p.reviveProg = 0;
-        p.atkCd = 0; p.dashCd = 0; p.specCd = 0;
-        p.invuln = 0; p.flash = 0;
-        if (state.pvpBalance) {
-          p.hp = 180; p.maxHp = 180;
-          p.mp = 100; p.maxMp = 100;
-          p.atk = 24;
-          p.speed = 185;
-        } else {
-          p.hp = p.maxHp;
-          p.mp = p.maxMp;
-        }
-      });
-
-      Sound.gong();
-      updateTopUI();
-      showToast('ĐẤU TRƯỜNG CẤP S: ĐỀN ĐÁ CARTENON — THỂ THỨC BO3!');
-    }
-
-    function returnToCoop() {
-      state.mode = 'coop';
-      if (state.savedCoop) {
-        state.players = state.savedCoop.players.map(p => ({ ...p }));
-        state.shadows = state.savedCoop.shadows.map(s => ({ ...s }));
-        state.projectiles = state.savedCoop.projectiles.map(b => ({ ...b }));
-        state.savedCoop = null;
-      }
-      state.pvpRoundOver = 0;
-      state.pvpCountdown = 0;
-      Sound.dash();
-      updateTopUI();
-      showToast('Đã quay lại Hầm Ngục Co-op (Tách 2 màn hình)!');
-    }
-
-    function toggleMode() {
-      if (state.screen !== 'playing') return;
-      if (state.mode === 'coop') startPvpMatch(true);
-      else returnToCoop();
-    }
-
-    function updateTopUI() {
-      const btnMode = document.getElementById('btnToggleMode');
-      const btnBal = document.getElementById('btnBalance');
-      const scorePill = document.getElementById('pvpScorePill');
-      const floorPill = document.getElementById('floorPill');
-      const quest = document.getElementById('questBanner');
-
-      if (state.mode === 'pvp') {
-        btnMode.textContent = '🗺️ VỀ CO-OP (TÁCH MÀN)';
-        btnMode.className = 'sys-btn coop-btn';
-        btnBal.style.display = 'inline-flex';
-        btnBal.textContent = state.pvpBalance ? '⚖️ Cân Bằng: BẬT' : '⚖️ Cân Bằng: TẮT';
-        btnBal.classList.toggle('active-toggle', state.pvpBalance);
-        scorePill.style.display = 'inline-block';
-        scorePill.textContent = `P1 ${state.pvpScore[0]} - ${state.pvpScore[1]} P2`;
-        floorPill.textContent = 'PVP BO3';
-        quest.textContent = '[ĐẤU TRƯỜNG CẤP S] Thắng 2 ván để đăng quang! Ngọc hồi phục xuất hiện giữa sân.';
-      } else {
-        btnMode.textContent = '⚔️ PVP (GỘP MÀN)';
-        btnMode.className = 'sys-btn pvp-btn';
-        btnBal.style.display = 'none';
-        scorePill.style.display = 'none';
-        floorPill.textContent = `TẦNG ${state.floor}`;
-        const bossAlive = state.enemies.some(e => e.isBoss);
-        quest.textContent = bossAlive
-          ? `[HỆ THỐNG] Tầng ${state.floor}: Phá Tinh Thể (${state.crystals.length}) • Hạ Boss Igris ở Đông Bắc!`
-          : `[HỆ THỐNG] Đã mở Cổng Sang Tầng ${state.floor + 1}! Bước vào vòng cổng xanh ở Đền Đá!`;
-      }
-    }
-
-    /* =========================================================
-       8. HIỆU ỨNG HẠT, SỐ BAY & VA CHẠM
-       ========================================================= */
-    function addParticles(x, y, color, count = 8, speed = 110) {
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const s = speed * (0.35 + Math.random() * 0.8);
-        state.particles.push({
-          x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-          life: 0.25 + Math.random() * 0.28, maxLife: 0.5,
-          color, size: 2 + Math.floor(Math.random() * 3)
-        });
-      }
-    }
-
-    function addText(x, y, text, color = '#fff', size = 13) {
-      state.texts.push({ x, y, text, color, size, life: 0.85, vy: -42 });
-    }
-
-    function moveWithCollisions(ent, dx, dy, map) {
-      const tryX = ent.x + dx;
-      const r = ent.r;
-      if (!isSolidTile(map, Math.floor((tryX - r) / TILE), Math.floor((ent.y - r) / TILE)) &&
-          !isSolidTile(map, Math.floor((tryX + r) / TILE), Math.floor((ent.y - r) / TILE)) &&
-          !isSolidTile(map, Math.floor((tryX - r) / TILE), Math.floor((ent.y + r) / TILE)) &&
-          !isSolidTile(map, Math.floor((tryX + r) / TILE), Math.floor((ent.y + r) / TILE))) {
-        ent.x = tryX;
-      }
-      const tryY = ent.y + dy;
-      if (!isSolidTile(map, Math.floor((ent.x - r) / TILE), Math.floor((tryY - r) / TILE)) &&
-          !isSolidTile(map, Math.floor((ent.x + r) / TILE), Math.floor((tryY - r) / TILE)) &&
-          !isSolidTile(map, Math.floor((ent.x - r) / TILE), Math.floor((tryY + r) / TILE)) &&
-          !isSolidTile(map, Math.floor((ent.x + r) / TILE), Math.floor((tryY + r) / TILE))) {
-        ent.y = tryY;
-      }
-    }
-
-    function gainExp(p, amount) {
-      if (state.mode === 'pvp') return;
-      p.exp += amount;
-      while (p.exp >= p.expNext) {
-        p.exp -= p.expNext;
-        p.level += 1;
-        p.expNext = Math.round(p.expNext * 1.35);
-        p.maxHp += 20; p.hp = p.maxHp;
-        p.maxMp += 12; p.mp = p.maxMp;
-        p.atk += 4;
-        const rIdx = Math.min(RANKS.length - 1, Math.floor((p.level - 1) / 2));
-        if (rIdx > p.rankIdx) {
-          p.rankIdx = rIdx;
-          showToast(`${p.name} THĂNG HẠNG THỢ SĂN RANK ${RANKS[p.rankIdx]}!`);
-        } else {
-          showToast(`${p.name} LÊN CẤP ${p.level}! HP/MP hồi đầy!`);
-        }
-        addText(p.x, p.y - 24, `LEVEL UP!`, '#facc15', 14);
-        addParticles(p.x, p.y, '#facc15', 18, 150);
-        Sound.levelUp();
-      }
-    }
-
-    function damagePlayer(target, dmg, attacker = null) {
-      if (target.invuln > 0 || target.downed) return;
-      target.hp = Math.max(0, target.hp - dmg);
-      target.flash = 0.14;
-      target.invuln = 0.25;
-      addText(target.x, target.y - 18, `-${dmg}`, '#fb7185', 13);
-      addParticles(target.x, target.y, '#f43f5e', 7, 95);
-      Sound.hit();
-      state.shake = Math.max(state.shake, 4);
-
-      if (target.hp <= 0) {
-        if (state.mode === 'pvp') {
-          state.hitstop = 0.28;
-          state.shake = 10;
-          Sound.ko();
-          const winnerIdx = target.id === 1 ? 1 : 0;
-          state.pvpScore[winnerIdx] += 1;
-          state.pvpRoundOver = 1.6;
-          updateTopUI();
-          showToast(`K.O.! ${winnerIdx === 0 ? 'P1' : 'P2'} thắng ván đấu!`);
-        } else {
-          target.downed = true;
-          target.reviveProg = 0;
-          showToast(`${target.name} đã gục! Đồng đội đứng sát để cứu (2s)!`);
-        }
-      }
-    }
-
-    function killEnemy(idx, killer) {
-      const e = state.enemies[idx];
-      if (!e) return;
-      state.enemies.splice(idx, 1);
-      addParticles(e.x, e.y, e.isBoss ? '#f43f5e' : '#a855f7', e.isBoss ? 32 : 12, 160);
-      addText(e.x, e.y - 16, e.isBoss ? 'BOSS HẠ!' : `+EXP`, '#facc15', e.isBoss ? 16 : 12);
-      state.corpses.push({ x: e.x, y: e.y, life: 16, isBoss: e.isBoss });
-      const exp = e.isBoss ? 180 : e.type === 'knight' ? 45 : 26;
-      if (killer) gainExp(killer, exp);
-      if (e.isBoss) {
-        state.portalActive = true;
-        state.portalPos = { x: 45.5 * TILE, y: 6.5 * TILE };
-        state.hitstop = 0.22;
-        state.shake = 12;
-        Sound.levelUp();
-        showToast('ĐÃ HẠ BOSS IGRIS! Cổng sang tầng tiếp theo đã mở tại Đền Đá!');
-        updateTopUI();
-      }
-    }
-
-    /* =========================================================
-       9. KỸ NĂNG & TẤN CÔNG CỦA 2 THỢ SĂN
-       ========================================================= */
-    function performAttack(p) {
-      if (p.atkCd > 0 || p.downed) return;
-      const isP1 = p.id === 1;
-      p.atkCd = isP1 ? 0.26 : 0.30;
-      p.combo = (p.combo + 1) % 3;
-      const range = isP1 ? 48 : 58;
-      const dmg = Math.round(p.atk * (p.combo === 2 ? 1.35 : 1));
-      const isCrit = p.combo === 2;
-
-      Sound.slash(!isP1);
-      state.slashes.push({
-        x: p.x + Math.cos(p.facing) * 20,
-        y: p.y + Math.sin(p.facing) * 20,
-        angle: p.facing,
-        radius: isP1 ? 30 : 40,
-        color: isP1 ? '#38bdf8' : '#fef08a',
-        life: 0.14, maxLife: 0.14
-      });
-
-      const ax = p.x + Math.cos(p.facing) * (range * 0.55);
-      const ay = p.y + Math.sin(p.facing) * (range * 0.55);
-
-      if (state.mode === 'coop') {
-        for (let i = state.enemies.length - 1; i >= 0; i--) {
-          const e = state.enemies[i];
-          if (Math.hypot(e.x - ax, e.y - ay) <= range * 0.72 + e.r) {
-            e.hp -= dmg; e.flash = 0.12;
-            addText(e.x, e.y - 16, isCrit ? `-${dmg}!` : `-${dmg}`, isCrit ? '#facc15' : '#fff', isCrit ? 14 : 12);
-            addParticles(e.x, e.y, isP1 ? '#38bdf8' : '#facc15', 5, 90);
-            if (e.hp <= 0) killEnemy(i, p);
+          drawGatePortal(ctx, 1090, 490, 30, '#f43f5e', '#9333ea', t);
+          drawMarker(ctx, 640, 370, 'Goto Ryuji', '#fb923c', t);
+        },
+        renderOverlay(ctx, t, weatherOn) {
+          if (!weatherOn) return;
+          ctx.fillStyle = 'rgba(251,207,232,0.9)';
+          for (let i = 0; i < 28; i++) {
+            ctx.beginPath(); ctx.ellipse((i * 67 + t * 34) % WORLD_W, (i * 53 + t * 20) % WORLD_H, 3, 2, t + i, 0, Math.PI * 2); ctx.fill();
           }
         }
-        for (let i = state.crystals.length - 1; i >= 0; i--) {
-          const c = state.crystals[i];
-          if (Math.hypot(c.x - ax, c.y - ay) <= range * 0.72 + 16) {
-            c.hp -= dmg; c.flash = 0.12;
-            addParticles(c.x, c.y, '#7dd3fc', 6, 90);
-            Sound.crystal();
-            if (c.hp <= 0) {
-              state.crystals.splice(i, 1);
-              p.mp = Math.min(p.maxMp, p.mp + 25);
-              p.gold += 20;
-              gainExp(p, 35);
-              addText(c.x, c.y - 12, '+MP +EXP', '#7dd3fc', 12);
-              updateTopUI();
-            }
+      },
+
+      /* 4. UNITED STATES */
+      united_states: {
+        id: 'united_states', name: 'United States (Hoa Kỳ)', group: 'openworld', rank: 'NAT', rankClass: 'b-nat',
+        arc: 'International Arc', bossNpc: 'Thomas Andre, Christopher Reed',
+        desc: 'Đại lộ Manhattan hiện đại, trụ sở bang Scavenger đen-vàng lộng lẫy, đài phun nước đá cẩm thạch, sân bay trực thăng và tượng đài vàng.',
+        atlasPos: { x: 0.16, y: 0.36 }, links: ['seoul', 'gap_dimensions'],
+        spawn: { x: 640, y: 690 },
+        collisions: [{ x: 460, y: 90, w: 360, h: 190 }, { x: 560, y: 455, w: 160, h: 120 }],
+        portals: [{ x: 1090, y: 740, r: 32, target: 'gap_dimensions', label: 'Khe Nứt Quốc Tế' }],
+        landmarks: [
+          { x: 640, y: 185, name: 'Scavenger Guild HQ', role: 'Trụ sở Thomas Andre' },
+          { x: 640, y: 515, name: 'Đài phun nước đá cẩm thạch', role: 'Quảng trường trung tâm' },
+          { x: 240, y: 520, name: 'Sân bay trực thăng (H)', role: 'Bãi đáp National Hunter' },
+          { x: 1090, y: 740, name: 'Cổng Khe Nứt', role: 'Portal → Gap Between Dimensions' }
+        ],
+        lights: [{ x: 640, y: 190, r: 210, color: '#facc15' }, { x: 640, y: 515, r: 150, color: '#38bdf8' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Grand Boulevard
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 320, WORLD_W, 110); ctx.fillRect(0, 620, WORLD_W, 110);
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(360, 430, 560, 190);
+          // Helipad
+          ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(240, 520, 74, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.font = '900 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('H', 240, 535);
+          // Fountain plaza
+          ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.ellipse(640, 515, 76, 52, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8; ctx.stroke();
+          // Animated water ring
+          ctx.strokeStyle = 'rgba(224,242,254,0.75)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(640, 515, 22 + (t * 26) % 42, 14 + (t * 18) % 28, 0, 0, Math.PI * 2); ctx.stroke();
+        },
+        renderProps(ctx, t) {
+          // Scavenger Guild HQ (Black & Gold)
+          drawBox25(ctx, 460, 90, 360, 190, '#09090b', '#18181b', '#000', 42);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.strokeRect(466, 96, 348, 178);
+          ctx.fillStyle = '#facc15'; ctx.font = '900 22px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('SCAVENGER HQ', 640, 175);
+          // Side skyscrapers
+          drawBox25(ctx, 90, 100, 190, 170, '#1e293b', '#0f172a', '#020617', 34);
+          drawBox25(ctx, 980, 100, 210, 170, '#1e293b', '#0f172a', '#020617', 34);
+          // Golden monument
+          ctx.fillStyle = '#facc15'; ctx.fillRect(1010, 480, 24, 62); ctx.fillStyle = '#fef08a'; ctx.fillRect(1014, 464, 16, 18);
+          drawGatePortal(ctx, 1090, 740, 30, '#38bdf8', '#a855f7', t);
+          drawMarker(ctx, 560, 360, 'Thomas Andre', '#facc15', t);
+          drawMarker(ctx, 730, 360, 'Christopher Reed', '#fb923c', t);
+        },
+        renderOverlay() {}
+      },
+
+      /* 5. CHINA NATION */
+      china_nation: {
+        id: 'china_nation', name: 'China Nation (Trung Quốc)', group: 'openworld', rank: 'NAT', rankClass: 'b-nat',
+        arc: 'International Arc', bossNpc: 'Liu Zhigang',
+        desc: 'Cung điện mái ngói vàng nhiều tầng, tường thành đá, cổng Paifang đỏ treo đèn lồng đung đưa, sân võ đài bát quái và hồ sen hồng.',
+        atlasPos: { x: 0.30, y: 0.25 }, links: ['seoul', 'chaos_world'],
+        spawn: { x: 640, y: 740 },
+        collisions: [{ x: 390, y: 110, w: 500, h: 185 }, { x: 110, y: 510, w: 250, h: 160 }],
+        portals: [{ x: 1090, y: 560, r: 30, target: 'chaos_world', label: 'Rift Hỗn Mang' }],
+        landmarks: [
+          { x: 640, y: 205, name: 'Hoàng Cung Mái Vàng', role: 'Đại điện Quốc gia' },
+          { x: 640, y: 495, name: 'Sân Võ Đài Bát Quái', role: 'Nơi luyện tập của Liu Zhigang' },
+          { x: 640, y: 650, name: 'Cổng Paifang Đỏ', role: 'Biểu tượng lối vào' },
+          { x: 235, y: 590, name: 'Hồ Sen Hồng', role: 'Cảnh quan cổ phong' }
+        ],
+        lights: [{ x: 640, y: 220, r: 220, color: '#facc15' }, { x: 640, y: 650, r: 150, color: '#ef4444' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#3f3f46'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          ctx.fillStyle = '#d6d3d1'; ctx.fillRect(360, 320, 560, 320);
+          // Bagua circle
+          ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(640, 495, 110, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(640, 495, 65, 0, Math.PI * 2); ctx.stroke();
+          // Lotus pond
+          ctx.fillStyle = '#0f766e';
+          ctx.beginPath(); ctx.ellipse(235, 590, 125, 82, 0, 0, Math.PI * 2); ctx.fill();
+          [[190,565],[255,580],[220,620],[290,610]].forEach(([x,y]) => {
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(x + 2, y - 2, 6, 0, Math.PI * 2); ctx.fill();
+          });
+        },
+        renderProps(ctx, t) {
+          // Golden roof palace
+          drawBox25(ctx, 390, 110, 500, 185, '#b45309', '#991b1b', '#7f1d1d', 54);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(370, 108, 540, 26); ctx.fillRect(420, 154, 440, 18);
+          // Paifang red archway
+          ctx.fillStyle = '#b91c1c';
+          ctx.fillRect(510, 620, 24, 90); ctx.fillRect(746, 620, 24, 90);
+          ctx.fillRect(480, 608, 320, 24);
+          // Swaying red lanterns
+          [530, 640, 750].forEach(lx => {
+            const sw = Math.sin(t * 2.5 + lx) * 4;
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(lx + sw, 642, 9, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.fillRect(lx - 3 + sw, 652, 6, 4);
+          });
+          drawGatePortal(ctx, 1090, 560, 30, '#facc15', '#ef4444', t);
+          drawMarker(ctx, 640, 405, 'Liu Zhigang', '#facc15', t);
+        },
+        renderOverlay() {}
+      },
+
+      /* 6. GWANAK MOUNTAIN DUNGEON */
+      gwanak_mountain: {
+        id: 'gwanak_mountain', name: 'Gwanak Mountain Dungeon', group: 'dungeon', rank: 'E-C', rankClass: 'b-ec',
+        arc: 'Urban Dungeon', bossNpc: 'Thủ lĩnh Goblin / Sói Băng',
+        desc: 'Sườn núi đá phủ thông và phong mùa thu, bậc thang rêu, suối nhỏ qua cầu gỗ, dây cảnh báo Hiệp Hội và cửa hang phát sáng mana xanh.',
+        atlasPos: { x: 0.36, y: 0.44 }, links: ['seoul'],
+        spawn: { x: 640, y: 780 },
+        collisions: [{ x: 470, y: 90, w: 340, h: 170 }, { x: 0, y: 540, w: 470, h: 70 }, { x: 780, y: 540, w: 500, h: 70 }],
+        portals: [{ x: 640, y: 230, r: 34, target: 'cartenon_temple', label: 'Vào Hang Đá' }],
+        landmarks: [
+          { x: 640, y: 225, name: 'Cửa Hang Mana Xanh', role: 'Lối vào Hầm ngục E-C' },
+          { x: 625, y: 575, name: 'Cầu Gỗ qua Suối', role: 'Đường núi' },
+          { x: 440, y: 700, name: 'Lửa trại Trinh sát', role: 'Điểm hồi phục tạm' }
+        ],
+        lights: [{ x: 640, y: 225, r: 175, color: '#38bdf8' }, { x: 440, y: 700, r: 120, color: '#f97316' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#365314'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Mossy stone staircase path
+          ctx.fillStyle = '#57534e'; ctx.fillRect(560, 220, 160, 680);
+          ctx.fillStyle = '#a8a29e';
+          for (let y = 260; y < 860; y += 28) ctx.fillRect(574, y, 132, 16);
+          // Mountain stream + bridge
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 540, WORLD_W, 70);
+          ctx.fillStyle = '#78350f'; ctx.fillRect(550, 526, 180, 98);
+        },
+        renderProps(ctx, t) {
+          // Cave mouth
+          ctx.fillStyle = '#292524'; ctx.fillRect(470, 90, 340, 170);
+          ctx.fillStyle = '#0c0a09'; ctx.beginPath(); ctx.ellipse(640, 235, 95, 72, 0, Math.PI, 0, true); ctx.fill();
+          drawGatePortal(ctx, 640, 230, 32, '#38bdf8', '#0284c7', t);
+          // Hazard tape
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+          ctx.beginPath(); ctx.moveTo(490, 340); ctx.lineTo(790, 340); ctx.stroke(); ctx.setLineDash([]);
+          // Trees
+          [[140,220],[230,300],[180,430],[1050,240],[990,390],[1120,440]].forEach(([x,y]) => drawPineTree(ctx, x, y, 1.15));
+          [[310,200],[920,210],[250,740],[980,730]].forEach(([x,y]) => drawCherryTree(ctx, x, y, 1.0, t, '#ea580c'));
+          // Campfire
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(440, 700, 12 + Math.sin(t * 9) * 2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(440, 700, 6, 0, Math.PI * 2); ctx.fill();
+          drawMarker(ctx, 440, 680, 'Trinh sát Hiệp Hội', '#34d399', t);
+        },
+        renderOverlay() {}
+      },
+
+      /* 7. HAPJEONG SUBWAY */
+      hapjeong_subway: {
+        id: 'hapjeong_subway', name: 'Hapjeong Subway Station Gate', group: 'dungeon', rank: 'C-B', rankClass: 'b-ec',
+        arc: 'Urban Subway Raid', bossNpc: 'Boss Đường Ray',
+        desc: 'Ga tàu điện ngầm Seoul với vạch vàng an toàn, biển hiệu HAPJEONG 합정, đoàn tàu cũ nhấp nháy đèn, đường ray té tia lửa và cổng tím bùng phát.',
+        atlasPos: { x: 0.50, y: 0.43 }, links: ['seoul'],
+        spawn: { x: 320, y: 310 },
+        collisions: [{ x: 0, y: 470, w: 1280, h: 170 }, { x: 240, y: 150, w: 50, h: 50 }, { x: 600, y: 150, w: 50, h: 50 }, { x: 960, y: 150, w: 50, h: 50 }],
+        portals: [{ x: 960, y: 555, r: 40, target: 'seoul', label: 'Cổng Đường Ray' }],
+        landmarks: [
+          { x: 625, y: 175, name: 'Biển Ga HAPJEONG 합정', role: 'Khu vực sân ga' },
+          { x: 360, y: 555, name: 'Đoàn tàu bỏ hoang', role: 'Vật cản & Ánh sáng nhấp nháy' },
+          { x: 960, y: 555, name: 'Cổng Tàu Điện Ngầm', role: 'Portal → Seoul' }
+        ],
+        lights: [{ x: 960, y: 555, r: 220, color: '#a855f7' }, { x: 400, y: 555, r: 140, color: '#fde68a' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Tiles
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          for (let x = 0; x < WORLD_W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+          for (let y = 0; y < WORLD_H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+          // Tracks pit
+          ctx.fillStyle = '#090d16'; ctx.fillRect(0, 470, WORLD_W, 170);
+          ctx.fillStyle = '#64748b'; ctx.fillRect(0, 505, WORLD_W, 8); ctx.fillRect(0, 595, WORLD_W, 8);
+          // Yellow tactile strip
+          ctx.fillStyle = '#eab308'; ctx.fillRect(0, 456, WORLD_W, 12); ctx.fillRect(0, 642, WORLD_W, 12);
+        },
+        renderProps(ctx, t) {
+          // Pillars + sign
+          [240, 600, 960].forEach(px => drawBox25(ctx, px, 150, 50, 50, '#475569', '#1e293b', '#0f172a', 18));
+          ctx.fillStyle = '#065f46'; ctx.fillRect(510, 88, 240, 40);
+          ctx.strokeStyle = '#34d399'; ctx.strokeRect(510, 88, 240, 40);
+          ctx.fillStyle = '#fff'; ctx.font = '900 16px ui-monospace, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('HAPJEONG 합정', 630, 114);
+          // Wrecked train car
+          drawBox25(ctx, 110, 495, 480, 120, '#475569', '#1e293b', '#0f172a', 26);
+          const blink = Math.sin(t * 14) > -0.2;
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = blink ? 'rgba(253,224,71,0.75)' : 'rgba(253,224,71,0.18)';
+            ctx.fillRect(140 + i * 74, 520, 48, 36);
+          }
+          drawGatePortal(ctx, 960, 555, 40, '#a855f7', '#38bdf8', t);
+          // Electric spark
+          if (Math.sin(t * 11) > 0.6) {
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(650, 510, 7, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        renderOverlay() {}
+      },
+
+      /* 8. TOKYO S-RANK GATE */
+      tokyo_s_gate: {
+        id: 'tokyo_s_gate', name: 'Tokyo S-Rank Gate', group: 'dungeon', rank: 'S', rankClass: 'b-s',
+        arc: 'Japan Crisis', bossNpc: 'Legia (Boss ẩn)',
+        desc: 'Ngã tư Shibuya đêm mưa với biển neon, cổng Torii đỏ giữa cao ốc tối, Cổng Hạng S tím khổng lồ và xiềng xích sắt khổng lồ trói Quân Vương.',
+        atlasPos: { x: 0.72, y: 0.44 }, links: ['japan_nation', 'demon_castle'],
+        spawn: { x: 640, y: 760 },
+        collisions: [{ x: 80, y: 90, w: 200, h: 170 }, { x: 1000, y: 90, w: 200, h: 170 }],
+        portals: [{ x: 640, y: 310, r: 62, target: 'demon_castle', label: 'Cổng Hạng S Tokyo' }],
+        landmarks: [
+          { x: 640, y: 310, name: 'Cổng Hạng S Tokyo', role: 'Boss ẩn: Legia' },
+          { x: 640, y: 590, name: 'Ngã tư Shibuya Đêm', role: 'Đường chéo Neon' },
+          { x: 250, y: 420, name: 'Cổng Torii Đỏ', role: 'Biểu tượng Nhật Bản' }
+        ],
+        lights: [{ x: 640, y: 310, r: 260, color: '#a855f7' }, { x: 180, y: 200, r: 160, color: '#ec4899' }, { x: 1100, y: 200, r: 160, color: '#38bdf8' }],
+        renderGround(ctx) {
+          ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Diagonal crosswalks
+          ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 10; ctx.setLineDash([16, 16]);
+          ctx.beginPath(); ctx.moveTo(220, 420); ctx.lineTo(1060, 780); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(1060, 420); ctx.lineTo(220, 780); ctx.stroke();
+          ctx.setLineDash([]);
+        },
+        renderProps(ctx, t) {
+          drawBox25(ctx, 80, 90, 200, 170, '#0f172a', '#020617', null, 40);
+          drawBox25(ctx, 1000, 90, 200, 170, '#0f172a', '#020617', null, 40);
+          // Neon signs
+          ctx.fillStyle = '#ec4899'; ctx.fillRect(105, 130, 140, 28);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(1030, 130, 140, 28);
+          // Red Torii
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(205, 360, 16, 110); ctx.fillRect(290, 360, 16, 110);
+          ctx.fillRect(185, 348, 140, 18); ctx.fillRect(195, 378, 120, 12);
+          // Massive S-Rank Gate + iron chains
+          drawGatePortal(ctx, 640, 310, 62, '#c084fc', '#581c87', t);
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+          [[460,460],[820,460],[420,210],[860,210]].forEach(([cx,cy]) => {
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(640, 310); ctx.stroke();
+          });
+          drawMarker(ctx, 640, 310, 'Legia (Giant Monarch)', '#e879f9', t);
+        },
+        renderOverlay(ctx, t, weatherOn) {
+          if (!weatherOn) return;
+          ctx.strokeStyle = 'rgba(125,211,252,0.3)'; ctx.lineWidth = 1.5;
+          for (let i = 0; i < 45; i++) {
+            const x = (i * 41 + t * 140) % WORLD_W, y = (i * 67 + t * 420) % WORLD_H;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 18); ctx.stroke();
           }
         }
-      } else {
-        // PvP: Đánh người chơi kia & chém tan Lính Bóng Tối
-        const other = state.players.find(o => o.id !== p.id);
-        if (other && Math.hypot(other.x - ax, other.y - ay) <= range * 0.72 + other.r) {
-          damagePlayer(other, dmg, p);
-          if (isCrit) state.hitstop = 0.05;
-        }
-        if (!isP1) {
-          for (let i = state.shadows.length - 1; i >= 0; i--) {
-            const s = state.shadows[i];
-            if (Math.hypot(s.x - ax, s.y - ay) <= range * 0.72 + s.r) {
-              s.hp -= dmg * 1.4;
-              addParticles(s.x, s.y, '#c084fc', 6, 80);
-              if (s.hp <= 0) state.shadows.splice(i, 1);
-            }
-          }
-        }
-      }
-    }
+      },
 
-    function performDash(p) {
-      if (p.dashCd > 0 || p.downed) return;
-      p.dashCd = 1.25;
-      p.dashTime = 0.16;
-      p.invuln = Math.max(p.invuln, 0.24);
-      Sound.dash();
-      addParticles(p.x, p.y, p.id === 1 ? '#60a5fa' : '#fde047', 10, 120);
-    }
-
-    function performSpecial(p) {
-      if (p.specCd > 0 || p.downed || p.mp < 28) return;
-      p.mp -= 28;
-      if (p.id === 1) {
-        // P1: TRỖI DẬY (ARISE)
-        p.specCd = 5.0;
-        Sound.arise();
-        state.shake = Math.max(state.shake, 7);
-        addText(p.x, p.y - 28, 'ARISE!', '#a855f7', 16);
-        addParticles(p.x, p.y, '#a855f7', 22, 160);
-
-        const maxShadows = state.mode === 'pvp' ? 2 : 4;
-        if (state.mode === 'coop') {
-          let raised = 0;
-          for (let i = state.corpses.length - 1; i >= 0 && state.shadows.length < maxShadows; i--) {
-            const c = state.corpses[i];
-            if (Math.hypot(c.x - p.x, c.y - p.y) < 170) {
-              state.corpses.splice(i, 1);
-              state.shadows.push({
-                x: c.x, y: c.y, r: 11, hp: 90, maxHp: 90, atk: p.atk * 0.75,
-                life: 25, cd: 0.4, speed: 125
-              });
-              raised++;
-            }
+      /* 9. CARTENON TEMPLE */
+      cartenon_temple: {
+        id: 'cartenon_temple', name: 'Cartenon Temple (Double Dungeon)', group: 'dungeon', rank: 'S / ??', rankClass: 'b-s',
+        arc: 'Double Dungeon · Khởi đầu Hệ Thống', bossNpc: 'Statue of God & 12 Tượng',
+        desc: 'Đại sảnh đá hoa cương đen-trắng kẻ caro, 12 tượng sát thủ dọc 2 bên tường mắt đỏ rực, 3 bia đá quy tắc, tế đàn tròn và Tượng Thần khổng lồ.',
+        atlasPos: { x: 0.48, y: 0.16 }, links: ['seoul', 'demon_castle'],
+        spawn: { x: 640, y: 800 },
+        collisions: [{ x: 470, y: 70, w: 340, h: 170 }],
+        portals: [{ x: 640, y: 870, r: 30, target: 'seoul', label: 'Thoát Đền Đá' }],
+        landmarks: [
+          { x: 640, y: 155, name: 'Tượng Thần (Statue of God)', role: 'Boss Huyền Thoại · Mắt Laser' },
+          { x: 640, y: 500, name: 'Tế Đàn Hiến Tế', role: 'Vòng ma thuật trung tâm' },
+          { x: 420, y: 310, name: '3 Bia Đá Quy Tắc', role: 'Sùng Bái · Tán Dương · Chứng Minh' }
+        ],
+        lights: [{ x: 640, y: 165, r: 210, color: '#ef4444' }, { x: 640, y: 500, r: 190, color: '#38bdf8' }],
+        renderGround(ctx, t) {
+          for (let y = 0; y < WORLD_H; y += 64) for (let x = 0; x < WORLD_W; x += 64) {
+            ctx.fillStyle = ((x / 64 + y / 64) % 2 === 0) ? '#1e293b' : '#0b1120';
+            ctx.fillRect(x, y, 64, 64);
           }
-          if (raised === 0) {
-            // Sóng ám ảnh nếu không có xác gần
-            state.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 95, color: '#a855f7', ring: true, life: 0.3, maxLife: 0.3 });
-            for (let i = state.enemies.length - 1; i >= 0; i--) {
-              const e = state.enemies[i];
-              if (Math.hypot(e.x - p.x, e.y - p.y) < 100) {
-                e.hp -= p.atk * 1.6; e.flash = 0.16;
-                addText(e.x, e.y - 16, `-${Math.round(p.atk * 1.6)}`, '#c084fc', 14);
-                if (e.hp <= 0) killEnemy(i, p);
-              }
-            }
-          } else {
-            showToast(`TRỖI DẬY! Triệu hồi ${raised} Lính Bóng Tối!`);
+          // Sacrifice altar magic circle
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(640, 500, 120, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(640, 500, 88, 0, Math.PI * 2); ctx.stroke();
+          // Glowing blue runes
+          ctx.strokeStyle = `rgba(56,189,248,${0.4 + Math.sin(t * 3) * 0.25})`;
+          ctx.beginPath(); ctx.moveTo(640, 380); ctx.lineTo(640, 620); ctx.moveTo(520, 500); ctx.lineTo(760, 500); ctx.stroke();
+        },
+        renderProps(ctx, t) {
+          // Colossal Statue of God
+          drawBox25(ctx, 470, 70, 340, 170, '#334155', '#1e293b', '#0f172a', 40);
+          ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(640, 145, 42, 0, Math.PI * 2); ctx.fill();
+          // Red glowing eyes + periodic thin laser sweep
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(626, 140, 6, 0, Math.PI * 2); ctx.arc(654, 140, 6, 0, Math.PI * 2); ctx.fill();
+          if (Math.sin(t * 1.4) > 0.55) {
+            ctx.strokeStyle = 'rgba(244,63,94,0.85)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(626, 140); ctx.lineTo(640 + Math.sin(t * 3) * 280, 780); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(654, 140); ctx.lineTo(640 + Math.sin(t * 3) * 280, 780); ctx.stroke();
           }
-        } else {
-          // PvP: triệu hồi tối đa 2 Lính Bóng Tối cân bằng
-          while (state.shadows.length < maxShadows) {
-            const a = Math.random() * Math.PI * 2;
-            state.shadows.push({
-              x: p.x + Math.cos(a) * 28, y: p.y + Math.sin(a) * 28,
-              r: 10, hp: 46, maxHp: 46, atk: 12,
-              life: 9, cd: 0.5, speed: 132
+          // 12 Assassin Statues
+          for (let i = 0; i < 6; i++) {
+            const sy = 250 + i * 95;
+            [140, 1140].forEach(sx => {
+              ctx.fillStyle = '#334155'; ctx.fillRect(sx - 18, sy - 26, 36, 52);
+              ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 8, sy - 16, 4, 4); ctx.fillRect(sx + 4, sy - 16, 4, 4);
             });
           }
-        }
-      } else {
-        // P2: KIẾM VŨ QUANG MINH
-        p.specCd = 4.6;
-        Sound.lightDance();
-        state.shake = Math.max(state.shake, 7);
-        addText(p.x, p.y - 28, 'KIẾM VŨ!', '#fde047', 16);
-        addParticles(p.x, p.y, '#facc15', 26, 175);
-        state.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 105, color: '#fef08a', ring: true, life: 0.32, maxLife: 0.32 });
-
-        const rad = 110;
-        if (state.mode === 'coop') {
-          for (let i = state.enemies.length - 1; i >= 0; i--) {
-            const e = state.enemies[i];
-            if (Math.hypot(e.x - p.x, e.y - p.y) < rad + e.r) {
-              const dmg = Math.round(p.atk * 2.1);
-              e.hp -= dmg; e.flash = 0.16;
-              addText(e.x, e.y - 16, `-${dmg}!`, '#fde047', 15);
-              if (e.hp <= 0) killEnemy(i, p);
-            }
-          }
-        } else {
-          const p1 = state.players[0];
-          if (Math.hypot(p1.x - p.x, p1.y - p.y) < rad + p1.r) {
-            damagePlayer(p1, Math.round(p.atk * 1.45), p);
-            // Đẩy lùi
-            const ang = Math.atan2(p1.y - p.y, p1.x - p.x);
-            moveWithCollisions(p1, Math.cos(ang) * 32, Math.sin(ang) * 32, state.arenaMap);
-          }
-          // Chém tan bóng tối của P1
-          state.shadows = state.shadows.filter(s => Math.hypot(s.x - p.x, s.y - p.y) > rad);
-        }
-      }
-    }
-
-    /* =========================================================
-       10. CẬP NHẬT LOGIC GAME (GAME LOOP)
-       ========================================================= */
-    function update(dt) {
-      state.time += dt;
-      if (state.toastTimer > 0) {
-        state.toastTimer -= dt;
-        if (state.toastTimer <= 0) document.getElementById('systemToast').classList.remove('show');
-      }
-
-      // Nội suy mượt khi gộp/tách màn hình
-      const targetMerge = state.mode === 'pvp' ? 1 : 0;
-      state.mergeLerp += (targetMerge - state.mergeLerp) * Math.min(1, dt * 6.5);
-
-      if (state.screen !== 'playing') return;
-
-      if (state.hitstop > 0) {
-        state.hitstop -= dt;
-        return;
-      }
-      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
-
-      const map = state.mode === 'pvp' ? state.arenaMap : state.coopMap;
-
-      // Đếm ngược PvP
-      if (state.mode === 'pvp') {
-        if (state.pvpCountdown > 0) {
-          state.pvpCountdown -= dt;
-          if (state.pvpCountdown <= 0) Sound.gong();
-          justPressed.clear();
-          return;
-        }
-        if (state.pvpRoundOver > 0) {
-          state.pvpRoundOver -= dt;
-          if (state.pvpRoundOver <= 0) {
-            if (state.pvpScore[0] >= 2 || state.pvpScore[1] >= 2) {
-              const winName = state.pvpScore[0] >= 2 ? 'P1 — THỢ SĂN BÓNG TỐI' : 'P2 — NỮ KIẾM SƯ ÁNH SÁNG';
-              openResultOverlay('[CHIẾN THẮNG!]', `${winName} ĐĂNG QUANG!`, `Tỉ số chung cuộc: P1 ${state.pvpScore[0]} - ${state.pvpScore[1]} P2`, [
-                { text: '⚔️ ĐẤU LẠI', cls: 'sys-btn pvp-btn btn-lg', fn: () => { closeOverlays(); startPvpMatch(true); } },
-                { text: '🗺️ VỀ CO-OP', cls: 'sys-btn coop-btn btn-lg', fn: () => { closeOverlays(); returnToCoop(); } }
-              ]);
-            } else {
-              startPvpMatch(false);
-            }
-          }
-          justPressed.clear();
-          return;
-        }
-        // Ngọc hồi máu xuất hiện định kỳ giữa đấu trường
-        state.pvpOrbTimer -= dt;
-        if (state.pvpOrbTimer <= 0 && state.pvpOrbs.length < 2) {
-          state.pvpOrbTimer = 12;
-          state.pvpOrbs.push({ x: (ARENA_W / 2) * TILE, y: (ARENA_H / 2) * TILE });
-          showToast('Ngọc Hồi Phục đã xuất hiện giữa Đấu Trường!');
-        }
-      }
-
-      // Cập nhật 2 người chơi
-      state.players.forEach(p => {
-        if (p.atkCd > 0) p.atkCd -= dt;
-        if (p.dashCd > 0) p.dashCd -= dt;
-        if (p.specCd > 0) p.specCd -= dt;
-        if (p.invuln > 0) p.invuln -= dt;
-        if (p.flash > 0) p.flash -= dt;
-        if (p.dashTime > 0) p.dashTime -= dt;
-        p.mp = Math.min(p.maxMp, p.mp + dt * 5.5);
-
-        if (p.downed) return;
-
-        let ix = 0, iy = 0;
-        if (p.id === 1) {
-          if (keys.has('KeyA')) ix -= 1;
-          if (keys.has('KeyD')) ix += 1;
-          if (keys.has('KeyW')) iy -= 1;
-          if (keys.has('KeyS')) iy += 1;
-          if (justPressed.has('KeyF')) performAttack(p);
-          if (justPressed.has('KeyG')) performDash(p);
-          if (justPressed.has('KeyE')) performSpecial(p);
-        } else {
-          if (keys.has('ArrowLeft')) ix -= 1;
-          if (keys.has('ArrowRight')) ix += 1;
-          if (keys.has('ArrowUp')) iy -= 1;
-          if (keys.has('ArrowDown')) iy += 1;
-          if (justPressed.has('KeyJ') || justPressed.has('Numpad1')) performAttack(p);
-          if (justPressed.has('KeyK') || justPressed.has('Numpad2')) performDash(p);
-          if (justPressed.has('KeyL') || justPressed.has('Numpad3')) performSpecial(p);
-        }
-
-        if (ix !== 0 || iy !== 0) {
-          const len = Math.hypot(ix, iy);
-          ix /= len; iy /= len;
-          p.facing = Math.atan2(iy, ix);
-          p.stepAnim += dt * 10;
-          const spd = p.speed * (p.dashTime > 0 ? 2.8 : 1);
-          moveWithCollisions(p, ix * spd * dt, iy * spd * dt, map);
-        }
-
-        // Hồi máu ở vòng phép Quảng Trường (Co-op)
-        if (state.mode === 'coop') {
-          const tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE);
-          if (map[ty] && map[ty][tx] === 3) {
-            p.hp = Math.min(p.maxHp, p.hp + dt * 22);
-            p.mp = Math.min(p.maxMp, p.mp + dt * 24);
-          }
-          // Mở rương
-          state.chests.forEach(c => {
-            if (!c.opened && Math.hypot(c.x - p.x, c.y - p.y) < 30) {
-              c.opened = true;
-              p.hp = Math.min(p.maxHp, p.hp + 55);
-              p.atk += 3;
-              gainExp(p, 50);
-              Sound.levelUp();
-              addText(c.x, c.y - 16, 'RƯƠNG: +ATK +HP', '#facc15', 13);
-            }
+          // 3 Rule Tablets
+          [['Sùng Bái', 420], ['Tán Dương', 640], ['Chứng Minh', 860]].forEach(([lb, tx]) => {
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(tx - 46, 286, 92, 34);
+            ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(tx - 46, 286, 92, 34);
+            ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lb, tx, 307);
           });
-          // Cổng sang tầng tiếp theo
-          if (state.portalActive && Math.hypot(state.portalPos.x - p.x, state.portalPos.y - p.y) < 32) {
-            nextFloor();
+          drawGatePortal(ctx, 640, 870, 28, '#38bdf8', '#1d4ed8', t);
+        },
+        renderOverlay() {}
+      },
+
+      /* 10. DEMON CASTLE */
+      demon_castle: {
+        id: 'demon_castle', name: 'Demon Castle (Lâu Đài Quỷ)', group: 'dungeon', rank: 'S', rankClass: 'b-s',
+        arc: 'Boss Tower 100 Tầng', bossNpc: 'Cerberus & Demon King Baran',
+        desc: 'Đảo pháo đài đá obsidian bao quanh bởi dung nham sôi, cầu đá hẹp (Cerberus), tháp Gothic và Đấu trường Tầng 100 sấm sét trắng-xanh của Baran.',
+        atlasPos: { x: 0.78, y: 0.25 }, links: ['tokyo_s_gate', 'cartenon_temple', 'chaos_world'],
+        spawn: { x: 640, y: 790 },
+        collisions: [{ x: 0, y: 650, w: 540, h: 110 }, { x: 740, y: 650, w: 540, h: 110 }],
+        portals: [{ x: 640, y: 210, r: 44, target: 'chaos_world', label: 'Tầng 100 · Baran' }],
+        landmarks: [
+          { x: 640, y: 210, name: 'Ngai Tầng 100 · Baran', role: 'Bạch Viêm & Sấm Sét' },
+          { x: 640, y: 695, name: 'Cầu Dung Nham · Cerberus', role: 'Cổng canh 3 đầu' }
+        ],
+        lights: [{ x: 640, y: 210, r: 240, color: '#38bdf8' }, { x: 640, y: 695, r: 220, color: '#f97316' }],
+        renderGround(ctx, t) {
+          ctx.fillStyle = '#991b1b'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Boiling magma wave
+          ctx.fillStyle = '#ea580c';
+          for (let i = 0; i < 18; i++) {
+            ctx.beginPath(); ctx.ellipse((i * 110 + t * 25) % (WORLD_W + 80), 690 + Math.sin(t * 2 + i) * 18, 56, 22, 0, 0, Math.PI * 2); ctx.fill();
           }
-        } else {
-          // Nhặt ngọc hồi máu PvP
-          for (let i = state.pvpOrbs.length - 1; i >= 0; i--) {
-            const o = state.pvpOrbs[i];
-            if (Math.hypot(o.x - p.x, o.y - p.y) < 26) {
-              state.pvpOrbs.splice(i, 1);
-              p.hp = Math.min(p.maxHp, p.hp + 50);
-              p.mp = Math.min(p.maxMp, p.mp + 30);
-              Sound.crystal();
-              addText(p.x, p.y - 18, '+50 HP', '#34d399', 14);
-            }
+          // Obsidian island
+          ctx.fillStyle = '#18181b'; ctx.fillRect(210, 80, 860, 570);
+          ctx.fillStyle = '#27272a'; ctx.fillRect(540, 640, 200, 140);
+          ctx.fillStyle = '#18181b'; ctx.fillRect(360, 760, 560, 150);
+          // Arena circle
+          ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(640, 240, 150, 0, Math.PI * 2); ctx.stroke();
+        },
+        renderProps(ctx, t) {
+          drawGatePortal(ctx, 640, 210, 44, '#e0f2fe', '#3b82f6', t);
+          // Lightning arcs (White Flames)
+          if (Math.sin(t * 9) > 0.35) {
+            ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(490, 120); ctx.lineTo(560, 180); ctx.lineTo(640, 210); ctx.stroke();
           }
+          // Gothic spires
+          [[240,120],[1010,120],[240,560],[1010,560]].forEach(([sx,sy]) => drawBox25(ctx, sx, sy, 48, 72, '#09090b', '#27272a', null, 24));
+          drawMarker(ctx, 640, 695, 'Cerberus (Canh Cổng)', '#f97316', t);
+          drawMarker(ctx, 640, 320, 'Demon King Baran', '#7dd3fc', t);
+        },
+        renderOverlay(ctx, t, weatherOn) {
+          if (!weatherOn) return;
+          ctx.fillStyle = '#fb923c';
+          for (let i = 0; i < 24; i++) ctx.fillRect((i * 59 + t * 20) % WORLD_W, (WORLD_H - (t * 60 + i * 48) % WORLD_H), 3, 5);
         }
-      });
+      },
 
-      // Hồi sinh đồng đội trong Co-op
-      if (state.mode === 'coop') {
-        const [p1, p2] = state.players;
-        if (p1.downed && p2.downed) {
-          openResultOverlay('[THẤT BẠI]', 'CẢ 2 THỢ SĂN ĐÃ GỤC NGÃ!', `Bạn đã dừng chân tại Hầm Ngục Tầng ${state.floor}.`, [
-            { text: '🔄 CHƠI LẠI TỪ ĐẦU', cls: 'sys-btn coop-btn btn-lg', fn: () => { closeOverlays(); initNewCoopGame(); state.screen = 'playing'; } }
-          ]);
-        } else {
-          [[p1, p2], [p2, p1]].forEach(([down, savior]) => {
-            if (down.downed && !savior.downed && Math.hypot(down.x - savior.x, down.y - savior.y) < 42) {
-              down.reviveProg += dt / 2.0;
-              if (down.reviveProg >= 1) {
-                down.downed = false; down.reviveProg = 0;
-                down.hp = Math.round(down.maxHp * 0.55);
-                Sound.levelUp();
-                showToast(`${savior.name} đã hồi sinh ${down.name}!`);
-              }
-            }
-          });
-        }
-      }
-
-      // AI Lính Bóng Tối
-      for (let i = state.shadows.length - 1; i >= 0; i--) {
-        const s = state.shadows[i];
-        s.life -= dt;
-        if (s.cd > 0) s.cd -= dt;
-        if (s.life <= 0) { state.shadows.splice(i, 1); continue; }
-        let target = null, bestD = 9999;
-        if (state.mode === 'coop') {
-          state.enemies.forEach(e => {
-            const d = Math.hypot(e.x - s.x, e.y - s.y);
-            if (d < bestD) { bestD = d; target = e; }
-          });
-        } else {
-          target = state.players[1];
-          bestD = Math.hypot(target.x - s.x, target.y - s.y);
-        }
-        if (target) {
-          const ang = Math.atan2(target.y - s.y, target.x - s.x);
-          if (bestD > 26) moveWithCollisions(s, Math.cos(ang) * s.speed * dt, Math.sin(ang) * s.speed * dt, map);
-          if (bestD < 32 && s.cd <= 0) {
-            s.cd = 0.7;
-            if (state.mode === 'coop') {
-              target.hp -= s.atk; target.flash = 0.1;
-              if (target.hp <= 0) {
-                const idx = state.enemies.indexOf(target);
-                if (idx >= 0) killEnemy(idx, state.players[0]);
-              }
-            } else {
-              damagePlayer(target, Math.round(s.atk), state.players[0]);
-            }
-          }
-        }
-      }
-
-      // AI Quái & Boss (Co-op)
-      if (state.mode === 'coop') {
-        state.enemies.forEach(e => {
-          if (e.flash > 0) e.flash -= dt;
-          if (e.cd > 0) e.cd -= dt;
-          let target = null, bestD = 380;
-          state.players.forEach(p => {
-            if (!p.downed) {
-              const d = Math.hypot(p.x - e.x, p.y - e.y);
-              if (d < bestD) { bestD = d; target = p; }
-            }
-          });
-          if (!target) return;
-
-          const ang = Math.atan2(target.y - e.y, target.x - e.x);
-          if (e.telegraph > 0) {
-            e.telegraph -= dt;
-            if (e.telegraph <= 0) {
-              const rad = e.isBoss ? 88 : 58;
-              state.slashes.push({ x: e.x, y: e.y, angle: 0, radius: rad, color: '#f43f5e', ring: true, life: 0.28, maxLife: 0.28 });
-              state.players.forEach(p => {
-                if (Math.hypot(p.x - e.x, p.y - e.y) < rad) damagePlayer(p, e.atk);
-              });
-              state.shake = Math.max(state.shake, e.isBoss ? 8 : 5);
-            }
-            return;
-          }
-
-          if (e.type === 'mage') {
-            if (bestD > 170) moveWithCollisions(e, Math.cos(ang) * e.speed * dt, Math.sin(ang) * e.speed * dt, map);
-            if (e.cd <= 0 && bestD < 320) {
-              e.cd = 2.1;
-              state.projectiles.push({
-                x: e.x, y: e.y, vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195,
-                r: 6, dmg: e.atk, color: '#fb923c', life: 2.5
-              });
-            }
-          } else {
-            if (bestD > 28) moveWithCollisions(e, Math.cos(ang) * e.speed * dt, Math.sin(ang) * e.speed * dt, map);
-            if (e.isBoss || e.type === 'knight') {
-              if (bestD < 95 && e.cd <= 0) {
-                e.cd = e.isBoss ? 2.6 : 3.2;
-                e.telegraph = 0.72; // Cảnh báo vòng tròn đỏ trước khi dậm
-              }
-            } else if (bestD < 32 && e.cd <= 0) {
-              e.cd = 0.95;
-              damagePlayer(target, e.atk);
-            }
-          }
-        });
-      }
-
-      // Đạn phép
-      for (let i = state.projectiles.length - 1; i >= 0; i--) {
-        const b = state.projectiles[i];
-        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-        if (b.life <= 0 || isSolidTile(map, Math.floor(b.x / TILE), Math.floor(b.y / TILE))) {
-          state.projectiles.splice(i, 1); continue;
-        }
-        state.players.forEach(p => {
-          if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r) {
-            damagePlayer(p, b.dmg);
-            state.projectiles.splice(i, 1);
-          }
-        });
-      }
-
-      // Dọn xác, hạt, vệt kiếm, chữ bay
-      state.corpses = state.corpses.filter(c => (c.life -= dt) > 0);
-      state.particles = state.particles.filter(pt => {
-        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
-        return (pt.life -= dt) > 0;
-      });
-      state.slashes = state.slashes.filter(sl => (sl.life -= dt) > 0);
-      state.texts = state.texts.filter(t => {
-        t.y += t.vy * dt;
-        return (t.life -= dt) > 0;
-      });
-
-      // Camera bám mượt P1 & P2
-      state.players.forEach((p, idx) => {
-        state.cameras[idx].x += (p.x - state.cameras[idx].x) * Math.min(1, dt * 8);
-        state.cameras[idx].y += (p.y - state.cameras[idx].y) * Math.min(1, dt * 8);
-      });
-
-      justPressed.clear();
-    }
-
-    /* =========================================================
-       11. VẼ ĐỒ HỌA PIXEL-ART & SPLIT-SCREEN / MERGE VIEW
-       ========================================================= */
-    function drawTile(g, t, x, y, tx, ty) {
-      if (t === 0) {
-        g.fillStyle = (tx + ty) % 2 === 0 ? '#5c6b73' : '#53626a';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#48565d';
-        g.fillRect(x + 4, y + 6, 4, 2);
-      } else if (t === 1) {
-        g.fillStyle = '#243040';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#334155';
-        g.fillRect(x + 2, y + 2, TILE - 4, 12);
-        g.fillStyle = '#1e293b';
-        g.fillRect(x, y + 26, TILE, 6);
-      } else if (t === 2) {
-        g.fillStyle = (tx + ty) % 2 === 0 ? '#788591' : '#6c7985';
-        g.fillRect(x, y, TILE, TILE);
-        g.strokeStyle = 'rgba(15,23,42,0.22)';
-        g.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-      } else if (t === 3) {
-        g.fillStyle = '#0c4a6e';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#38bdf8';
-        g.globalAlpha = 0.35 + Math.sin(state.time * 4) * 0.15;
-        g.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
-        g.globalAlpha = 1;
-      } else if (t === 4) {
-        g.fillStyle = '#2f6e4a';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#3c885c';
-        g.fillRect(x + 6, y + 8, 4, 4);
-        g.fillRect(x + 20, y + 18, 4, 4);
-      } else if (t === 5) {
-        g.fillStyle = '#6c7985';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#475569';
-        g.fillRect(x + 4, y + 2, TILE - 8, TILE - 4);
-        g.fillStyle = '#94a3b8';
-        g.fillRect(x + 6, y + 4, TILE - 12, 8);
-      } else if (t === 6) {
-        g.fillStyle = '#6c7985';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#334155';
-        g.fillRect(x + 3, y, TILE - 6, TILE);
-        g.fillStyle = '#38bdf8';
-        g.fillRect(x + 9, y + 8, 4, 3);
-        g.fillRect(x + 19, y + 8, 4, 3);
-      } else if (t === 7) {
-        g.fillStyle = '#6c7985';
-        g.fillRect(x, y, TILE, TILE);
-        g.fillStyle = '#451a03';
-        g.fillRect(x + 13, y + 12, 6, 16);
-        g.fillStyle = '#facc15';
-        const f = Math.sin(state.time * 12 + tx) * 2;
-        g.fillRect(x + 11, y + 6 + f, 10, 8);
-      }
-    }
-
-    function drawWorld(g, map, camX, camY, vw, vh) {
-      g.save();
-      const sx = (Math.random() - 0.5) * state.shake;
-      const sy = (Math.random() - 0.5) * state.shake;
-      g.translate(Math.floor(vw / 2 - camX + sx), Math.floor(vh / 2 - camY + sy));
-
-      const startX = Math.max(0, Math.floor((camX - vw / 2) / TILE) - 1);
-      const endX = Math.min(map[0].length - 1, Math.ceil((camX + vw / 2) / TILE) + 1);
-      const startY = Math.max(0, Math.floor((camY - vh / 2) / TILE) - 1);
-      const endY = Math.min(map.length - 1, Math.ceil((camY + vh / 2) / TILE) + 1);
-
-      for (let y = startY; y <= endY; y++) {
-        for (let x = startX; x <= endX; x++) {
-          drawTile(g, map[y][x], x * TILE, y * TILE, x, y);
-        }
-      }
-
-      if (state.mode === 'coop') {
-        // Cổng sang tầng tiếp theo
-        if (state.portalActive) {
-          g.beginPath();
-          g.arc(state.portalPos.x, state.portalPos.y, 22 + Math.sin(state.time * 6) * 3, 0, Math.PI * 2);
-          g.fillStyle = 'rgba(56,189,248,0.45)';
-          g.fill();
-          g.lineWidth = 3;
-          g.strokeStyle = '#e0f2fe';
-          g.stroke();
-        }
-        // Xác chờ ARISE
-        state.corpses.forEach(c => {
-          g.fillStyle = 'rgba(168,85,247,0.45)';
-          g.beginPath();
-          g.arc(c.x, c.y, 9 + Math.sin(state.time * 5) * 2, 0, Math.PI * 2);
-          g.fill();
-        });
-        // Tinh thể Mana
-        state.crystals.forEach(c => {
-          g.drawImage(SPRITES.crystal, c.x - 16, c.y - 16, 32, 32);
-        });
-        // Rương
-        state.chests.forEach(c => {
-          if (!c.opened) g.drawImage(SPRITES.chest, c.x - 14, c.y - 14, 28, 28);
-        });
-      } else {
-        // Ngọc hồi máu PvP
-        state.pvpOrbs.forEach(o => {
-          g.fillStyle = '#34d399';
-          g.beginPath();
-          g.arc(o.x, o.y, 10 + Math.sin(state.time * 6) * 2, 0, Math.PI * 2);
-          g.fill();
-          g.strokeStyle = '#ecfdf5';
-          g.lineWidth = 2;
-          g.stroke();
-        });
-      }
-
-      // Lính Bóng Tối
-      state.shadows.forEach(s => {
-        g.drawImage(SPRITES.shadow, s.x - 15, s.y - 15, 30, 30);
-      });
-
-      // Quái & Boss
-      if (state.mode === 'coop') {
-        state.enemies.forEach(e => {
-          if (e.telegraph > 0) {
-            const rad = e.isBoss ? 88 : 58;
-            g.fillStyle = 'rgba(244,63,94,0.25)';
-            g.strokeStyle = '#fb7185';
-            g.lineWidth = 2;
-            g.beginPath();
-            g.arc(e.x, e.y, rad, 0, Math.PI * 2);
-            g.fill(); g.stroke();
-          }
-          const size = e.isBoss ? 52 : e.type === 'knight' ? 36 : 30;
-          g.drawImage(SPRITES[e.type], e.x - size / 2, e.y - size / 2, size, size);
-          // Thanh HP nhỏ trên đầu quái
-          const bw = e.isBoss ? 56 : 28;
-          g.fillStyle = '#0f172a';
-          g.fillRect(e.x - bw / 2, e.y - size / 2 - 8, bw, 5);
-          g.fillStyle = e.isBoss ? '#f43f5e' : '#ef4444';
-          g.fillRect(e.x - bw / 2, e.y - size / 2 - 8, bw * Math.max(0, e.hp / e.maxHp), 5);
-        });
-      }
-
-      // 2 Thợ Săn
-      state.players.forEach(p => {
-        g.save();
-        if (p.downed) g.globalAlpha = 0.55;
-        const bob = Math.sin(p.stepAnim) * 1.5;
-        g.drawImage(p.id === 1 ? SPRITES.p1 : SPRITES.p2, p.x - 16, p.y - 18 + bob, 32, 32);
-        if (p.flash > 0) {
-          g.fillStyle = 'rgba(255,255,255,0.65)';
-          g.fillRect(p.x - 12, p.y - 16, 24, 28);
-        }
-        g.restore();
-
-        if (p.downed) {
-          g.fillStyle = '#fbbf24';
-          g.font = 'bold 10px monospace';
-          g.textAlign = 'center';
-          g.fillText('CỨU!', p.x, p.y - 24);
-          if (p.reviveProg > 0) {
-            g.fillStyle = '#0f172a';
-            g.fillRect(p.x - 18, p.y - 34, 36, 5);
-            g.fillStyle = '#34d399';
-            g.fillRect(p.x - 18, p.y - 34, 36 * p.reviveProg, 5);
-          }
-        }
-      });
-
-      // Vệt chém & vòng sóng
-      state.slashes.forEach(sl => {
-        const a = sl.life / sl.maxLife;
-        g.save();
-        g.globalAlpha = a;
-        g.strokeStyle = sl.color;
-        g.lineWidth = sl.ring ? 5 : 6;
-        g.beginPath();
-        if (sl.ring) g.arc(sl.x, sl.y, sl.radius * (1.1 - a * 0.4), 0, Math.PI * 2);
-        else g.arc(sl.x, sl.y, sl.radius, sl.angle - 0.9, sl.angle + 0.9);
-        g.stroke();
-        g.restore();
-      });
-
-      // Đạn phép
-      state.projectiles.forEach(b => {
-        g.fillStyle = b.color;
-        g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
-      });
-
-      // Hạt hiệu ứng
-      state.particles.forEach(pt => {
-        g.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        g.fillStyle = pt.color;
-        g.fillRect(pt.x, pt.y, pt.size, pt.size);
-      });
-      g.globalAlpha = 1;
-
-      // Số sát thương bay
-      state.texts.forEach(t => {
-        g.globalAlpha = Math.max(0, t.life);
-        g.font = `900 ${t.size}px monospace`;
-        g.textAlign = 'center';
-        g.fillStyle = '#000';
-        g.fillText(t.text, t.x + 1, t.y + 1);
-        g.fillStyle = t.color;
-        g.fillText(t.text, t.x, t.y);
-      });
-      g.globalAlpha = 1;
-
-      g.restore();
-    }
-
-    function drawPlayerHUD(g, p, ox, oy, w, alignRight) {
-      const pad = 12;
-      const bw = 186;
-      const x = alignRight ? ox + w - bw - pad : ox + pad;
-      const y = oy + 14;
-
-      g.fillStyle = 'rgba(7,16,33,0.88)';
-      g.strokeStyle = p.id === 1 ? '#38bdf8' : '#fbbf24';
-      g.lineWidth = 2;
-      g.fillRect(x, y, bw, 66);
-      g.strokeRect(x, y, bw, 66);
-
-      g.fillStyle = '#f8fafc';
-      g.font = 'bold 12px monospace';
-      g.textAlign = 'left';
-      g.fillText(`${p.name} • LV.${p.level} [${RANKS[p.rankIdx]}]`, x + 8, y + 16);
-
-      // HP
-      g.fillStyle = '#0f172a';
-      g.fillRect(x + 8, y + 23, bw - 16, 11);
-      g.fillStyle = p.id === 1 ? '#38bdf8' : '#f59e0b';
-      g.fillRect(x + 8, y + 23, (bw - 16) * Math.max(0, p.hp / p.maxHp), 11);
-      g.fillStyle = '#fff';
-      g.font = 'bold 9px monospace';
-      g.fillText(`HP ${Math.ceil(p.hp)}/${p.maxHp}`, x + 12, y + 32);
-
-      // MP
-      g.fillStyle = '#0f172a';
-      g.fillRect(x + 8, y + 38, bw - 16, 8);
-      g.fillStyle = '#a855f7';
-      g.fillRect(x + 8, y + 38, (bw - 16) * Math.max(0, p.mp / p.maxMp), 8);
-
-      // Skill CD indicator
-      g.fillStyle = '#cbd5e1';
-      g.font = 'bold 9px monospace';
-      const specName = p.id === 1 ? 'E:ARISE' : 'L:KIẾM VŨ';
-      g.fillText(p.specCd > 0 ? `${specName} (${p.specCd.toFixed(1)}s)` : `${specName} SẴN SÀNG`, x + 8, y + 58);
-    }
-
-    function drawMinimap(g, ox, oy, w) {
-      const mw = 96, mh = 72;
-      const x = ox + w - mw - 12, y = oy + 86;
-      g.fillStyle = 'rgba(7,16,33,0.85)';
-      g.strokeStyle = 'rgba(125,211,252,0.5)';
-      g.lineWidth = 1.5;
-      g.fillRect(x, y, mw, mh);
-      g.strokeRect(x, y, mw, mh);
-
-      const sx = mw / (MAP_W * TILE), sy = mh / (MAP_H * TILE);
-      // Tinh thể
-      g.fillStyle = '#38bdf8';
-      state.crystals.forEach(c => g.fillRect(x + c.x * sx - 1, y + c.y * sy - 1, 2, 2));
-      // Boss
-      state.enemies.forEach(e => {
-        if (e.isBoss) {
-          g.fillStyle = '#f43f5e';
-          g.fillRect(x + e.x * sx - 2, y + e.y * sy - 2, 5, 5);
-        }
-      });
-      // P1 & P2
-      g.fillStyle = '#60a5fa';
-      g.fillRect(x + state.players[0].x * sx - 2, y + state.players[0].y * sy - 2, 4, 4);
-      g.fillStyle = '#facc15';
-      g.fillRect(x + state.players[1].x * sx - 2, y + state.players[1].y * sy - 2, 4, 4);
-    }
-
-    function render() {
-      ctx.clearRect(0, 0, viewW, viewH);
-      if (state.players.length < 2) return;
-
-      if (state.mergeLerp < 0.5) {
-        // CHẾ ĐỘ CO-OP: CHIA ĐÔI 2 NỬA MÀN HÌNH
-        const half = Math.floor(viewW / 2);
-
-        // Nửa trái: P1
-        ctx.save();
-        ctx.beginPath(); ctx.rect(0, 0, half, viewH); ctx.clip();
-        drawWorld(ctx, state.coopMap, state.cameras[0].x, state.cameras[0].y, half, viewH);
-        drawPlayerHUD(ctx, state.players[0], 0, 0, half, false);
-        drawMinimap(ctx, 0, 0, half);
-        ctx.restore();
-
-        // Nửa phải: P2
-        ctx.save();
-        ctx.beginPath(); ctx.rect(half, 0, viewW - half, viewH); ctx.clip();
-        ctx.translate(half, 0);
-        drawWorld(ctx, state.coopMap, state.cameras[1].x, state.cameras[1].y, viewW - half, viewH);
-        drawPlayerHUD(ctx, state.players[1], 0, 0, viewW - half, true);
-        drawMinimap(ctx, 0, 0, viewW - half);
-        ctx.restore();
-
-        // Vách ngăn Hệ Thống phát sáng ở giữa
-        const dividerW = Math.max(2, 4 * (1 - state.mergeLerp));
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(half - dividerW / 2, 0, dividerW, viewH);
-      } else {
-        // CHẾ ĐỘ PVP: GỘP THÀNH 1 MÀN HÌNH LỚN ĐẤU TRƯỜNG
-        const camX = (ARENA_W * TILE) / 2;
-        const camY = (ARENA_H * TILE) / 2;
-        drawWorld(ctx, state.arenaMap, camX, camY, viewW, viewH);
-        drawPlayerHUD(ctx, state.players[0], 0, 0, viewW, false);
-        drawPlayerHUD(ctx, state.players[1], 0, 0, viewW, true);
-
-        if (state.pvpCountdown > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.45)';
-          ctx.fillRect(0, 0, viewW, viewH);
-          ctx.font = '900 84px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#facc15';
-          const label = state.pvpCountdown > 0.6 ? Math.ceil(state.pvpCountdown) : 'ĐẤU!';
-          ctx.fillText(label, viewW / 2, viewH / 2 + 24);
-        }
-      }
-    }
-
-    /* =========================================================
-       12. ĐIỀU KHIỂN MENU, OVERLAY & KHỞI CHẠY
-       ========================================================= */
-    function closeOverlays() {
-      document.getElementById('menuOverlay').classList.add('hidden');
-      document.getElementById('pauseOverlay').classList.add('hidden');
-      document.getElementById('resultOverlay').classList.add('hidden');
-    }
-
-    function openResultOverlay(tag, title, desc, buttons) {
-      state.screen = 'gameover';
-      document.getElementById('resultTag').textContent = tag;
-      document.getElementById('resultTitle').textContent = title;
-      document.getElementById('resultDesc').textContent = desc;
-      const box = document.getElementById('resultActions');
-      box.innerHTML = '';
-      buttons.forEach(b => {
-        const el = document.createElement('button');
-        el.className = b.cls;
-        el.textContent = b.text;
-        el.onclick = b.fn;
-        box.appendChild(el);
-      });
-      document.getElementById('resultOverlay').classList.remove('hidden');
-    }
-
-    function togglePause() {
-      if (state.screen === 'playing') {
-        state.screen = 'paused';
-        document.getElementById('pauseOverlay').classList.remove('hidden');
-      } else if (state.screen === 'paused') {
-        state.screen = 'playing';
-        document.getElementById('pauseOverlay').classList.add('hidden');
-      }
-    }
-
-    document.getElementById('btnStartCoop').onclick = () => {
-      Sound.init();
-      closeOverlays();
-      initNewCoopGame();
-      state.screen = 'playing';
-    };
-    document.getElementById('btnStartPvp').onclick = () => {
-      Sound.init();
-      closeOverlays();
-      initNewCoopGame();
-      state.screen = 'playing';
-      startPvpMatch(true);
-    };
-    document.getElementById('btnToggleMode').onclick = toggleMode;
-    document.getElementById('btnBalance').onclick = () => {
-      state.pvpBalance = !state.pvpBalance;
-      updateTopUI();
-    };
-    document.getElementById('btnSound').onclick = (e) => {
-      Sound.enabled = !Sound.enabled;
-      e.target.textContent = Sound.enabled ? '🔊' : '🔇';
-    };
-    document.getElementById('btnPause').onclick = togglePause;
-    document.getElementById('btnResume').onclick = togglePause;
-    document.getElementById('btnRestart').onclick = () => {
-      closeOverlays();
-      initNewCoopGame();
-      state.screen = 'playing';
-    };
-    document.getElementById('btnPauseRestart').onclick = () => {
-      closeOverlays();
-      initNewCoopGame();
-      state.screen = 'playing';
-    };
-
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      update(dt);
-      render();
-      requestAnimationFrame(loop);
-    }
-
-    drawPreviews();
-    initNewCoopGame();
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
+      /* 11. RED GATE */
+      red_gate: {
+        id: 'red_gate', name: 'Red Gate (Cổng Đỏ)', group: 'dungeon', rank: 'A-S', rankClass: 'b-s',
+        arc: 'Sinh tồn Băng Giá', bossNpc: 'Tank (Gấu Băng) & Barca',
+        desc: 'Hầm ngục bão tuyết phủ kín cây thông băng, hồ đóng băng nứt nẻ và trại sinh tồn ấm áp với ánh lửa cam đối lập sắc xanh lạnh.',
+        atlasPos: { x: 0.25, y: 0.62 }, links: ['gap_dimensions'],
+        spawn: { x: 640, y: 690 },
+        collisions: [{ x: 470, y: 90, w: 340, h: 150 }],
+        portals: [{ x: 640, y: 225, r: 34, target: 'gap_dimensions', label: 'Hang Barca' }],
+        landmarks: [
+          { x: 640, y: 560, name: 'Trại Sinh Tồn Ấm Áp', role: 'Lều cam & Lửa trại' },
+          { x: 640, y: 225, name: 'Hang Băng · Barca', role: 'Boss Ice Elf' },
+          { x: 310, y: 420, name: 'Hồ Băng Nứt · Tank', role: 'Gấu Băng thủ lĩnh' }
+        ],
+        lights: [{ x: 640, y: 560, r: 190, color: '#f97316' }, { x: 640, y: 225, r: 160, color: '#ef4444' }],
+        renderGround(ctx) {
+          ctx.fillStyle = '#dbeafe'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+          // Frozen lake
+          ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.ellipse(310, 420, 140, 90, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.stroke();
+        },
+        renderProps(ctx, t) {
+          // Icy cave
+          ctx.fillStyle = '#0c4a6e'; ctx.fillRect(470, 90, 340, 150);
+          drawGatePortal(ctx, 640, 225, 34, '#ef4444', '#7f1d1d', t);
+          // Snow pines
+          [[140,210],[1080,210],[160,680],[1060,650],[930,360]].forEach(([x,y]) => drawPineTree(ctx, x, y, 1.2, '#0c4a6e', '#0369a1', true));
+          // Survival camp tents + campfire
+          ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(560, 560); ctx.lineTo(620, 560); ctx.lineTo(590, 515); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(655, 565, 13 + Math.sin(t * 8) * 2, 0, Math.PI * 2); ctx.fill();
+          drawMarker(ctx, 310, 420, 'Tank (Gấu Băng
