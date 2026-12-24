@@ -253,7 +253,7 @@ const CHARS = {
   ace: { id:'ace', name:'Ace', price:2500, maxHp:140, color:0xea580c, badge:'#c2410c', icon:'☄️', skills:[{key:'F',key2:'J',name:'Fire Fist',cd:0.8,dmg:6},{key:'G',key2:'K',name:'Fire Gun',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Flame Pillar',cd:4.2,dmg:29},{key:'R',key2:'I',name:'Dai Enkai: Entei',cd:9.0,dmg:48,ultTitle:'DAI ENKAI: ENTEI!'}] },
   shanks: { id:'shanks', name:'Shanks', price:25000, maxHp:165, color:0x991b1b, badge:'#991b1b', icon:'🗡️', skills:[{key:'F',key2:'J',name:'Gryphon Slash',cd:0.76,dmg:7},{key:'G',key2:'K',name:'Divine Flash',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Conqueror Haki',cd:4.5,dmg:28},{key:'R',key2:'I',name:'Kamusari',cd:9.0,dmg:48,ultTitle:'KAMUSARI: DIVINE DEPARTURE!'}] },
   kaido: { id:'kaido', name:'Kaido', price:30000, maxHp:180, color:0x7e22ce, badge:'#7e22ce', icon:'🐉', skills:[{key:'F',key2:'J',name:'Kanabo Bash',cd:0.88,dmg:7},{key:'G',key2:'K',name:'Bolo Breath',cd:3.2,dmg:26},{key:'H',key2:'L',name:'Dragon Roar',cd:4.8,dmg:30},{key:'R',key2:'I',name:'Thunder Bagua',cd:9.5,dmg:50,ultTitle:'RAIMEI HAKKE!'}] },
-  law: { id:'law', name:'Law', price:18000, maxHp:145, color:0x0ea5e9, badge:'#0284c7', icon:'💉', skills:[{key:'F',key2:'J',name:'ROOM Slash',cd:0.78,dmg:6},{key:'G',key2:'K',name:'Shambles',cd:2.6,dmg:22},{key:'H',key2:'L',name:'Gamma Knife',cd:4.2,dmg:30},{key:'R',key2:'I',name:'Puncture Wille',cd:9.0,dmg:50,ultTitle:'K-ROOM: PUNCTURE WILLE!'}] },
+  law: { id:'law', name:'Law', price:18000, maxHp:145, color:0x0ea5e9, badge:'#0284c7', icon:'💉', skills:[{key:'F',key2:'J',name:'ROOM Slash',cd:0.78,dmg:8},{key:'G',key2:'K',name:'Shambles',cd:2.6,dmg:24},{key:'H',key2:'L',name:'Gamma Knife',cd:4.2,dmg:32},{key:'R',key2:'I',name:'Puncture Wille',cd:9.0,dmg:54,ultTitle:'K-ROOM: PUNCTURE WILLE!'},{key:'V',key2:'O',name:'BẬT ROOM',cd:1.0,dmg:0}] },
   doflamingo: { id:'doflamingo', name:'Doflamingo', price:22000, maxHp:150, color:0xec4899, badge:'#db2777', icon:'🦩', skills:[{key:'F',key2:'J',name:'String Whip',cd:0.76,dmg:6},{key:'G',key2:'K',name:'Overheat',cd:2.8,dmg:24},{key:'H',key2:'L',name:'Ever White',cd:4.4,dmg:29},{key:'R',key2:'I',name:'God Thread',cd:9.2,dmg:48,ultTitle:'16 HOLY BULLETS: GOD THREAD!'}] },
   yamato: { id:'yamato', name:'Yamato', price:32000, maxHp:170, color:0x06b6d4, badge:'#0891b2', icon:'❄️', skills:[{key:'F',key2:'J',name:'Takeru Strike',cd:0.78,dmg:7},{key:'G',key2:'K',name:'Narikabura',cd:2.7,dmg:25},{key:'H',key2:'L',name:'Glacial Fang',cd:4.4,dmg:30},{key:'R',key2:'I',name:'White Serpent',cd:9.2,dmg:52,ultTitle:'HIMOROGI: WHITE SERPENT!'}] },
   blackbeard: { id:'blackbeard', name:'Blackbeard', price:40000, maxHp:170, color:0x1f2937, badge:'#334155', icon:'🌑', skills:[{key:'F',key2:'J',name:'Quake Punch',cd:0.86,dmg:7},{key:'G',key2:'K',name:'Black Hole',cd:3.4,dmg:23},{key:'H',key2:'L',name:'Liberation',cd:4.6,dmg:29},{key:'R',key2:'I',name:'Cataclysm',cd:9.5,dmg:48,ultTitle:'YAMI + GURA CATACLYSM!'}] },
@@ -790,7 +790,7 @@ let players = [], boss = null; const keys = {};
 function createFighter(pid, charId, x, z, angle) {
   const data = CHARS[charId], rig = createCharacterRig(charId);
   rig.root.add(createFootIndicator(pid === 1 ? 0xef4444 : 0x3b82f6)); rig.root.position.set(x, 0, z); rig.root.rotation.y = angle; battleGroup.add(rig.root);
-  return { pid, charId, data, rig, mesh: rig.root, x, y:0, z, vx:0, vy:0, vz:0, angle, hp: data.maxHp, maxHp: data.maxHp, rage:0, awakened:false, awakeTimer:0, stamina:100, dashCd:0, dashCharges:3, dashRecharge:0, invulnTimer:0, cds:[0,0,0,0], comboStep:0, comboReset:0, hitCount:0, hitComboTimer:0, animState:'idle', animTimer:0, flashTimer:0, onGround:true };
+  return { pid, charId, data, rig, mesh: rig.root, x, y:0, z, vx:0, vy:0, vz:0, angle, hp: data.maxHp, maxHp: data.maxHp, rage:0, awakened:false, awakeTimer:0, stamina:100, dashCd:0, dashCharges:3, dashRecharge:0, invulnTimer:0, cds:[0,0,0,0,0], roomActive:false, roomTimer:0, roomMesh:null, comboStep:0, comboReset:0, hitCount:0, hitComboTimer:0, animState:'idle', animTimer:0, flashTimer:0, onGround:true };
 }
 function createBoss() {
   const rig = createCharacterRig('kaido'); rig.root.scale.setScalar(1.95); rig.root.position.set(0, 0, -10); battleGroup.add(rig.root);
@@ -848,10 +848,32 @@ function activateAwakening(p) {
   } else triggerCutscene(p, `${p.data.name.toUpperCase()} AWAKENING!`);
   spawnGroundRing(p.x, p.z, auraColor, 11, 0.7, 0.35); spawnEnergyPillar(p.x, p.z, auraColor, 2.5, 20, 0.65); playSfx(520, 0.4, 'sawtooth', 0.14);
 }
-function triggerCutscene(attacker, title) { cutsceneTimer = 1.35; cutsceneAttacker = attacker; document.getElementById('cutsceneText').textContent = title; document.body.classList.add('cutscene'); }
+function triggerCutscene(attacker, title) { cutsceneTimer = 2.6; cutsceneAttacker = attacker; document.getElementById('cutsceneText').textContent = title; document.body.classList.add('cutscene'); spawnGroundRing(attacker.x, attacker.z, attacker.data.color || 0xff2233, 14, 1.2, 0.28); spawnEnergyPillar(attacker.x, attacker.z, attacker.data.color || 0xff2233, 3.2, 26, 1.1); }
 
 function useSkill(attacker, slot) {
-  if (gameState !== 'playing' || attacker.hp <= 0 || attacker.cds[slot] > 0) return;
+  if (gameState !== 'playing' || attacker.hp <= 0 || !attacker.data.skills[slot] || attacker.cds[slot] > 0) return;
+  if (attacker.charId === 'law') {
+    if (slot === 4) {
+      attacker.cds[4] = attacker.data.skills[4].cd;
+      attacker.roomActive = true;
+      attacker.roomTimer = 10.0;
+      if (attacker.roomMesh && attacker.roomMesh.parent) attacker.roomMesh.parent.remove(attacker.roomMesh);
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(12.5, 32, 20),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.45 })
+      );
+      dome.position.set(attacker.x, 1.5, attacker.z);
+      battleGroup.add(dome);
+      attacker.roomMesh = dome;
+      showToast('🔵 Ope Ope: ROOM ĐÃ BẬT (10s)!');
+      playSfx(520, 0.28, 'sine', 0.12);
+      return;
+    }
+    if ((slot === 1 || slot === 2 || slot === 3) && !attacker.roomActive) {
+      showToast('⚠️ Law phải BẬT ROOM (V / O) trước!');
+      return;
+    }
+  }
   const sk = attacker.data.skills[slot]; attacker.cds[slot] = sk.cd;
   if (slot === 0) { attacker.vx += Math.sin(attacker.angle) * 5.5; attacker.vz += Math.cos(attacker.angle) * 5.5; }
   const fx = Math.sin(attacker.angle), fz = Math.cos(attacker.angle);
@@ -1046,7 +1068,7 @@ function useSkill(attacker, slot) {
   } else {
     getTargetsFor(attacker).forEach(t => { if (Math.hypot(t.x - hitX, t.z - hitZ) <= range) { applyDamage(attacker, t, sk.dmg, slot === 3 ? 16 : (slot === 0 ? 5 : 10), slot === 3, slot === 0); if (slot === 3) ultHit = true; } });
   }
-  if (ultHit && sk.ultTitle) triggerCutscene(attacker, sk.ultTitle);
+  if (slot === 3 && sk.ultTitle) triggerCutscene(attacker, sk.ultTitle);
   playSfx(slot === 3 ? 130 : 280, 0.16, 'triangle', 0.08);
 }
 
@@ -1146,6 +1168,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyG') { useSkill(localP, 1); sendNet({ type: 'skill', slot: 1 }); }
   if (e.code === 'KeyH') { useSkill(localP, 2); sendNet({ type: 'skill', slot: 2 }); }
   if (e.code === 'KeyR') { useSkill(localP, 3); sendNet({ type: 'skill', slot: 3 }); }
+  if (e.code === 'KeyV' && localP && localP.data.skills[4]) { useSkill(localP, 4); sendNet({ type: 'skill', slot: 4 }); }
   if (e.code === 'KeyT' && localP) { activateAwakening(localP); sendNet({ type: 'awake' }); }
 
   if (!netMode && !p2IsAI && controlScheme !== 'kb_pad') {
@@ -1153,6 +1176,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyK' || e.code === 'Digit2' || e.code === 'Numpad2') useSkill(players[1], 1);
     if (e.code === 'KeyL' || e.code === 'Digit3' || e.code === 'Numpad3') useSkill(players[1], 2);
     if (e.code === 'KeyI' || e.code === 'Digit4' || e.code === 'Numpad4') useSkill(players[1], 3);
+    if (e.code === 'KeyO' && players[1] && players[1].data.skills[4]) useSkill(players[1], 4);
     if ((e.code === 'KeyU' || e.code === 'Digit5' || e.code === 'Numpad5') && players[1]) activateAwakening(players[1]);
     if ((e.code === 'Enter' || e.code === 'Slash' || e.code === 'Numpad0') && players[1].onGround) { players[1].vy = 11.5; players[1].onGround = false; }
     if (e.code === 'Period' || e.code === 'ShiftRight' || e.code === 'NumpadDecimal') doDash(players[1]);
@@ -1210,6 +1234,15 @@ function animate(now) {
     } else { p.dashRecharge = 0; }
     if (p.comboReset > 0) { p.comboReset -= dt; if (p.comboReset <= 0) p.comboStep = 0; }
     if (p.hitComboTimer > 0) { p.hitComboTimer -= dt; if (p.hitComboTimer <= 0) p.hitCount = 0; }
+    if (p.roomActive) {
+      p.roomTimer -= dt;
+      if (p.roomMesh) { p.roomMesh.rotation.y += dt * 0.6; p.roomMesh.position.set(p.x, 1.5, p.z); }
+      if (p.roomTimer <= 0) {
+        p.roomActive = false;
+        if (p.roomMesh && p.roomMesh.parent) p.roomMesh.parent.remove(p.roomMesh);
+        p.roomMesh = null;
+      }
+    }
 
     const isLocalControlled = netMode
       ? ((isHost && idx === 0) || (!isHost && idx === 1))
