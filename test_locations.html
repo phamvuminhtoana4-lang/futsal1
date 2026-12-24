@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Solo Leveling — Test 14 Địa Điểm & Hầm Ngục</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #070b14;
+    color: #e6f2ff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  aside {
+    width: 280px;
+    background: #0d1424;
+    border-right: 1px solid #1e3a5f;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px;
+    gap: 6px;
+  }
+  aside h2 {
+    font-size: 14px;
+    color: #4cc9ff;
+    letter-spacing: 0.6px;
+    margin: 8px 0 4px;
+    text-transform: uppercase;
+  }
+  .loc-btn {
+    text-align: left;
+    background: #121c33;
+    border: 1px solid #22375a;
+    color: #d8e8ff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.15s;
+  }
+  .loc-btn:hover { border-color: #4cc9ff; background: #172747; }
+  .loc-btn.active {
+    background: linear-gradient(90deg, #10325d, #162447);
+    border-color: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    color: #fff;
+    font-weight: 600;
+  }
+  .badge {
+    float: right;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #93c5fd;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 10px;
+    overflow: auto;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: #0d1424;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ctrl-btn {
+    background: #16223c;
+    border: 1px solid #2c4a75;
+    color: #dbeafe;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .ctrl-btn.active, .ctrl-btn:hover { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #04070d;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 360px;
+  }
+  canvas {
+    width: 100%;
+    max-width: 960px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: #000;
+  }
+  .meta-bar {
+    background: #0d1424;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #b6cceb;
+  }
+  .meta-bar strong { color: #5cd6ff; }
+</style>
+</head>
+<body>
+  <aside id="sidebar"></aside>
+  <main>
+    <div class="topbar">
+      <div>
+        <div id="title" style="font-size:16px;font-weight:700;color:#7dd3fc;"></div>
+        <div id="fnName" style="font-size:12px;color:#8ba6cc;font-family:monospace;"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" data-tod="day">Ngày</button>
+        <button class="ctrl-btn" data-tod="dusk">Hoàng hôn</button>
+        <button class="ctrl-btn" data-tod="night">Đêm</button>
+        <span style="color:#334155">|</span>
+        <button class="ctrl-btn active" data-zoom="1">1x</button>
+        <button class="ctrl-btn" data-zoom="1.5">1.5x</button>
+        <button class="ctrl-btn" data-zoom="2">2x</button>
+        <span style="color:#334155">|</span>
+        <button class="ctrl-btn" id="toggleAnim">Tạm dừng</button>
+        <button class="ctrl-btn" id="toggleGrid">Lưới tọa độ</button>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="preview" width="960" height="540"></canvas>
+    </div>
+    <div class="meta-bar" id="metaBar"></div>
+  </main>
+
+<script>
+/* ============================================================================
+   [BAT DAU DAN SOLO_LOCATIONS VAO GAME CHINH TAI DAY]
+   Gồm 14 hàm vẽ Canvas 2D độc lập + danh mục metadata SOLO_LOCATIONS
+   Chữ ký mọi hàm vẽ: drawFn(ctx, w, h, t, tod)
+   - t: thời gian chạy (giây) để tạo animation
+   - tod: 'day' | 'dusk' | 'night'
+   ============================================================================ */
+
+const LOC_HELPERS = {
+  seededRand(seed) {
+    let s = seed | 0;
+    return () => {
+      s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
+  sky(ctx, w, h, stops) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    stops.forEach((c, i) => g.addColorStop(i / Math.max(1, stops.length - 1), c));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  },
+  pickTod(tod, day, dusk, night) {
+    return tod === 'night' ? night : tod === 'dusk' ? dusk : day;
+  },
+  glow(ctx, x, y, r, inner, outer = 'rgba(0,0,0,0)') {
+    if (r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, inner);
+    g.addColorStop(1, outer);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  },
+  poly(ctx, pts, fill, stroke = null, lw = 1) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  },
+  stars(ctx, w, h, count, seed, t, alpha = 0.85) {
+    const rnd = this.seededRand(seed);
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const x = rnd() * w;
+      const y = rnd() * h * 0.65;
+      const r = 0.7 + rnd() * 1.5;
+      const tw = 0.5 + 0.5 * Math.sin(t * (1.2 + rnd() * 2.5) + i);
+      ctx.fillStyle = `rgba(225,240,255,${alpha * (0.35 + 0.65 * tw)})`;
+      ctx.fillRect(x, y, r * 1.6, r * 1.6);
+    }
+    ctx.restore();
+  },
+  windows(ctx, x, y, bw, bh, cols, rows, lit, dark, seed, prob) {
+    const rnd = this.seededRand(seed);
+    const padX = Math.max(3, bw * 0.1);
+    const padY = Math.max(4, bh * 0.08);
+    const cw = (bw - padX * 2) / cols;
+    const ch = (bh - padY * 2) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.fillStyle = rnd() < prob ? lit : dark;
+        ctx.fillRect(x + padX + c * cw + 1, y + padY + r * ch + 1, Math.max(1, cw - 3), Math.max(1, ch - 3));
+      }
+    }
+  },
+  gatePortal(ctx, cx, cy, rx, ry, inner, outer, t, label = '') {
+    ctx.save();
+    this.glow(ctx, cx, cy, Math.max(rx, ry) * 1.9, outer, 'rgba(0,0,0,0)');
+    ctx.translate(cx, cy);
+    for (let i = 4; i >= 1; i--) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * (i / 4), ry * (i / 4), 0, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? inner : outer;
+      ctx.globalAlpha = 0.25 + (4 - i) * 0.18;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = inner;
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 6; k++) {
+      const a0 = t * 1.8 + k * (Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.85, ry * 0.85, 0, a0, a0 + 0.55);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#e0f7ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    if (label) {
+      ctx.fillStyle = 'rgba(8,14,28,0.85)';
+      ctx.fillRect(-30, -ry - 26, 60, 18);
+      ctx.strokeStyle = inner;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-30, -ry - 26, 60, 18);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 0, -ry - 13);
+    }
+    ctx.restore();
+  },
+  applyOverlay(ctx, w, h, tod, strength = 1) {
+    if (tod === 'dusk') {
+      ctx.fillStyle = `rgba(255,110,45,${0.12 * strength})`;
+      ctx.fillRect(0, 0, w, h);
+    } else if (tod === 'night') {
+      ctx.fillStyle = `rgba(6,12,35,${0.28 * strength})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+};
+
+/* 1. SEOUL (Hàn Quốc) */
+function drawLocSeoul(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#3a82c4', '#7ab8e8', '#d4ecff'], ['#241c4a', '#9c3d54', '#f4976c'], ['#050817', '#0e1b3d', '#1c2f59']));
+  if (tod !== 'day') H.stars(ctx, w, h, 55, 11, t, tod === 'night' ? 0.9 : 0.35);
+
+  // Núi Bukhansan xa
+  H.poly(ctx, [[0, 360], [110, 235], [220, 270], [340, 200], [490, 260], [640, 215], [780, 265], [960, 225], [960, 540], [0, 540]],
+    H.pickTod(tod, '#51749c', '#3c2b4a', '#0f1b33'));
+
+  // Tháp Namsan
+  const tx = 185, ty = 228;
+  ctx.fillStyle = H.pickTod(tod, '#374c66', '#282036', '#101829');
+  ctx.fillRect(tx - 4, ty - 88, 8, 92);
+  ctx.beginPath(); ctx.ellipse(tx, ty - 70, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(tx - 1, ty - 122, 2, 34);
+  const beacon = 0.5 + 0.5 * Math.sin(t * 4);
+  H.glow(ctx, tx, ty - 122, 16, `rgba(56,189,248,${0.4 + beacon * 0.5})`);
+
+  // Cao ốc nền sau
+  const rnd = H.seededRand(101);
+  const lit = H.pickTod(tod, '#cbe8ff', '#ffd580', '#7dd3fc');
+  const dark = H.pickTod(tod, '#2b4764', '#262038', '#0a1224');
+  const winProb = H.pickTod(tod, 0.25, 0.55, 0.65);
+  for (let i = 0; i < 16; i++) {
+    const bw = 42 + rnd() * 44;
+    const bh = 110 + rnd() * 165;
+    const bx = i * 62 - 12;
+    const by = 405 - bh;
+    ctx.fillStyle = H.pickTod(tod, '#233b59', '#1e1b33', '#0d172e');
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = H.pickTod(tod, '#35567e', '#36274f', '#192a4d');
+    ctx.fillRect(bx, by, bw, 4);
+    H.windows(ctx, bx, by, bw, bh - 20, 4, Math.floor(bh / 18), lit, dark, 200 + i, winProb);
+  }
+
+  // Trụ sở Hiệp Hội Thợ Săn Hàn Quốc (giữa phải)
+  const gx = 425, gy = 148, gw = 165, gh = 258;
+  ctx.fillStyle = '#0e1d36';
+  ctx.fillRect(gx, gy, gw, gh);
+  ctx.fillStyle = '#1b355c';
+  ctx.fillRect(gx + 8, gy + 8, gw - 16, gh - 16);
+  // Mái kính nghiêng
+  H.poly(ctx, [[gx - 10, gy + 12], [gx + gw / 2, gy - 32], [gx + gw + 10, gy + 12]], '#1e3a5f', '#38bdf8', 2);
+  H.windows(ctx, gx + 12, gy + 45, gw - 24, gh - 85, 6, 9, '#56ccf2', '#0b162b', 333, 0.55);
+  // Huy hiệu Hiệp Hội [H]
+  H.glow(ctx, gx + gw / 2, gy + 26, 36, 'rgba(56,189,248,0.55)');
+  ctx.fillStyle = '#071225';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(gx + gw / 2, gy + 26, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e0f7ff';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('H', gx + gw / 2, gy + 33);
+
+  // Vỉa hè & đại lộ Seoul
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 405, w, 30);
+  ctx.fillStyle = '#1e2430';
+  ctx.fillRect(0, 435, w, 105);
+  // Vạch kẻ đường & vạch qua đường
+  ctx.fillStyle = '#cbd5e1';
+  for (let x = 30; x < w; x += 80) ctx.fillRect(x, 484, 42, 4);
+  for (let y = 442; y < 530; y += 16) ctx.fillRect(465, y, 86, 8);
+
+  // Đèn đường Seoul
+  [90, 290, 680, 860].forEach(lx => {
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(lx, 330, 5, 78);
+    ctx.fillRect(lx - 4, 326, 20, 4);
+    H.glow(ctx, lx + 12, 332, tod === 'day' ? 18 : 54, 'rgba(255,230,150,0.45)');
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(lx + 8, 329, 8, 4);
+  });
+
+  // Xe cộ chạy ngang
+  for (let c = 0; c < 3; c++) {
+    const cx = ((t * (75 + c * 22) + c * 310) % (w + 140)) - 70;
+    const cy = c % 2 === 0 ? 452 : 504;
+    ctx.fillStyle = c === 1 ? '#dc2626' : '#e2e8f0';
+    ctx.fillRect(cx, cy, 48, 16);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(cx + 10, cy - 8, 26, 9);
+    H.glow(ctx, cx + 48, cy + 8, 18, 'rgba(254,240,138,0.55)');
+  }
+
+  // Cổng hầm ngục xanh xuất hiện ở quảng trường phía phải
+  H.gatePortal(ctx, 770, 365, 36, 52, '#38bdf8', 'rgba(14,165,233,0.45)', t, 'GATE C');
+  H.applyOverlay(ctx, w, h, tod, 0.45);
+}
+
+/* 2. JEJU ISLAND */
+function drawLocJejuIsland(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#4f6d8a', '#9c8c84', '#e0a57f'], ['#2a1026', '#7d2433', '#d96b38'], ['#090612', '#261224', '#4d1b26']));
+  if (tod === 'night') H.stars(ctx, w, h, 35, 22, t, 0.55);
+
+  // Núi lửa Hallasan
+  H.poly(ctx, [[120, 320], [340, 145], [510, 140], [740, 320]], H.pickTod(tod, '#3d4554', '#332433', '#161321'));
+  // Miệng núi lửa & khói
+  for (let i = 0; i < 6; i++) {
+    const px = 420 + Math.sin(t * 0.5 + i) * 35 + i * 28;
+    const py = 135 - ((t * 14 + i * 26) % 120);
+    H.glow(ctx, px, py, 32 + i * 8, 'rgba(90,75,85,0.28)');
+  }
+
+  // Biển Jeju có sóng động
+  const seaY = 305;
+  H.sky(ctx, w, h - seaY, ['#0f3454', '#082036']);
+  ctx.fillStyle = H.pickTod(tod, '#0e4a6e', '#262b4d', '#09182b');
+  ctx.fillRect(0, seaY, w, 120);
+  ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+  ctx.lineWidth = 2;
+  for (let r = 0; r < 6; r++) {
+    const y = seaY + 12 + r * 14;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 24) {
+      const wy = y + Math.sin(x * 0.03 + t * 2 + r) * 3;
+      x === 0 ? ctx.moveTo(x, wy) : ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+  }
+
+  // Bờ đá bazan đen đặc trưng đảo Jeju
+  H.poly(ctx, [[0, 375], [220, 345], [480, 368], [760, 330], [960, 355], [960, 540], [0, 540]], '#1f232c');
+  H.poly(ctx, [[0, 420], [320, 395], [640, 412], [960, 390], [960, 540], [0, 540]], '#14171f');
+
+  // Tổ Kiến Chúa (Ant Nest Mound) khổng lồ
+  const ax = 685, ay = 398;
+  H.poly(ctx, [[ax - 135, ay + 12], [ax - 95, ay - 75], [ax - 35, ay - 165], [ax + 20, ay - 175], [ax + 78, ay - 110], [ax + 135, ay + 12]], '#2c181a', '#5c262a', 2);
+  // Các lỗ hang phát sáng đỏ
+  [[ax - 22, ay - 95, 18], [ax + 26, ay - 65, 22], [ax - 55, ay - 30, 14]].forEach(([hx, hy, hr]) => {
+    H.glow(ctx, hx, hy, hr * 2.1, 'rgba(239,68,68,0.45)');
+    ctx.fillStyle = '#180507';
+    ctx.beginPath(); ctx.ellipse(hx, hy, hr, hr * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Bóng kiến bay xa
+  for (let b = 0; b < 7; b++) {
+    const bx = ax + Math.sin(t * (0.9 + b * 0.1) + b * 1.4) * (95 + b * 18);
+    const by = ay - 175 - (b % 3) * 28 + Math.cos(t * 2.2 + b) * 10;
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(bx - 4, by - 2, 8, 4);
+    const flap = Math.sin(t * 22 + b) * 6;
+    ctx.strokeStyle = 'rgba(220,220,230,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(bx, by); ctx.lineTo(bx - 7, by - 6 + flap);
+    ctx.moveTo(bx, by); ctx.lineTo(bx + 7, by - 6 - flap);
+    ctx.stroke();
+  }
+
+  // Hàng rào/tàn tích bê tông phòng tuyến bên trái
+  ctx.fillStyle = '#374151';
+  ctx.fillRect(90, 360, 120, 48);
+  H.poly(ctx, [[85, 360], [160, 344], [215, 360]], '#4b5563');
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(102, 372, 95, 6);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('RAID S-RANK', 150, 396);
+
+  // Tro tàn núi lửa & tia lửa bay
+  const rnd = H.seededRand(77);
+  for (let i = 0; i < 28; i++) {
+    const ex = (rnd() * w + t * (18 + rnd() * 24)) % w;
+    const ey = (rnd() * h - t * (12 + rnd() * 18) + h * 10) % h;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(249,115,22,0.8)' : 'rgba(226,232,240,0.4)';
+    ctx.fillRect(ex, ey, 3, 3);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.5);
+}
+
+/* 3. GWANAK MOUNTAIN DUNGEON */
+function drawLocGwanakMountain(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#4f86b8', '#95c4e2', '#e4f4ff'], ['#242442', '#7a4b63', '#f2a97c'], ['#070d1c', '#101d36', '#1e3552']));
+  if (tod !== 'day') H.stars(ctx, w, h, 45, 31, t);
+
+  // Dãy núi nhiều lớp mờ sương
+  H.poly(ctx, [[0, 340], [160, 175], [310, 245], [510, 130], [720, 225], [880, 165], [960, 220], [960, 540], [0, 540]], H.pickTod(tod, '#5b7d94', '#4e3c54', '#16253b'));
+  H.poly(ctx, [[0, 385], [220, 270], [420, 310], [670, 235], [960, 305], [960, 540], [0, 540]], H.pickTod(tod, '#2f5242', '#26333d', '#0c1d24'));
+
+  // Sương mù thung lũng trôi nhẹ
+  for (let m = 0; m < 4; m++) {
+    const mx = ((t * 14 + m * 280) % (w + 300)) - 150;
+    H.glow(ctx, mx, 300 + m * 16, 170, 'rgba(226,242,255,0.16)');
+  }
+
+  // Vách đá cửa hầm ngục Gwanak (bên phải)
+  H.poly(ctx, [[520, 420], [560, 210], [760, 175], [960, 225], [960, 455], [520, 455]], '#2e3440', '#434c5e', 2);
+  H.poly(ctx, [[620, 430], [640, 270], [790, 260], [820, 430]], '#12161f');
+  H.gatePortal(ctx, 725, 355, 58, 72, '#38bdf8', 'rgba(14,165,233,0.45)', t, 'RANK D');
+
+  // Đường leo núi & bậc đá
+  H.poly(ctx, [[0, 480], [260, 420], [620, 410], [760, 435], [960, 540], [0, 540]], '#3f493e');
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(280 + i * 44, 428 - (i % 2) * 3, 34, 10);
+  }
+
+  // Miếu gỗ dừng chân bên trái
+  const sx = 180, sy = 365;
+  ctx.fillStyle = '#5c3a21';
+  ctx.fillRect(sx - 45, sy - 42, 8, 52);
+  ctx.fillRect(sx + 37, sy - 42, 8, 52);
+  ctx.fillRect(sx - 50, sy + 8, 100, 12);
+  H.poly(ctx, [[sx - 72, sy - 38], [sx, sy - 76], [sx + 72, sy - 38]], '#7c2d12', '#451a03', 2);
+
+  // Rừng thông
+  const rnd = H.seededRand(303);
+  for (let i = 0; i < 16; i++) {
+    const px = i < 10 ? 20 + i * 48 : 835 + (i - 10) * 30;
+    const py = 415 + rnd() * 55;
+    const ph = 52 + rnd() * 45;
+    ctx.fillStyle = '#3b2416';
+    ctx.fillRect(px - 3, py - 10, 6, 18);
+    for (let k = 0; k < 3; k++) {
+      H.poly(ctx, [[px - 22 + k * 5, py - 10 - k * ph * 0.28], [px, py - ph * 0.48 - k * ph * 0.25], [px + 22 - k * 5, py - 10 - k * ph * 0.28]], '#163b2f');
+    }
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.45);
+}
+
+/* 4. HAPJEONG SUBWAY STATION GATE */
+function drawLocHapjeongSubway(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  ctx.fillStyle = '#0f141f';
+  ctx.fillRect(0, 0, w, h);
+
+  // Trần vòm ga tàu & đèn huỳnh quang
+  H.sky(ctx, w, 130, ['#1b2333', '#273145', '#151b26']);
+  ctx.fillStyle = '#334155';
+  for (let x = 40; x < w; x += 140) {
+    ctx.fillRect(x, 0, 18, 395);
+    const flicker = (x === 320 && Math.sin(t * 25) > 0.7) ? 0.25 : 0.9;
+    H.glow(ctx, x + 68, 52, 95, `rgba(210,240,255,${0.25 * flicker})`);
+    ctx.fillStyle = `rgba(224,242,254,${flicker})`;
+    ctx.fillRect(x + 25, 42, 85, 8);
+    ctx.fillStyle = '#334155';
+  }
+
+  // Tường gạch men ga Hapjeong
+  ctx.fillStyle = '#2d3748';
+  ctx.fillRect(0, 130, w, 240);
+  ctx.fillStyle = '#16a34a'; // dải màu xanh đặc trưng Seoul Line 2
+  ctx.fillRect(0, 210, w, 14);
+  ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+  ctx.lineWidth = 1;
+  for (let y = 130; y < 370; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  for (let x = 0; x < w; x += 48) { ctx.beginPath(); ctx.moveTo(x, 130); ctx.lineTo(x, 370); ctx.stroke(); }
+
+  // Biển tên ga Hapjeong
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 3;
+  ctx.fillRect(360, 145, 240, 48);
+  ctx.strokeRect(360, 145, 240, 48);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('HAPJEONG 합정', 480, 174);
+  ctx.fillStyle = '#4ade80';
+  ctx.font = '11px monospace';
+  ctx.fillText('LINE 2 • LINE 6 • ANOMALY', 480, 188);
+
+  // Máy bán nước tự động bên trái
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(72, 232, 68, 128);
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(82, 246, 48, 52);
+  H.glow(ctx, 106, 272, 48, 'rgba(125,211,252,0.35)');
+
+  // Sân ga & vạch vàng cảnh báo
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(0, 360, w, 75);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(0, 418, w, 10);
+
+  // Đường ray & đoàn tàu chạy chậm hoặc dừng
+  ctx.fillStyle = '#090d14';
+  ctx.fillRect(0, 428, w, 112);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, 472, w, 5);
+  ctx.fillRect(0, 502, w, 5);
+
+  const tx = 40 + Math.sin(t * 0.2) * 14;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(tx, 392, 520, 86);
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(tx, 434, 520, 12);
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(tx + 24 + i * 82, 404, 54, 24);
+  }
+  H.glow(ctx, tx + 520, 444, 58, 'rgba(254,240,138,0.45)');
+
+  // Cổng hầm ngục tím đen nứt ra từ tường ga bên phải
+  ctx.strokeStyle = '#020617';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(765, 290);
+    ctx.lineTo(765 + Math.cos(i * 1.05) * 90, 290 + Math.sin(i * 1.05) * 75);
+    ctx.stroke();
+  }
+  H.gatePortal(ctx, 765, 290, 48, 66, '#a855f7', 'rgba(126,34,206,0.45)', t, 'RANK E');
+  H.applyOverlay(ctx, w, h, tod, 0.35);
+}
+
+/* 5. TOKYO S-RANK GATE (Japan Crisis) */
+function drawLocTokyoSGate(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#1a0814', '#4c1125', '#99202e', '#d9532f']);
+  H.stars(ctx, w, h, 30, 51, t, 0.35);
+
+  // Đám mây khói lửa
+  for (let i = 0; i < 7; i++) {
+    H.glow(ctx, i * 165 + Math.sin(t * 0.4 + i) * 20, 140 + (i % 2) * 35, 130, 'rgba(40,10,18,0.5)');
+  }
+
+  // Cao ốc Tokyo bị hư hại nghiêng
+  const rnd = H.seededRand(505);
+  for (let i = 0; i < 14; i++) {
+    const bx = i * 74 - 10;
+    const bh = 150 + rnd() * 190;
+    const by = 430 - bh;
+    ctx.save();
+    if (i === 3 || i === 10) { ctx.translate(bx + 30, 430); ctx.rotate(i === 3 ? -0.07 : 0.06); ctx.translate(-(bx + 30), -430); }
+    ctx.fillStyle = '#180e1a';
+    ctx.fillRect(bx, by, 58, bh);
+    H.windows(ctx, bx, by, 58, bh, 4, 10, '#f97316', '#0e0712', 550 + i, 0.25);
+    ctx.restore();
+  }
+
+  // Cổng S-Rank khổng lồ bủa vây giữa thành phố
+  H.gatePortal(ctx, 480, 255, 145, 185, '#c084fc', 'rgba(147,51,234,0.5)', t, 'RANK S');
+
+  // Bóng dáng Boss ẩn Legia (Khổng lồ bị xiềng xích)
+  ctx.save();
+  ctx.fillStyle = 'rgba(12,6,18,0.88)';
+  ctx.beginPath(); ctx.ellipse(480, 265, 58, 72, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(480, 190, 32, 0, Math.PI * 2); ctx.fill();
+  // Đôi mắt vàng rực của Legia
+  H.glow(ctx, 468, 188, 14, 'rgba(250,204,21,0.9)');
+  H.glow(ctx, 492, 188, 14, 'rgba(250,204,21,0.9)');
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(464, 186, 9, 4);
+  ctx.fillRect(488, 186, 9, 4);
+  // Xiềng xích phép thuật
+  ctx.strokeStyle = 'rgba(251,191,36,0.75)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(310, 110); ctx.quadraticCurveTo(420, 220, 440, 275);
+  ctx.moveTo(650, 110); ctx.quadraticCurveTo(540, 220, 520, 275);
+  ctx.stroke();
+  ctx.restore();
+
+  // Sét tím đánh quanh cổng
+  if (Math.sin(t * 9) > 0.3) {
+    ctx.strokeStyle = '#f5d0fe';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(340, 210); ctx.lineTo(315, 250); ctx.lineTo(338, 285); ctx.lineTo(295, 340);
+    ctx.moveTo(620, 200); ctx.lineTo(655, 248); ctx.lineTo(632, 290); ctx.lineTo(678, 355);
+    ctx.stroke();
+  }
+
+  // Đại lộ nứt vỡ & ánh đèn cảnh sát báo động
+  ctx.fillStyle = '#120d17';
+  ctx.fillRect(0, 425, w, 115);
+  ctx.strokeStyle = '#020617';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(480, 425); ctx.lineTo(430, 475); ctx.lineTo(465, 540); ctx.stroke();
+  const flash = Math.sin(t * 10) > 0;
+  H.glow(ctx, 180, 445, 70, flash ? 'rgba(239,68,68,0.45)' : 'rgba(59,130,246,0.45)');
+  H.glow(ctx, 780, 445, 70, !flash ? 'rgba(239,68,68,0.45)' : 'rgba(59,130,246,0.45)');
+
+  // Tàn lửa bay khắp bầu trời
+  for (let i = 0; i < 36; i++) {
+    const px = (rnd() * w + t * (20 + rnd() * 30)) % w;
+    const py = (rnd() * h - t * (22 + rnd() * 26) + h * 10) % h;
+    ctx.fillStyle = i % 2 === 0 ? '#fb923c' : '#e879f9';
+    ctx.fillRect(px, py, 3, 3);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.35);
+}
+
+/* 6. JAPAN NATION */
+function drawLocJapanNation(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#5891cc', '#a8c6e8', '#fde4ea'], ['#2b1e4a', '#9c4166', '#ffb49a'], ['#060b1c', '#182040', '#312c52']));
+  if (tod !== 'day') H.stars(ctx, w, h, 45, 61, t);
+
+  // Núi Phú Sĩ phủ tuyết
+  H.poly(ctx, [[220, 385], [440, 145], [520, 145], [760, 385]], H.pickTod(tod, '#486080', '#443254', '#162038'));
+  H.poly(ctx, [[440, 145], [520, 145], [568, 200], [520, 212], [485, 198], [450, 214], [392, 200]], '#f8fafc');
+
+  // Thành phố Nhật phía xa & tháp chùa
+  const rnd = H.seededRand(606);
+  for (let i = 0; i < 12; i++) {
+    const bx = i * 86;
+    if (bx > 360 && bx < 540) continue;
+    const bh = 95 + rnd() * 145;
+    ctx.fillStyle = H.pickTod(tod, '#2b3e54', '#2b2038', '#0d1526');
+    ctx.fillRect(bx, 385 - bh, 52, bh);
+    H.windows(ctx, bx, 385 - bh, 52, bh, 4, 8, '#fde68a', '#101828', 630 + i, tod === 'day' ? 0.2 : 0.6);
+  }
+
+  // Nền đất & bậc đá
+  ctx.fillStyle = '#364152';
+  ctx.fillRect(0, 385, w, 155);
+  H.poly(ctx, [[340, 540], [430, 385], [530, 385], [620, 540]], '#94a3b8');
+
+  // Cổng Torii đỏ biểu tượng
+  const tx = 480, ty = 385;
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(tx - 110, ty - 150, 22, 155);
+  ctx.fillRect(tx + 88, ty - 150, 22, 155);
+  ctx.fillRect(tx - 135, ty - 125, 270, 16);
+  H.poly(ctx, [[tx - 158, ty - 160], [tx - 140, ty - 142], [tx + 140, ty - 142], [tx + 158, ty - 160]], '#dc2626', '#1e293b', 2);
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(tx - 18, ty - 144, 36, 36);
+
+  // Cây anh đào 2 bên
+  [140, 815].forEach((cx, idx) => {
+    ctx.fillStyle = '#4a2c20';
+    ctx.fillRect(cx - 10, 315, 20, 85);
+    H.glow(ctx, cx, 290, 95, 'rgba(249,168,212,0.55)');
+    for (let p = 0; p < 5; p++) {
+      ctx.fillStyle = p % 2 === 0 ? '#f472b6' : '#fbcfe8';
+      ctx.beginPath();
+      ctx.arc(cx - 48 + p * 24, 285 - (p % 2) * 28 + (idx ? 4 : -4), 38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Trụ phòng tuyến năng lượng Draw Sword
+  [250, 710].forEach(px => {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(px - 8, 355, 16, 48);
+    H.glow(ctx, px, 355, 26, 'rgba(56,189,248,0.65)');
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillRect(px - 4, 350, 8, 8);
+  });
+
+  // Cánh hoa anh đào rơi
+  for (let i = 0; i < 32; i++) {
+    const fx = (rnd() * w + t * (28 + rnd() * 20)) % w;
+    const fy = (rnd() * h + t * (22 + rnd() * 14)) % h;
+    ctx.fillStyle = '#fbcfe8';
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 4, 2.2, Math.sin(t + i), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.4);
+}
+
+/* 7. UNITED STATES (National Level Hunters) */
+function drawLocUnitedStates(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#2f74b5', '#74b9e6', '#ffe9c6'], ['#1d1c45', '#874356', '#f7a440'], ['#04091a', '#0c1b36', '#1b2b4d']));
+  if (tod !== 'day') H.stars(ctx, w, h, 50, 71, t);
+
+  // Dòng sông phản chiếu
+  const waterY = 345;
+  ctx.fillStyle = H.pickTod(tod, '#1e507a', '#352e4f', '#071226');
+  ctx.fillRect(0, waterY, w, 75);
+
+  // Đường chân trời thành phố Mỹ
+  const rnd = H.seededRand(707);
+  for (let i = 0; i < 18; i++) {
+    const bx = i * 56 - 6;
+    const bw = 38 + rnd() * 26;
+    const bh = 110 + rnd() * 190;
+    ctx.fillStyle = H.pickTod(tod, '#283c54', '#242036', '#0c1426');
+    ctx.fillRect(bx, waterY - bh, bw, bh);
+    if (i === 5) H.poly(ctx, [[bx + bw / 2 - 4, waterY - bh], [bx + bw / 2, waterY - bh - 62], [bx + bw / 2 + 4, waterY - bh]], '#cbd5e1');
+    H.windows(ctx, bx, waterY - bh, bw, bh, 4, Math.floor(bh / 18), '#fde68a', '#0f172a', 720 + i, 0.52);
+  }
+
+  // Tháp Hội Scavenger (Thomas Andre) dát vàng rực
+  const sx = 635, sy = 76, sw = 104, sh = 270;
+  ctx.fillStyle = '#1b2230';
+  ctx.fillRect(sx, sy, sw, sh);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(sx, sy, 6, sh);
+  ctx.fillRect(sx + sw - 6, sy, 6, sh);
+  H.windows(ctx, sx + 10, sy + 42, sw - 20, sh - 55, 5, 11, '#fbbf24', '#111827', 799, 0.65);
+  H.glow(ctx, sx + sw / 2, sy + 20, 46, 'rgba(251,191,36,0.65)');
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCAVENGER', sx + sw / 2, sy + 24);
+
+  // Cầu treo vượt sông
+  ctx.strokeStyle = H.pickTod(tod, '#991b1b', '#7c2d12', '#450a0a');
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 345); ctx.lineTo(960, 345); ctx.stroke();
+  [160, 440].forEach(px => {
+    ctx.fillStyle = H.pickTod(tod, '#b91c1c', '#9a3412', '#4c1d1d');
+    ctx.fillRect(px - 8, 230, 16, 120);
+  });
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 305); ctx.quadraticCurveTo(160, 230, 300, 330);
+  ctx.quadraticCurveTo(440, 230, 620, 340);
+  ctx.stroke();
+
+  // Ánh đèn xe trên cầu
+  for (let i = 0; i < 6; i++) {
+    const cx = (t * 60 + i * 165) % w;
+    H.glow(ctx, cx, 341, 12, 'rgba(254,240,138,0.8)');
+  }
+
+  // Bờ đại lộ phía trước
+  ctx.fillStyle = '#1f2937';
+  ctx.fillRect(0, 415, w, 125);
+  ctx.fillStyle = '#374151';
+  ctx.fillRect(0, 415, w, 22);
+  // Hàng cờ/cột đèn đại lộ
+  for (let i = 0; i < 5; i++) {
+    const fx = 90 + i * 195;
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(fx, 370, 5, 50);
+    H.glow(ctx, fx + 2, 368, 24, 'rgba(251,191,36,0.4)');
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.38);
+}
+
+/* 8. CHINA NATION (Liu Zhigang) */
+function drawLocChinaNation(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#66a0bd', '#b8dce8', '#f5efe6'], ['#331e3d', '#9e3f45', '#f5b078'], ['#060d1c', '#142038', '#29304d']));
+  if (tod !== 'day') H.stars(ctx, w, h, 45, 81, t);
+
+  // Núi đá vôi Trương Gia Giới
+  const peaks = [[80, 195, 70], [220, 155, 85], [390, 200, 95], [710, 175, 80], [875, 190, 90]];
+  peaks.forEach(([px, py, pw], i) => {
+    H.poly(ctx, [[px - pw, 405], [px - pw * 0.45, py], [px + pw * 0.4, py + 10], [px + pw, 405]],
+      H.pickTod(tod, i % 2 === 0 ? '#50727a' : '#3d5a63', '#3b2c40', '#132030'));
+  });
+
+  // Sương mây trôi quanh núi
+  for (let i = 0; i < 4; i++) {
+    const mx = ((t * 16 + i * 260) % (w + 260)) - 130;
+    H.glow(ctx, mx, 275 + i * 18, 165, 'rgba(241,245,249,0.2)');
+  }
+
+  // Vạn Lý Trường Thành uốn lượn
+  ctx.strokeStyle = H.pickTod(tod, '#d6cfc2', '#b3957f', '#525866');
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(0, 320); ctx.bezierCurveTo(220, 250, 420, 370, 680, 295); ctx.stroke();
+
+  // Tháp hiện đại Thượng Hải (bên phải)
+  const tx = 795;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(tx - 6, 85, 12, 315);
+  H.glow(ctx, tx, 205, 42, 'rgba(244,63,94,0.5)');
+  ctx.fillStyle = '#be123c';
+  ctx.beginPath(); ctx.arc(tx, 205, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(tx, 300, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath(); ctx.arc(tx, 108, 12, 0, Math.PI * 2); ctx.fill();
+
+  // Nền sân đá cổ
+  ctx.fillStyle = '#2c2930';
+  ctx.fillRect(0, 400, w, 140);
+
+  // Đình cổ mái cong hoàng gia (bên trái-giữa)
+  const px = 310, py = 400;
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(px - 105, py - 92, 18, 92);
+  ctx.fillRect(px + 87, py - 92, 18, 92);
+  ctx.fillRect(px - 36, py - 92, 14, 92);
+  ctx.fillRect(px + 22, py - 92, 14, 92);
+  ctx.fillStyle = '#450a0a';
+  ctx.fillRect(px - 87, py - 70, 174, 70);
+  // Mái ngói vàng cong
+  H.poly(ctx, [[px - 155, py - 88], [px - 115, py - 122], [px + 115, py - 122], [px + 155, py - 88]], '#ca8a04', '#713f12', 2);
+  H.poly(ctx, [[px - 115, py - 122], [px, py - 165], [px + 115, py - 122]], '#eab308', '#713f12', 2);
+
+  // Đèn lồng đỏ phát sáng
+  for (let i = 0; i < 6; i++) {
+    const lx = 110 + i * 110;
+    const ly = 290 + Math.sin(t * 2 + i) * 3;
+    H.glow(ctx, lx, ly, 30, 'rgba(239,68,68,0.45)');
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.ellipse(lx, ly, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(lx - 4, ly - 15, 8, 3);
+    ctx.fillRect(lx - 4, ly + 13, 8, 3);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.4);
+}
+
+/* 9. CARTENON TEMPLE (Double Dungeon) */
+function drawLocCartenonTemple(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#05070e', '#0d1424', '#162033']);
+
+  // Sàn đá ô vuông có chiều sâu
+  H.poly(ctx, [[0, 395], [w, 395], [w, h], [0, h]], '#18202c');
+  ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+  ctx.lineWidth = 1;
+  for (let i = -4; i <= 10; i++) {
+    ctx.beginPath(); ctx.moveTo(480 + (i - 3) * 58, 395); ctx.lineTo(480 + (i - 3) * 185, 540); ctx.stroke();
+  }
+  for (let y = 415; y < 540; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Vòng ma pháp Hệ Thống dưới sàn
+  ctx.save();
+  ctx.translate(480, 468);
+  ctx.scale(1, 0.3);
+  ctx.strokeStyle = `rgba(56,189,248,${0.45 + 0.3 * Math.sin(t * 2)})`;
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 130, t * 0.4, t * 0.4 + Math.PI * 1.5); ctx.stroke();
+  ctx.restore();
+
+  // Hàng cột đá & đuốc xanh hai bên
+  [75, 195, 765, 885].forEach((px, idx) => {
+    ctx.fillStyle = idx === 0 || idx === 3 ? '#1e293b' : '#263345';
+    ctx.fillRect(px - 22, 45, 44, 360);
+    ctx.fillRect(px - 30, 385, 60, 22);
+    // Đuốc lửa xanh
+    H.glow(ctx, px, 235, 52, 'rgba(56,189,248,0.42)');
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.ellipse(px, 235 + Math.sin(t * 8 + idx) * 3, 7, 14, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Tượng sát thủ đứng canh hai bên
+  [270, 335, 625, 690].forEach((sx, idx) => {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(sx - 12, 315, 24, 82);
+    ctx.beginPath(); ctx.arc(sx, 300, 11, 0, Math.PI * 2); ctx.fill();
+    // Vũ khí
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx + (idx < 2 ? 14 : -14), 360); ctx.lineTo(sx + (idx < 2 ? 18 : -18), 270); ctx.stroke();
+  });
+
+  // Ngai vàng & TƯỢNG THẦN (Statue of God) ở chính giữa
+  ctx.fillStyle = '#252f3f';
+  ctx.fillRect(390, 125, 180, 270);
+  H.poly(ctx, [[375, 125], [480, 75], [585, 125]], '#334155', '#475569', 2);
+  // Thân tượng đá khổng lồ
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(422, 188, 116, 178);
+  ctx.beginPath(); ctx.ellipse(480, 152, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
+  // Đôi mắt đỏ rực & nụ cười rợn người
+  const eyePulse = 0.65 + 0.35 * Math.sin(t * 4);
+  H.glow(ctx, 466, 146, 20, `rgba(239,68,68,${eyePulse})`);
+  H.glow(ctx, 494, 146, 20, `rgba(239,68,68,${eyePulse})`);
+  ctx.fillStyle = '#fecaca';
+  ctx.fillRect(462, 144, 9, 4);
+  ctx.fillRect(490, 144, 9, 4);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(480, 160, 18, 0.25, Math.PI - 0.25); ctx.stroke();
+
+  // Cửa sổ thông báo [HỆ THỐNG]
+  ctx.fillStyle = 'rgba(4,16,38,0.82)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.fillRect(305, 18, 350, 44);
+  ctx.strokeRect(305, 18, 350, 44);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('[SYSTEM] WORSHIP THE GOD', 480, 44);
+  H.applyOverlay(ctx, w, h, tod, 0.35);
+}
+
+/* 10. DEMON CASTLE */
+function drawLocDemonCastle(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#0e051c', '#290c33', '#52152f', '#8c2d19']);
+  H.stars(ctx, w, h, 35, 101, t, 0.4);
+
+  // Bạch viêm (White Flames) bao phủ phía sau
+  for (let i = 0; i < 8; i++) {
+    const fx = 60 + i * 125;
+    const fh = 90 + Math.sin(t * 3 + i) * 18;
+    H.glow(ctx, fx, 340, 110, 'rgba(56,189,248,0.28)');
+    H.poly(ctx, [[fx - 50, 400], [fx, 400 - fh], [fx + 50, 400]], 'rgba(186,230,253,0.18)');
+  }
+
+  // Biển dung nham đỏ cam
+  ctx.fillStyle = '#9a1c1c';
+  ctx.fillRect(0, 390, w, 150);
+  for (let i = 0; i < 12; i++) {
+    const lx = (i * 95 + t * 25) % (w + 60) - 30;
+    H.glow(ctx, lx, 440 + (i % 3) * 28, 65, 'rgba(251,146,60,0.45)');
+  }
+
+  // Lâu đài Quỷ nhiều tầng ở trung tâm
+  const cx = 480;
+  ctx.fillStyle = '#130c1c';
+  ctx.fillRect(cx - 125, 185, 250, 220);
+  ctx.fillRect(cx - 88, 120, 176, 80);
+  ctx.fillRect(cx - 48, 62, 96, 70);
+  // Đỉnh tháp nhọn Gothic
+  H.poly(ctx, [[cx - 58, 62], [cx, 12], [cx + 58, 62]], '#1e102e', '#60a5fa', 1.5);
+  H.poly(ctx, [[cx - 155, 220], [cx - 125, 130], [cx - 95, 220]], '#1b0f29', '#7dd3fc', 1);
+  H.poly(ctx, [[cx + 95, 220], [cx + 125, 130], [cx + 155, 220]], '#1b0f29', '#7dd3fc', 1);
+  // Ô cửa sáng xanh tím tượng trưng Baran
+  H.glow(ctx, cx, 102, 34, 'rgba(56,189,248,0.55)');
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(cx - 8, 86, 16, 26);
+
+  // Sét xanh đánh xuống đỉnh tháp Baran
+  if (Math.sin(t * 7.5) > 0.35) {
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx + 80, 0); ctx.lineTo(cx + 42, 42); ctx.lineTo(cx + 62, 68); ctx.lineTo(cx + 12, 98); ctx.stroke();
+  }
+
+  // Cầu đá dẫn vào cổng + Cerberus bóng đen 3 cặp mắt
+  H.poly(ctx, [[320, 540], [420, 395], [540, 395], [640, 540]], '#292233', '#4b3f5e', 2);
+  ctx.fillStyle = '#09060d';
+  ctx.beginPath(); ctx.ellipse(480, 382, 42, 26, 0, 0, Math.PI * 2); ctx.fill();
+  [458, 480, 502].forEach(ex => {
+    H.glow(ctx, ex, 372, 10, 'rgba(239,68,68,0.9)');
+    ctx.fillStyle = '#fca5a5';
+    ctx.fillRect(ex - 4, 370, 3, 3);
+    ctx.fillRect(ex + 2, 370, 3, 3);
+  });
+
+  // Lò than Bạch Viêm trên cầu
+  [355, 605].forEach(bx => {
+    ctx.fillStyle = '#3f3f46';
+    ctx.fillRect(bx - 10, 442, 20, 30);
+    H.glow(ctx, bx, 434, 42, 'rgba(125,211,252,0.65)');
+    ctx.fillStyle = '#f0f9ff';
+    ctx.beginPath(); ctx.ellipse(bx, 434 + Math.sin(t * 10 + bx) * 2, 9, 14, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Tàn lửa bay lên
+  const rnd = H.seededRand(1009);
+  for (let i = 0; i < 36; i++) {
+    const px = rnd() * w;
+    const py = (rnd() * h - t * (35 + rnd() * 25) + h * 10) % h;
+    ctx.fillStyle = i % 2 === 0 ? '#7dd3fc' : '#fb923c';
+    ctx.fillRect(px, py, 3, 3);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.3);
+}
+
+/* 11. RED GATE (Băng tuyết sinh tồn) */
+function drawLocRedGate(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#07142b', '#10284c', '#1c4469', '#5a8ab0']);
+  H.stars(ctx, w, h, 70, 111, t, 0.9);
+
+  // Cực quang Aurora
+  ctx.save();
+  for (let band = 0; band < 2; band++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 120 + band * 35);
+    for (let x = 0; x <= w; x += 28) {
+      ctx.lineTo(x, 105 + band * 35 + Math.sin(x * 0.01 + t * 0.9 + band) * 32);
+    }
+    ctx.strokeStyle = band === 0 ? 'rgba(52,211,153,0.28)' : 'rgba(167,139,250,0.24)';
+    ctx.lineWidth = 42;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Ấn ký Red Gate đỏ lơ lửng trên bầu trời xa
+  H.gatePortal(ctx, 480, 165, 58, 74, '#ef4444', 'rgba(220,38,38,0.35)', t, 'RED GATE');
+
+  // Đỉnh núi băng tuyết
+  H.poly(ctx, [[0, 355], [160, 195], [310, 290], [500, 225], [700, 305], [840, 185], [960, 295], [960, 540], [0, 540]], '#cbd5e1');
+  H.poly(ctx, [[0, 355], [160, 195], [220, 290], [0, 380]], '#64748b');
+
+  // Mặt hồ đóng băng & tuyết
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(0, 360, w, 180);
+  H.poly(ctx, [[220, 420], [740, 420], [820, 520], [140, 520]], '#93c5fd', '#dbeafe', 2);
+
+  // Rừng thông phủ tuyết
+  const rnd = H.seededRand(1122);
+  for (let i = 0; i < 18; i++) {
+    const px = i < 9 ? 25 + i * 38 : 635 + (i - 9) * 38;
+    const py = 365 + rnd() * 35;
+    const ph = 65 + rnd() * 50;
+    ctx.fillStyle = '#1e3a5f';
+    H.poly(ctx, [[px - 22, py], [px, py - ph], [px + 22, py]], '#0f3847');
+    H.poly(ctx, [[px - 14, py - ph * 0.45], [px, py - ph], [px + 14, py - ph * 0.45]], '#f8fafc');
+  }
+
+  // Hang băng có bóng dáng Tank (Gấu Băng) mắt xanh
+  H.poly(ctx, [[700, 425], [745, 345], [850, 340], [890, 425]], '#334155');
+  ctx.fillStyle = '#090e1a';
+  ctx.beginPath(); ctx.ellipse(795, 398, 36, 26, 0, 0, Math.PI * 2); ctx.fill();
+  H.glow(ctx, 784, 388, 12, 'rgba(56,189,248,0.85)');
+  H.glow(ctx, 806, 388, 12, 'rgba(56,189,248,0.85)');
+
+  // Lửa trại sinh tồn ấm bên trái
+  H.glow(ctx, 215, 455, 78, 'rgba(251,146,60,0.48)');
+  H.poly(ctx, [[203, 458], [215, 430 + Math.sin(t * 14) * 3], [227, 458]], '#f97316');
+
+  // Tuyết rơi bão tuyết
+  for (let i = 0; i < 65; i++) {
+    const sx = (rnd() * w + t * (45 + rnd() * 35)) % w;
+    const sy = (rnd() * h + t * (55 + rnd() * 40)) % h;
+    ctx.fillStyle = 'rgba(248,250,252,0.85)';
+    ctx.beginPath(); ctx.arc(sx, sy, 1.5 + rnd() * 2, 0, Math.PI * 2); ctx.fill();
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.25);
+}
+
+/* 12. CHAOS WORLD */
+function drawLocChaosWorld(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#070314', '#260b3d', '#4c143c', '#180c2e']);
+  H.stars(ctx, w, h, 80, 121, t, 0.75);
+
+  // Vết rạn không gian chói tím trên bầu trời
+  ctx.save();
+  H.glow(ctx, 480, 130, 260, 'rgba(192,132,252,0.28)');
+  ctx.strokeStyle = '#f5d0fe';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(220, 40); ctx.lineTo(380, 118); ctx.lineTo(480, 92); ctx.lineTo(590, 145); ctx.lineTo(750, 75);
+  ctx.stroke();
+  ctx.restore();
+
+  // Đảo đá lơ lửng bobbing
+  const islands = [
+    { x: 185, y: 265, rw: 95, rh: 28 },
+    { x: 765, y: 235, rw: 105, rh: 30 },
+    { x: 480, y: 295, rw: 145, rh: 36 }
+  ];
+  islands.forEach((isl, i) => {
+    const oy = Math.sin(t * 1.1 + i * 2) * 8;
+    H.poly(ctx, [[isl.x - isl.rw, isl.y + oy], [isl.x + isl.rw, isl.y + oy], [isl.x + isl.rw * 0.45, isl.y + isl.rh * 2.5 + oy], [isl.x, isl.y + isl.rh * 3.2 + oy], [isl.x - isl.rw * 0.55, isl.y + isl.rh * 2.3 + oy]], '#231636', '#7e22ce', 1.5);
+    ctx.fillStyle = '#3b2459';
+    ctx.beginPath(); ctx.ellipse(isl.x, isl.y + oy, isl.rw, isl.rh * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Cột Monolith Monarchs & ánh sét đỏ/tím
+  ctx.fillStyle = '#120821';
+  ctx.fillRect(462, 165 + Math.sin(t * 1.1 + 4) * 8, 36, 128);
+  H.glow(ctx, 480, 200, 72, 'rgba(168,85,247,0.45)');
+  if (Math.sin(t * 6.2) > 0.25) {
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(190, 90); ctx.lineTo(240, 175); ctx.lineTo(210, 235); ctx.stroke();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.beginPath(); ctx.moveTo(745, 75); ctx.lineTo(715, 160); ctx.lineTo(760, 210); ctx.stroke();
+  }
+
+  // Mặt đất tiền cảnh & bóng quân đoàn mắt sáng đủ màu các Quân Vương
+  H.poly(ctx, [[0, 445], [290, 408], [660, 420], [960, 395], [960, 540], [0, 540]], '#0e071a');
+  const eyeCols = ['#a855f7', '#38bdf8', '#ef4444', '#22c55e'];
+  for (let i = 0; i < 18; i++) {
+    const ex = 65 + i * 48;
+    const ey = 435 + (i % 3) * 18;
+    const col = eyeCols[i % eyeCols.length];
+    H.glow(ctx, ex, ey, 8, col);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(ex - 3, ey - 1, 2, 2);
+    ctx.fillRect(ex + 2, ey - 1, 2, 2);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.3);
+}
+
+/* 13. PENALTY ZONE (Sa mạc Rết Khổng Lồ) */
+function drawLocPenaltyZone(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, H.pickTod(tod, ['#c2410c', '#ea580c', '#fdba74'], ['#7c2d12', '#c2410c', '#fb923c'], ['#240e07', '#4d1b0a', '#7c2d12']));
+
+  // Mặt trời rực chói gay gắt
+  H.glow(ctx, 730, 125, 145, 'rgba(254,240,138,0.65)');
+  ctx.fillStyle = '#fef9c3';
+  ctx.beginPath(); ctx.arc(730, 125, 42, 0, Math.PI * 2); ctx.fill();
+
+  // Cồn cát nhiều lớp
+  H.poly(ctx, [[0, 330], [210, 265], [470, 320], [740, 250], [960, 315], [960, 540], [0, 540]], '#d97706');
+  H.poly(ctx, [[0, 395], [290, 335], [600, 390], [880, 330], [960, 365], [960, 540], [0, 540]], '#b45309');
+  H.poly(ctx, [[0, 445], [380, 415], [760, 450], [960, 420], [960, 540], [0, 540]], '#92400e');
+
+  // Lốc xoáy cát phía xa
+  ctx.save();
+  for (let i = 0; i < 9; i++) {
+    const ty = 300 - i * 24;
+    const tw = 16 + i * 11;
+    ctx.fillStyle = 'rgba(254,215,170,0.22)';
+    ctx.beginPath(); ctx.ellipse(215 + Math.sin(t * 2 + i) * 8, ty, tw, 9, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Bộ xương khô khổng lồ bên trái
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 6;
+  for (let r = 0; r < 5; r++) {
+    ctx.beginPath();
+    ctx.arc(140 + r * 28, 435, 32 - r * 3, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+  }
+
+  // RẾT KHỔNG LỒ (Giant Sand Centipede) trồi lên từ hố cát
+  const bx = 610, by = 415;
+  ctx.fillStyle = '#451a03';
+  ctx.beginPath(); ctx.ellipse(bx, by + 22, 95, 22, 0, 0, Math.PI * 2); ctx.fill();
+  for (let s = 0; s < 9; s++) {
+    const sx = bx - 10 + Math.sin(t * 3 + s * 0.65) * 18 + s * 8;
+    const sy = by + 18 - s * 22;
+    const sr = 28 - s * 1.5;
+    ctx.fillStyle = s % 2 === 0 ? '#78350f' : '#9a3412';
+    ctx.beginPath(); ctx.ellipse(sx, sy, sr, sr * 0.72, -0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fed7aa';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx - sr, sy); ctx.lineTo(sx - sr - 14, sy + 6);
+    ctx.moveTo(sx + sr, sy); ctx.lineTo(sx + sr + 14, sy + 6);
+    ctx.stroke();
+    if (s === 8) {
+      // Đôi mắt đỏ & càng hàm
+      H.glow(ctx, sx - 8, sy - 4, 8, 'rgba(239,68,68,0.9)');
+      H.glow(ctx, sx + 8, sy - 4, 8, 'rgba(239,68,68,0.9)');
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx - 10, sy - 14); ctx.lineTo(sx - 24, sy - 38);
+      ctx.moveTo(sx + 10, sy - 14); ctx.lineTo(sx + 24, sy - 38);
+      ctx.stroke();
+    }
+  }
+
+  // Hạt cát thổi ngang
+  const rnd = H.seededRand(1313);
+  for (let i = 0; i < 42; i++) {
+    const px = (rnd() * w + t * (110 + rnd() * 65)) % w;
+    const py = rnd() * h;
+    ctx.fillStyle = 'rgba(254,243,199,0.5)';
+    ctx.fillRect(px, py, 6, 1.8);
+  }
+  H.applyOverlay(ctx, w, h, tod, 0.3);
+}
+
+/* 14. GAP BETWEEN DIMENSIONS */
+function drawLocGapDimensions(ctx, w, h, t, tod) {
+  const H = LOC_HELPERS;
+  H.sky(ctx, w, h, ['#020308', '#091124', '#0f2136', '#050814']);
+  H.stars(ctx, w, h, 110, 141, t, 0.95);
+
+  // Tinh vân xanh bạc & tím sâu
+  H.glow(ctx, 260, 175, 220, 'rgba(56,189,248,0.16)');
+  H.glow(ctx, 730, 320, 240, 'rgba(139,92,246,0.18)');
+  H.glow(ctx, 480, 245, 160, 'rgba(241,245,249,0.14)');
+
+  // Các vòng tròn không gian xoay chậm
+  ctx.save();
+  ctx.translate(480, 235);
+  for (let r = 1; r <= 3; r++) {
+    ctx.strokeStyle = `rgba(186,230,253,${0.25 / r})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 115, r * 42, 0.15 * Math.sin(t * 0.4 + r), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Khe nứt ánh sáng bạc ở trung tâm
+  H.gatePortal(ctx, 480, 225, 72, 115, '#e0f2fe', 'rgba(125,211,252,0.4)', t, 'ENDGAME');
+
+  // Mảnh gương đa chiều trôi lơ lửng phản chiếu các thế giới khác
+  const shards = [
+    { x: 165, y: 185, col: '#ef4444' },
+    { x: 255, y: 345, col: '#a855f7' },
+    { x: 795, y: 170, col: '#38bdf8' },
+    { x: 715, y: 355, col: '#f59e0b' }
+  ];
+  shards.forEach((sh, i) => {
+    const oy = Math.sin(t * 1.2 + i * 1.7) * 12;
+    H.poly(ctx, [[sh.x - 28, sh.y + oy], [sh.x + 8, sh.y - 42 + oy], [sh.x + 36, sh.y - 6 + oy], [sh.x + 4, sh.y + 38 + oy]], sh.col, '#e2e8f0', 1.8);
+    H.glow(ctx, sh.x, sh.y + oy, 55, `${sh.col}44`);
+  });
+
+  // Cầu ánh sao dẫn thẳng tới khe nứt
+  const bg = ctx.createLinearGradient(0, 540, 0, 320);
+  bg.addColorStop(0, 'rgba(186,230,253,0.48)');
+  bg.addColorStop(1, 'rgba(224,242,254,0.08)');
+  H.poly(ctx, [[290, 540], [452, 330], [508, 330], [670, 540]], bg, 'rgba(224,242,254,0.4)', 1.5);
+  H.applyOverlay(ctx, w, h, tod, 0.25);
+}
+
+/* ===== DANH MỤC ĐĂNG KÝ TOÀN BỘ 14 ĐỊA ĐIỂM ===== */
+const SOLO_LOCATIONS = [
+  // Thế giới thực (8)
+  { id: 'seoul', group: 'Thế Giới Thực', name: 'Seoul', country: 'Hàn Quốc', rank: 'Hub', boss: 'Sự kiện Cổng ngẫu nhiên', fn: drawLocSeoul },
+  { id: 'jeju_island', group: 'Thế Giới Thực', name: 'Jeju Island', country: 'Hàn Quốc', rank: 'S-Rank Raid', boss: 'Ant King (Beru)', fn: drawLocJejuIsland },
+  { id: 'gwanak_mountain', group: 'Thế Giới Thực', name: 'Gwanak Mountain Dungeon', country: 'Hàn Quốc', rank: 'D-Rank', boss: 'Quái rừng / Boss núi', fn: drawLocGwanakMountain },
+  { id: 'hapjeong_subway', group: 'Thế Giới Thực', name: 'Hapjeong Subway Station Gate', country: 'Hàn Quốc', rank: 'E-Rank', boss: 'Quái đô thị / Kasaka', fn: drawLocHapjeongSubway },
+  { id: 'tokyo_s_gate', group: 'Thế Giới Thực', name: 'Tokyo S-Rank Gate', country: 'Nhật Bản', rank: 'S-Rank Crisis', boss: 'Legia (Boss ẩn)', fn: drawLocTokyoSGate },
+  { id: 'japan_nation', group: 'Thế Giới Thực', name: 'Japan Nation', country: 'Nhật Bản', rank: 'Vùng chính', boss: 'Khủng hoảng Nhật Bản', fn: drawLocJapanNation },
+  { id: 'united_states', group: 'Thế Giới Thực', name: 'United States', country: 'Hoa Kỳ', rank: 'Vùng quốc tế', boss: 'Thomas Andre / Christopher Reed (NPC)', fn: drawLocUnitedStates },
+  { id: 'china_nation', group: 'Thế Giới Thực', name: 'China Nation', country: 'Trung Quốc', rank: 'Vùng quốc tế', boss: 'Liu Zhigang (NPC)', fn: drawLocChinaNation },
+  // Dungeon & Thế giới đa chiều (6)
+  { id: 'cartenon_temple', group: 'Dungeon & Đa Chiều', name: 'Cartenon Temple (Double Dungeon)', country: 'Dungeon', rank: 'Hidden', boss: 'Tượng Thần & Kiến Trúc Sư', fn: drawLocCartenonTemple },
+  { id: 'demon_castle', group: 'Dungeon & Đa Chiều', name: 'Demon Castle', country: 'Dungeon', rank: 'Boss Tower', boss: 'Cerberus & Demon King Baran', fn: drawLocDemonCastle },
+  { id: 'red_gate', group: 'Dungeon & Đa Chiều', name: 'Red Gate', country: 'Dungeon', rank: 'Sinh tồn', boss: 'Barca & Tank (Gấu Băng)', fn: drawLocRedGate },
+  { id: 'chaos_world', group: 'Dungeon & Đa Chiều', name: 'Chaos World', country: 'Đa Chiều', rank: 'Endgame', boss: 'Các Quân Vương (Monarchs)', fn: drawLocChaosWorld },
+  { id: 'penalty_zone', group: 'Dungeon & Đa Chiều', name: 'Penalty Zone', country: 'Đặc biệt', rank: 'Sinh tồn', boss: 'Rết Khổng Lồ (Centipede)', fn: drawLocPenaltyZone },
+  { id: 'gap_between_dimensions', group: 'Dungeon & Đa Chiều', name: 'Gap Between Dimensions', country: 'Đa Chiều', rank: 'Raid / Endgame', boss: 'Chiều không gian giữa các thế giới', fn: drawLocGapDimensions }
+];
+/* ===== [KET THUC DAN SOLO_LOCATIONS] ===== */
+
+// === LOGIC GIAO DIỆN TEST ===
+const canvas = document.getElementById('preview');
+const ctx = canvas.getContext('2d');
+const sidebar = document.getElementById('sidebar');
+const titleEl = document.getElementById('title');
+const fnEl = document.getElementById('fnName');
+const metaEl = document.getElementById('metaBar');
+
+let activeIdx = 0;
+let tod = 'day';
+let zoom = 1;
+let running = true;
+let showGrid = false;
+let elapsed = 0;
+let lastTs = performance.now();
+
+function buildSidebar() {
+  const groups = [...new Set(SOLO_LOCATIONS.map(l => l.group))];
+  sidebar.innerHTML = '';
+  groups.forEach(g => {
+    const h = document.createElement('h2');
+    h.textContent = g;
+    sidebar.appendChild(h);
+    SOLO_LOCATIONS.forEach((loc, idx) => {
+      if (loc.group !== g) return;
+      const b = document.createElement('button');
+      b.className = 'loc-btn' + (idx === activeIdx ? ' active' : '');
+      b.innerHTML = `${loc.name} <span class="badge">${loc.rank}</span>`;
+      b.onclick = () => selectLoc(idx);
+      sidebar.appendChild(b);
+    });
+  });
+}
+
+function selectLoc(idx) {
+  activeIdx = (idx + SOLO_LOCATIONS.length) % SOLO_LOCATIONS.length;
+  const loc = SOLO_LOCATIONS[activeIdx];
+  titleEl.textContent = loc.name;
+  fnEl.textContent = `ID: "${loc.id}" | Hàm: ${loc.fn.name}(ctx, w, h, t, tod)`;
+  metaEl.innerHTML = `
+    <span><strong>Nhóm:</strong> ${loc.group}</span>
+    <span><strong>Khu vực:</strong> ${loc.country}</span>
+    <span><strong>Vai trò / Hạng:</strong> ${loc.rank}</span>
+    <span><strong>Boss / NPC nổi bật:</strong> ${loc.boss}</span>
+  `;
+  [...sidebar.querySelectorAll('.loc-btn')].forEach((btn, i) => btn.classList.toggle('active', i === activeIdx));
+}
+
+document.querySelectorAll('[data-tod]').forEach(btn => {
+  btn.onclick = () => {
+    tod = btn.dataset.tod;
+    document.querySelectorAll('[data-tod]').forEach(b => b.classList.toggle('active', b === btn));
+  };
+});
+document.querySelectorAll('[data-zoom]').forEach(btn => {
+  btn.onclick = () => {
+    zoom = parseFloat(btn.dataset.zoom);
+    document.querySelectorAll('[data-zoom]').forEach(b => b.classList.toggle('active', b === btn));
+  };
+});
+document.getElementById('toggleAnim').onclick = e => {
+  running = !running;
+  e.target.textContent = running ? 'Tạm dừng' : 'Tiếp tục';
+};
+document.getElementById('toggleGrid').onclick = e => {
+  showGrid = !showGrid;
+  e.target.classList.toggle('active', showGrid);
+};
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') selectLoc(activeIdx + 1);
+  if (e.key === 'ArrowLeft') selectLoc(activeIdx - 1);
+  if (e.key.toLowerCase() === 't') {
+    const order = ['day', 'dusk', 'night'];
+    tod = order[(order.indexOf(tod) + 1) % 3];
+    document.querySelectorAll('[data-tod]').forEach(b => b.classList.toggle('active', b.dataset.tod === tod));
+  }
+  if (e.key === ' ') {
+    e.preventDefault();
+    running = !running;
+    document.getElementById('toggleAnim').textContent = running ? 'Tạm dừng' : 'Tiếp tục';
+  }
+});
+
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (running) elapsed += dt;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-canvas.width / 2, -canvas.height / 2);
+  SOLO_LOCATIONS[activeIdx].fn(ctx, canvas.width, canvas.height, elapsed, tod);
+  ctx.restore();
+
+  if (showGrid) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+    for (let y = 0; y < canvas.height; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+  }
+  requestAnimationFrame(loop);
+}
+
+buildSidebar();
+selectLoc(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
