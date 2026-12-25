@@ -323,7 +323,6 @@
       width: 38px;
       height: 38px;
       object-fit: contain;
-      image-rendering: pixelated;
     }
 
     .slot-key {
@@ -392,7 +391,7 @@
 
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(2, 134px);
+      grid-template-columns: repeat(2, 138px);
       gap: 8px;
     }
 
@@ -418,7 +417,7 @@
     }
 
     .skill-btn.blue { background: linear-gradient(180deg, #2d557e 0%, #1c3a58 100%); }
-    .skill-btn.slate { background: linear-gradient(180deg, #434959 0%, #2c313d 100%); }
+    .skill-btn.slate { background: linear-gradient(180deg, #533575 0%, #321d4d 100%); }
     .skill-btn.teal { background: linear-gradient(180deg, #2e5964 0%, #1e3d47 100%); }
     .skill-btn.olive { background: linear-gradient(180deg, #525144 0%, #37362c 100%); }
     .skill-btn.no-pp { opacity: 0.45; }
@@ -441,7 +440,7 @@
     }
 
     .sk-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       margin-top: 4px;
     }
@@ -657,7 +656,6 @@
       width: 52px;
       height: 52px;
       object-fit: contain;
-      image-rendering: pixelated;
     }
 
     .pick-card span {
@@ -725,7 +723,7 @@
     @media (max-width: 900px) {
       .team-columns { grid-template-columns: 1fr; }
       .pick-card img { width: 40px; height: 40px; }
-      .skills-grid { grid-template-columns: repeat(2, 108px); gap: 6px; }
+      .skills-grid { grid-template-columns: repeat(2, 110px); gap: 6px; }
       .skill-btn { height: 44px; }
       .dodge-btn { width: 104px; height: 38px; font-size: 12px; }
       .fighter-title { font-size: 14px; }
@@ -789,7 +787,8 @@
             <div class="pc-hint">
               <span><b>WASD</b> Di chuyển</span>
               <span><b>Chuột trái / J</b> Đánh thường</span>
-              <span><b>1 / 2 / 3</b> Đổi tướng</span>
+              <span><b>Q/E/Space/F</b> Chiêu</span>
+              <span><b>1/2/3</b> Đổi tướng</span>
             </div>
           </div>
 
@@ -815,8 +814,8 @@
               </button>
               <button type="button" class="skill-btn teal" id="skill-2">
                 <span class="key-badge">SPACE</span>
-                <span class="sk-name" id="sk2-name">Ruler's Wave</span>
-                <span class="sk-pp" id="sk2-pp">16 / 16 PP</span>
+                <span class="sk-name" id="sk2-name">Shadow Eruption</span>
+                <span class="sk-pp" id="sk2-pp">14 / 14 PP</span>
                 <div class="cd-mask" id="cd-sk2"></div>
               </button>
               <button type="button" class="skill-btn olive" id="skill-3">
@@ -941,6 +940,88 @@
       ];
 
       // =========================================================
+      // 15 KHUNG CHIÊU SUNG JIN-WOO TRONG THƯ MỤC "chiêu"
+      // =========================================================
+      const SUNG_FX_FOLDER = "chiêu";
+      const SUNG_FX_FILES = {
+        "01": "Gemini_Generated_Image_240496a0b1474030-01_no_bg.png", // Prepare
+        "02": "Gemini_Generated_Image_240496a0b1474030-02_no_bg.png", // Charge
+        "03": "Gemini_Generated_Image_240496a0b1474030-03_no_bg.png", // Dash
+        "04": "Gemini_Generated_Image_240496a0b1474030-04_no_bg.png", // Draw Back
+        "05": "Gemini_Generated_Image_240496a0b1474030-05_no_bg.png", // First Slash
+        "11": "Gemini_Generated_Image_240496a0b1474030-11_no_bg.png", // Cross Cut
+        "12": "Gemini_Generated_Image_240496a0b1474030-12_no_bg.png", // Multi-Strike
+        "13": "Gemini_Generated_Image_240496a0b1474030-13_no_bg.png", // Follow-Through
+        "14": "Gemini_Generated_Image_240496a0b1474030-14_no_bg.png", // Leap Up
+        "15": "Gemini_Generated_Image_240496a0b1474030-15_no_bg.png", // Air Peak
+        "21": "Gemini_Generated_Image_240496a0b1474030-21_no_bg.png", // Descend
+        "22": "Gemini_Generated_Image_240496a0b1474030-22_no_bg.png", // Impact
+        "23": "Gemini_Generated_Image_240496a0b1474030-23_no_bg.png", // Eruption (VFX)
+        "24": "Gemini_Generated_Image_240496a0b1474030-24_no_bg.png", // Burst (VFX)
+        "25": "Gemini_Generated_Image_240496a0b1474030-25_no_bg.png", // Recovery
+      };
+
+      // Các chuỗi combo sử dụng trọn bộ 15 khung hình
+      const SUNG_COMBOS = {
+        // E: Lướt áp sát -> Chém đầu -> Chém chữ X -> Liên trảm -> Thu chiêu
+        shadowSlash: [
+          { key: "01", dur: 0.08, scale: 1.06, burst: "#a855f7" },
+          { key: "02", dur: 0.08, scale: 1.08, dashToTarget: true, dashSpd: 620, afterimage: true },
+          { key: "03", dur: 0.14, scale: 1.08, dashToTarget: true, dashSpd: 880, afterimage: true, invuln: true },
+          { key: "04", dur: 0.09, scale: 1.14, burst: "#c084fc" },
+          { key: "05", dur: 0.10, scale: 1.20, dashSpd: 260, hit: { dmg: 38, range: 185, knockback: 90, color: "#93c5fd", shake: 4 } },
+          { key: "11", dur: 0.12, scale: 1.24, hit: { dmg: 42, range: 195, status: "defDown", statusDur: 3.5, knockback: 110, color: "#c084fc", shake: 6, label: "CROSS CUT!" } },
+          { key: "12", dur: 0.14, scale: 1.24, dashSpd: 210, hit: { dmg: 46, range: 205, knockback: 220, color: "#a855f7", shake: 8, hitstop: 0.04 } },
+          { key: "13", dur: 0.12, scale: 1.18, afterimage: true },
+          { key: "25", dur: 0.12, scale: 1.06, cancelable: true },
+        ],
+        // SPACE: Tụ thế -> Lướt -> Nhảy vọt -> Air Peak -> Bổ nhào -> Impact + FX 23 & 24 -> Đáp đất
+        shadowEruption: [
+          { key: "01", dur: 0.08, scale: 1.06, invuln: true },
+          { key: "03", dur: 0.12, scale: 1.08, dashToTarget: true, dashSpd: 780, afterimage: true, invuln: true },
+          { key: "14", dur: 0.15, scale: 1.24, jumpY: -78, jumpMove: true, invuln: true, burst: "#c084fc" },
+          { key: "15", dur: 0.20, scale: 1.32, jumpY: -135, jumpMove: true, invuln: true, telegraph: true },
+          { key: "21", dur: 0.14, scale: 1.20, jumpY: -48, jumpMove: true, afterimage: true, invuln: true },
+          {
+            key: "22",
+            dur: 0.22,
+            scale: 1.22,
+            jumpY: 0,
+            invuln: true,
+            crack: true,
+            fx: "both",
+            hit: { dmg: 132, range: 215, status: "atkDown", statusDur: 3.5, knockback: 420, color: "#a855f7", shake: 14, hitstop: 0.055, label: "ERUPTION!" },
+          },
+          { key: "25", dur: 0.18, scale: 1.06, cancelable: true },
+        ],
+        // R (ARISE): Trình diễn trọn vẹn cả 15 khung hình liền mạch!
+        ariseFull: [
+          { key: "01", dur: 0.09, scale: 1.08, invuln: true, burst: "#c084fc" },
+          { key: "02", dur: 0.08, scale: 1.10, dashToTarget: true, dashSpd: 680, afterimage: true, invuln: true },
+          { key: "03", dur: 0.13, scale: 1.10, dashToTarget: true, dashSpd: 940, afterimage: true, invuln: true },
+          { key: "04", dur: 0.09, scale: 1.16, invuln: true, burst: "#a855f7" },
+          { key: "05", dur: 0.09, scale: 1.22, dashSpd: 260, invuln: true, hit: { dmg: 40, range: 205, knockback: 80, color: "#93c5fd", shake: 5 } },
+          { key: "11", dur: 0.10, scale: 1.26, invuln: true, hit: { dmg: 46, range: 215, status: "defDown", statusDur: 4.0, knockback: 90, color: "#c084fc", shake: 7, label: "CROSS CUT!" } },
+          { key: "12", dur: 0.12, scale: 1.26, dashSpd: 220, invuln: true, hit: { dmg: 52, range: 220, knockback: 160, color: "#a855f7", shake: 9, hitstop: 0.035 } },
+          { key: "13", dur: 0.10, scale: 1.20, afterimage: true, invuln: true },
+          { key: "14", dur: 0.14, scale: 1.26, jumpY: -82, jumpMove: true, invuln: true, burst: "#e879f9" },
+          { key: "15", dur: 0.22, scale: 1.36, jumpY: -145, jumpMove: true, invuln: true, telegraph: true },
+          { key: "21", dur: 0.13, scale: 1.22, jumpY: -50, jumpMove: true, afterimage: true, invuln: true },
+          {
+            key: "22",
+            dur: 0.24,
+            scale: 1.24,
+            jumpY: 0,
+            invuln: true,
+            crack: true,
+            fx: "ariseBoth",
+            hit: { dmg: 112, range: 245, status: "atkDown", statusDur: 4.0, knockback: 460, color: "#e879f9", shake: 18, hitstop: 0.07, label: "ARISE!" },
+          },
+          { key: "25", dur: 0.18, scale: 1.08, cancelable: true },
+        ],
+      };
+
+      // =========================================================
       // 5 NHÂN VẬT KHỚP 100% THƯ MỤC & TÊN FILE TRÊN GITHUB
       // =========================================================
       const CHAR_DB = {
@@ -959,8 +1040,8 @@
           basicDamage: 34,
           skills: [
             { name: "Ice Dagger", maxPp: 24, cd: 0.75, damage: 72, kind: "projectile", sub: "dagger", speed: 690, radius: 14, status: "slow", statusDur: 2.0, color: "#38bdf8" },
-            { name: "Shadow Slash", maxPp: 20, cd: 1.8, damage: 95, kind: "dashSlash", range: 170, dashSpd: 720, status: "defDown", statusDur: 3.5, color: "#a855f7" },
-            { name: "Ruler's Wave", maxPp: 16, cd: 2.6, damage: 115, kind: "wave", speed: 540, radius: 34, color: "#9333ea" },
+            { name: "Shadow Slash", maxPp: 20, cd: 2.2, damage: 126, kind: "shadowCombo", color: "#a855f7" },
+            { name: "Shadow Eruption", maxPp: 14, cd: 3.0, damage: 132, kind: "eruptionCombo", color: "#9333ea" },
             { name: "Protect", maxPp: 10, cd: 3.2, damage: 0, kind: "protect", dur: 0.85, color: "#38bdf8" },
           ],
           sprites: {
@@ -1150,17 +1231,16 @@
       const btnStart = document.getElementById("btn-start");
 
       // =========================================================
-      // TẢI ẢNH AN TOÀN (NFC -> NFD FALLBACK + TIMEOUT 5 GIÂY)
+      // TẢI TOÀN BỘ ẢNH (60 SPRITE + 15 KHUNG CHIÊU SUNG = 75 ẢNH)
       // =========================================================
       const sprites = {};
+      const sungFxSprites = {};
       const resolvedUrls = {};
       const failedLoads = [];
       let enteredSelect = false;
 
       function buildUrl(folder, file, form = "NFC") {
-        const f = folder.normalize(form);
-        const name = file.normalize(form);
-        return `./${encodeURIComponent(f)}/${encodeURIComponent(name)}`;
+        return `./${encodeURIComponent(folder.normalize(form))}/${encodeURIComponent(file.normalize(form))}`;
       }
 
       function spriteUrl(charId, state) {
@@ -1180,7 +1260,6 @@
             clearTimeout(timer);
             resolve({ img, url });
           };
-
           const timer = setTimeout(() => finish(null, null), 5000);
 
           const urlNfc = buildUrl(folder, file, "NFC");
@@ -1207,24 +1286,31 @@
           sprites[id] = {};
           resolvedUrls[id] = {};
           for (const st of Object.keys(CHAR_DB[id].sprites)) {
-            list.push({ id, st, folder: CHAR_DB[id].folder, file: CHAR_DB[id].sprites[st] });
+            list.push({ type: "char", id, st, folder: CHAR_DB[id].folder, file: CHAR_DB[id].sprites[st] });
           }
+        }
+        for (const key of Object.keys(SUNG_FX_FILES)) {
+          list.push({ type: "fx", key, folder: SUNG_FX_FOLDER, file: SUNG_FX_FILES[key] });
         }
 
         let done = 0;
         const total = list.length;
-        loadingText.textContent = `Đang tải ảnh nhân vật... 0/${total} (0%)`;
+        loadingText.textContent = `Đang tải ảnh nhân vật & chiêu Sung... 0/${total} (0%)`;
 
         return Promise.all(
           list.map((item) =>
             loadSingleImage(item.folder, item.file).then((res) => {
-              sprites[item.id][item.st] = res.img;
-              if (res.url) resolvedUrls[item.id][item.st] = res.url;
-              else failedLoads.push(`${CHAR_DB[item.id].folder}/${item.st}`);
-
+              if (item.type === "char") {
+                sprites[item.id][item.st] = res.img;
+                if (res.url) resolvedUrls[item.id][item.st] = res.url;
+                else failedLoads.push(`${CHAR_DB[item.id].folder}/${item.st}`);
+              } else {
+                sungFxSprites[item.key] = res.img;
+                if (!res.img) failedLoads.push(`chiêu/${item.key}`);
+              }
               done++;
               const pct = Math.round((done / total) * 100);
-              loadingText.textContent = `Đang tải ảnh nhân vật... ${done}/${total} (${pct}%)`;
+              loadingText.textContent = `Đang tải ảnh nhân vật & chiêu Sung... ${done}/${total} (${pct}%)`;
               loadingBar.style.width = `${pct}%`;
             })
           )
@@ -1236,16 +1322,13 @@
         enteredSelect = true;
         loadingOverlay.classList.add("hidden");
         if (failedLoads.length > 0) {
-          showBanner(`Chưa tải được ${failedLoads.length} ảnh (vẫn chơi được bằng khung thay thế): ${failedLoads.slice(0, 4).join(", ")}`);
+          showBanner(`Chưa tải được ${failedLoads.length} ảnh (kiểm tra đuôi .png hoặc tên file): ${failedLoads.slice(0, 5).join(", ")}`);
         }
         openSelect();
       }
 
       btnSkipLoad.onclick = enterSelectScreen;
 
-      // =========================================================
-      // HELPER VẼ BO GÓC (Tương thích mọi trình duyệt)
-      // =========================================================
       function roundedRectPath(context, x, y, w, h, r) {
         context.beginPath();
         context.moveTo(x + r, y);
@@ -1399,7 +1482,7 @@
       let aiDiff = "normal";
       let autoAim = true;
       let pickedP1 = ["sung", "chahaein", "igris"];
-      let pickedP2 = ["beru", "thomas", "chahaein"];
+      let pickedP2 = ["beru", "thomas", "sung"];
 
       let matchTimer = MATCH_SECONDS;
       let screenShake = 0;
@@ -1417,6 +1500,8 @@
       let projectiles = [];
       let slashes = [];
       let aoeRings = [];
+      let groundCracks = [];
+      let fxSprites = []; // Chứa hiệu ứng ảnh rời 23 (Eruption) và 24 (Burst)
       let particles = [];
       let afterimages = [];
       let popups = [];
@@ -1449,13 +1534,11 @@
           else if (phase === "over") startMatch();
           return;
         }
-
         if (e.code === "KeyP" || e.code === "Escape") {
           if (phase === "fight") setPaused(true);
           else if (phase === "paused") setPaused(false);
           return;
         }
-
         if (e.code === "Tab" && phase === "fight") {
           autoAim = !autoAim;
           updateAimLabel();
@@ -1619,6 +1702,7 @@
           teamId,
           data,
           x, y,
+          jumpY: 0,
           vx: 0, vy: 0,
           facing,
           hp: data.maxHp,
@@ -1627,7 +1711,7 @@
           cooldowns: [0, 0, 0, 0],
           basicCd: 0,
           dodgeCd: 0,
-          awakenMeter: 20,
+          awakenMeter: 25,
           state: "idle",
           stateTimer: 0,
           hurtTimer: 0,
@@ -1638,6 +1722,7 @@
           invulnTimer: 0,
           awakenTimer: 0,
           hitFlash: 0,
+          combo: null,
           status: { atkDown: 0, defDown: 0, slow: 0, spdUp: 0 },
           orbitAngle: 0,
           minionShotCd: 0.7,
@@ -1664,6 +1749,8 @@
         projectiles = [];
         slashes = [];
         aoeRings = [];
+        groundCracks = [];
+        fxSprites = [];
         particles = [];
         afterimages = [];
         popups = [];
@@ -1705,12 +1792,16 @@
         if (teamNum === 1 && switchCdP1 > 0 && !team[curIdx].ko) return;
 
         const oldF = team[curIdx];
+        oldF.combo = null;
+        oldF.jumpY = 0;
         const newF = team[newIdx];
         newF.x = oldF.x;
         newF.y = oldF.y;
         newF.facing = oldF.facing;
         newF.vx = 0;
         newF.vy = 0;
+        newF.jumpY = 0;
+        newF.combo = null;
         newF.invulnTimer = 0.45;
         newF.state = "idle";
         newF.dodgeTimer = 0;
@@ -1730,7 +1821,7 @@
       }
 
       // =========================================================
-      // TOÁN HỌC, VA CHẠM TRỤ & CHIẾN ĐẤU
+      // TOÁN HỌC, VA CHẠM TRỤ & HIỆU ỨNG
       // =========================================================
       const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -1820,6 +1911,30 @@
         f.stateTimer = dur;
       }
 
+      // Tạo hiệu ứng ảnh tách rời 23 (Eruption) & 24 (Burst)
+      function spawnFxSprite(key, x, y, facing, opts = {}) {
+        fxSprites.push({
+          key,
+          x,
+          y,
+          facing,
+          vx: opts.vx || 0,
+          vy: opts.vy || 0,
+          size: opts.size || 175,
+          life: opts.life || 0.55,
+          maxLife: opts.life || 0.55,
+          scaleStart: opts.scaleStart || 0.6,
+          scaleEnd: opts.scaleEnd || 1.25,
+          owner: opts.owner || null,
+          ownerTeam: opts.ownerTeam || 0,
+          damage: opts.damage || 0,
+          radius: opts.radius || 75,
+          hitDone: false,
+          color: opts.color || "#a855f7",
+          knockback: opts.knockback || 260,
+        });
+      }
+
       function applyDamage(attacker, defender, baseDmg, options = {}) {
         if (!defender || defender.ko) return false;
 
@@ -1847,11 +1962,13 @@
         const dmg = Math.max(8, Math.round(baseDmg * mult));
         defender.hp = Math.max(0, defender.hp - dmg);
         defender.hitFlash = 0.14;
-        defender.hurtTimer = Math.max(defender.hurtTimer, 0.22);
-        defender.state = "hurt";
-        defender.stateTimer = 0.22;
+        if (!defender.combo) {
+          defender.hurtTimer = Math.max(defender.hurtTimer, 0.22);
+          defender.state = "hurt";
+          defender.stateTimer = 0.22;
+        }
 
-        attacker.awakenMeter = Math.min(100, attacker.awakenMeter + (dmg >= 90 ? 11 : 6));
+        attacker.awakenMeter = Math.min(100, attacker.awakenMeter + (dmg >= 90 ? 10 : 5));
         defender.awakenMeter = Math.min(100, defender.awakenMeter + 6);
 
         if (options.lifesteal) {
@@ -1889,6 +2006,8 @@
         f.ko = true;
         f.hp = 0;
         f.state = "down";
+        f.combo = null;
+        f.jumpY = 0;
         f.vx = 0;
         f.vy = 0;
         spawnBurst(f.x, f.y - 30, f.data.color, 28, 300);
@@ -1897,8 +2016,174 @@
         else koSwapTimerP2 = 0.85;
       }
 
+      // =========================================================
+      // HỆ THỐNG COMBO 15 KHUNG CHO SUNG JIN-WOO
+      // =========================================================
+      function startSungCombo(f, opp, comboName) {
+        const frames = SUNG_COMBOS[comboName];
+        if (!frames || !frames.length) return;
+
+        const ang = getAimAngle(f, opp);
+        f.facing = Math.cos(ang) >= 0 ? 1 : -1;
+
+        const dist = Math.hypot(opp.x - f.x, opp.y - f.y);
+        const maxRange = comboName === "ariseFull" ? 390 : comboName === "shadowEruption" ? 350 : 280;
+        const moveDist = Math.min(maxRange, Math.max(60, dist - 52));
+        const targetX = clamp(f.x + Math.cos(ang) * moveDist, ARENA.left, ARENA.right);
+        const targetY = clamp(f.y + Math.sin(ang) * moveDist, ARENA.top, ARENA.bottom);
+
+        f.combo = {
+          name: comboName,
+          frames,
+          stepIdx: 0,
+          stepTimer: 0,
+          ang,
+          targetX,
+          targetY,
+        };
+        f.jumpY = 0;
+        onEnterComboStep(f, opp, f.combo, frames[0]);
+      }
+
+      function onEnterComboStep(f, opp, c, step) {
+        if (step.invuln) f.invulnTimer = Math.max(f.invulnTimer, step.dur + 0.08);
+        if (step.burst) spawnBurst(f.x, f.y - 34 + f.jumpY, step.burst, 12, 220);
+
+        // Chạy hiệu ứng 23 (Eruption) & 24 (Burst) tại điểm dậm đất 22
+        if (step.crack) {
+          groundCracks.push({ x: f.x + f.facing * 42, y: f.y + 4, r: 95, life: 1.4, maxLife: 1.4 });
+          aoeRings.push({ x: f.x + f.facing * 32, y: f.y, maxR: 220, color: "#a855f7", life: 0.45, maxLife: 0.45 });
+        }
+
+        if (step.fx === "both" || step.fx === "ariseBoth") {
+          const isArise = step.fx === "ariseBoth";
+          // 24: Burst nổ bóng tối & đá vụn ngay điểm va chạm
+          spawnFxSprite("24", f.x + f.facing * 48, f.y + 10, f.facing, {
+            size: isArise ? 240 : 195,
+            life: 0.65,
+            scaleStart: 0.55,
+            scaleEnd: 1.18,
+          });
+          // 23: Eruption sóng lửa bóng tối cuộn về phía trước (và gây thêm sát thương cho bản ARISE!)
+          spawnFxSprite("23", f.x + f.facing * 82, f.y + 6, f.facing, {
+            vx: f.facing * (isArise ? 260 : 170),
+            size: isArise ? 215 : 175,
+            life: 0.62,
+            scaleStart: 0.65,
+            scaleEnd: 1.25,
+            owner: f,
+            ownerTeam: f.teamId,
+            damage: isArise ? 48 : 26,
+            radius: 78,
+            knockback: 280,
+            color: "#c084fc",
+          });
+        }
+
+        if (step.hit) {
+          const h = step.hit;
+          if (h.shake) screenShake = Math.max(screenShake, h.shake);
+          if (h.hitstop) hitStop = Math.max(hitStop, h.hitstop);
+          if (h.label) addPopup(f.x, f.y - 115, h.label, "#e879f9", 22);
+
+          const dist = Math.hypot(opp.x - f.x, opp.y - f.y);
+          if (dist <= h.range + opp.data.radius) {
+            const kAng = Math.atan2(opp.y - f.y, opp.x - f.x);
+            applyDamage(f, opp, h.dmg, {
+              color: h.color,
+              status: h.status,
+              statusDur: h.statusDur,
+              knockAng: kAng,
+              knockback: h.knockback,
+            });
+          }
+        }
+      }
+
+      function updateCombo(f, opp, dt) {
+        const c = f.combo;
+        if (!c) return;
+        c.stepTimer += dt;
+
+        while (f.combo && c.stepTimer >= c.frames[c.stepIdx].dur) {
+          c.stepTimer -= c.frames[c.stepIdx].dur;
+          c.stepIdx += 1;
+          if (c.stepIdx >= c.frames.length) {
+            f.combo = null;
+            f.jumpY = 0;
+            f.state = "idle";
+            f.vx = 0;
+            f.vy = 0;
+            return;
+          }
+          onEnterComboStep(f, opp, c, c.frames[c.stepIdx]);
+        }
+
+        if (!f.combo) return;
+        const step = c.frames[c.stepIdx];
+
+        if (step.dashToTarget && !opp.ko) {
+          const goalX = opp.x - f.facing * 56;
+          const goalY = opp.y;
+          const dx = goalX - f.x;
+          const dy = goalY - f.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 14) {
+            f.vx = (dx / d) * step.dashSpd;
+            f.vy = (dy / d) * step.dashSpd;
+            f.facing = dx >= 0 ? 1 : -1;
+            c.ang = Math.atan2(dy, dx);
+          } else {
+            f.vx *= 0.4;
+            f.vy *= 0.4;
+          }
+        } else if (step.jumpMove) {
+          const dx = c.targetX - f.x;
+          const dy = c.targetY - f.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 8) {
+            const spd = Math.min(620, d * 7);
+            f.vx = (dx / d) * spd;
+            f.vy = (dy / d) * spd;
+          } else {
+            f.vx = 0;
+            f.vy = 0;
+          }
+        } else if (step.dashSpd) {
+          f.vx = Math.cos(c.ang) * step.dashSpd;
+          f.vy = Math.sin(c.ang) * step.dashSpd;
+        } else {
+          f.vx *= 0.8;
+          f.vy *= 0.8;
+        }
+
+        const targetJump = step.jumpY || 0;
+        f.jumpY += (targetJump - f.jumpY) * Math.min(1, dt * 18);
+
+        if (step.afterimage && f.afterimageCd <= 0) {
+          f.afterimageCd = 0.045;
+          afterimages.push({
+            fxKey: step.key,
+            charId: f.charId,
+            state: "dash",
+            x: f.x,
+            y: f.y + f.jumpY,
+            facing: f.facing,
+            size: f.data.size * (step.scale || 1.1),
+            alpha: 0.42,
+          });
+        }
+
+        f.x = clamp(f.x + f.vx * dt, ARENA.left, ARENA.right);
+        f.y = clamp(f.y + f.vy * dt, ARENA.top, ARENA.bottom);
+        resolvePillarCollision(f, f.data.radius);
+      }
+
+      // =========================================================
+      // HÀNH ĐỘNG & KỸ NĂNG
+      // =========================================================
       function tryBasicAttack(f, opp) {
-        if (!f || !opp || f.ko || f.basicCd > 0 || f.dodgeTimer > 0) return;
+        if (!f || !opp || f.ko || f.basicCd > 0 || f.dodgeTimer > 0 || f.combo) return;
         f.basicCd = 0.36;
         const ang = getAimAngle(f, opp);
         f.facing = Math.cos(ang) >= 0 ? 1 : -1;
@@ -1924,6 +2209,10 @@
 
       function tryDodge(f, moveVec) {
         if (!f || f.ko || f.dodgeCd > 0) return;
+        if (f.combo && !f.combo.frames[f.combo.stepIdx].cancelable) return;
+        f.combo = null;
+        f.jumpY = 0;
+
         f.dodgeCd = 1.4;
         f.dodgeTimer = 0.3;
         f.invulnTimer = Math.max(f.invulnTimer, 0.34);
@@ -1938,12 +2227,22 @@
       }
 
       function tryUseSkill(f, opp, idx) {
-        if (!f || !opp || f.ko || f.dodgeTimer > 0) return;
+        if (!f || !opp || f.ko || f.dodgeTimer > 0 || f.combo) return;
         const sk = f.data.skills[idx];
         if (!sk || f.cooldowns[idx] > 0 || f.pp[idx] <= 0) return;
 
         f.pp[idx] -= 1;
         f.cooldowns[idx] = sk.cd;
+
+        if (sk.kind === "shadowCombo") {
+          startSungCombo(f, opp, "shadowSlash");
+          return;
+        }
+        if (sk.kind === "eruptionCombo") {
+          startSungCombo(f, opp, "shadowEruption");
+          return;
+        }
+
         const ang = getAimAngle(f, opp);
         f.facing = Math.cos(ang) >= 0 ? 1 : -1;
 
@@ -2071,18 +2370,25 @@
       }
 
       function tryAwaken(f, opp) {
-        if (!f || !opp || f.ko || f.awakenMeter < 100 || f.awakenTimer > 0) return;
+        if (!f || !opp || f.ko || f.awakenMeter < 100 || f.awakenTimer > 0 || f.combo) return;
         f.awakenMeter = 0;
         f.awakenTimer = 10.5;
-        f.invulnTimer = Math.max(f.invulnTimer, 0.55);
         const heal = Math.round(f.data.maxHp * 0.14);
         f.hp = Math.min(f.data.maxHp, f.hp + heal);
-        setTempState(f, "ult", 0.55);
+        addPopup(f.x, f.y - 80, `+${heal} HP`, "#4ade80", 18);
 
+        if (f.charId === "sung") {
+          f.invulnTimer = Math.max(f.invulnTimer, 2.0);
+          addPopup(f.x, f.y - 110, "ARISE COMBO!", "#e879f9", 26);
+          startSungCombo(f, opp, "ariseFull");
+          return;
+        }
+
+        f.invulnTimer = Math.max(f.invulnTimer, 0.55);
+        setTempState(f, "ult", 0.55);
         aoeRings.push({ x: f.x, y: f.y - 16, maxR: 220, color: f.data.color, life: 0.5, maxLife: 0.5 });
         spawnBurst(f.x, f.y - 40, f.data.accent, 34, 340);
         addPopup(f.x, f.y - 108, `${f.data.awakenLabel}!`, f.data.accent, 27);
-        addPopup(f.x, f.y - 80, `+${heal} HP`, "#4ade80", 18);
         screenShake = Math.max(screenShake, 14);
 
         if (Math.hypot(opp.x - f.x, opp.y - f.y) < 230) {
@@ -2098,7 +2404,7 @@
       // AI
       // =========================================================
       function updateAI(ai, target, dt) {
-        if (!ai || !target || ai.ko || target.ko) return { x: 0, y: 0 };
+        if (!ai || !target || ai.ko || target.ko || ai.combo) return { x: 0, y: 0 };
 
         const cfg = {
           easy: { reaction: 0.9, skillRate: 0.35, dodgeChance: 0.08, speedMult: 0.78 },
@@ -2158,8 +2464,8 @@
         if (ai.aiDecisionTimer <= 0 && !blocked) {
           ai.aiDecisionTimer = cfg.reaction + Math.random() * 0.25;
           if (Math.random() < cfg.skillRate) {
-            if (dist < 165 && ai.cooldowns[1] <= 0 && ai.pp[1] > 0) tryUseSkill(ai, target, 1);
-            else if (dist < 190 && ai.data.skills[2].kind === "aoe" && ai.cooldowns[2] <= 0 && ai.pp[2] > 0) tryUseSkill(ai, target, 2);
+            if (dist < 320 && ai.cooldowns[1] <= 0 && ai.pp[1] > 0) tryUseSkill(ai, target, 1);
+            else if (dist < 360 && (ai.data.skills[2].kind === "eruptionCombo" || ai.data.skills[2].kind === "aoe") && ai.cooldowns[2] <= 0 && ai.pp[2] > 0) tryUseSkill(ai, target, 2);
             else if (dist < 480 && ai.cooldowns[2] <= 0 && ai.pp[2] > 0 && Math.random() < 0.5) tryUseSkill(ai, target, 2);
             else if (ai.cooldowns[0] <= 0 && ai.pp[0] > 0) tryUseSkill(ai, target, 0);
             else tryBasicAttack(ai, target);
@@ -2194,7 +2500,7 @@
         if (f.awakenTimer > 0) {
           f.awakenTimer = Math.max(0, f.awakenTimer - dt);
           f.orbitAngle += dt * 3.8;
-          if (f.charId === "sung" && !opp.ko) {
+          if (f.charId === "sung" && !opp.ko && !f.combo) {
             f.minionShotCd -= dt;
             if (f.minionShotCd <= 0) {
               f.minionShotCd = 0.95;
@@ -2222,43 +2528,58 @@
           f.awakenMeter = Math.min(100, f.awakenMeter + dt * 2.2);
         }
 
-        if (!f.ko) {
-          let spdMult = 1;
-          if (f.status.slow > 0) spdMult *= 0.7;
-          if (f.status.spdUp > 0) spdMult *= 1.25;
-          if (f.awakenTimer > 0) spdMult *= 1.15;
+        if (f.ko) return;
 
-          if (f.dodgeTimer > 0) {
-            if (f.afterimageCd <= 0) {
-              f.afterimageCd = 0.045;
-              afterimages.push({ charId: f.charId, state: "dash", x: f.x, y: f.y, facing: f.facing, size: f.data.size, alpha: 0.45 });
-            }
-          } else if (f.stateTimer <= 0.1) {
-            const targetVx = moveVec.x * f.data.speed * spdMult;
-            const targetVy = moveVec.y * f.data.speed * spdMult;
-            f.vx += (targetVx - f.vx) * Math.min(1, dt * 14);
-            f.vy += (targetVy - f.vy) * Math.min(1, dt * 14);
-
-            const moving = Math.hypot(moveVec.x, moveVec.y) > 0.08;
-            if (f.stateTimer <= 0) {
-              if (f.protectTimer > 0) f.state = "block";
-              else if (moving) {
-                f.state = Math.hypot(f.vx, f.vy) > 210 ? "run" : "walk";
-                if (Math.abs(moveVec.x) > 0.1) f.facing = moveVec.x > 0 ? 1 : -1;
-              } else {
-                f.state = "idle";
-                f.facing = opp.x >= f.x ? 1 : -1;
-              }
-            }
-          } else {
-            f.vx *= 0.88;
-            f.vy *= 0.88;
-          }
-
-          f.x = clamp(f.x + f.vx * dt, ARENA.left, ARENA.right);
-          f.y = clamp(f.y + f.vy * dt, ARENA.top, ARENA.bottom);
-          resolvePillarCollision(f, f.data.radius);
+        // Nếu đang thực thi combo khung ảnh của Sung -> ưu tiên cập nhật combo!
+        if (f.combo) {
+          updateCombo(f, opp, dt);
+          return;
         }
+
+        f.jumpY += (0 - f.jumpY) * Math.min(1, dt * 15);
+        let spdMult = 1;
+        if (f.status.slow > 0) spdMult *= 0.7;
+        if (f.status.spdUp > 0) spdMult *= 1.25;
+        if (f.awakenTimer > 0) spdMult *= 1.15;
+
+        if (f.dodgeTimer > 0) {
+          if (f.afterimageCd <= 0) {
+            f.afterimageCd = 0.045;
+            afterimages.push({
+              fxKey: f.charId === "sung" ? "03" : null,
+              charId: f.charId,
+              state: "dash",
+              x: f.x, y: f.y,
+              facing: f.facing,
+              size: f.data.size,
+              alpha: 0.45,
+            });
+          }
+        } else if (f.stateTimer <= 0.1) {
+          const targetVx = moveVec.x * f.data.speed * spdMult;
+          const targetVy = moveVec.y * f.data.speed * spdMult;
+          f.vx += (targetVx - f.vx) * Math.min(1, dt * 14);
+          f.vy += (targetVy - f.vy) * Math.min(1, dt * 14);
+
+          const moving = Math.hypot(moveVec.x, moveVec.y) > 0.08;
+          if (f.stateTimer <= 0) {
+            if (f.protectTimer > 0) f.state = "block";
+            else if (moving) {
+              f.state = Math.hypot(f.vx, f.vy) > 210 ? "run" : "walk";
+              if (Math.abs(moveVec.x) > 0.1) f.facing = moveVec.x > 0 ? 1 : -1;
+            } else {
+              f.state = "idle";
+              f.facing = opp.x >= f.x ? 1 : -1;
+            }
+          }
+        } else {
+          f.vx *= 0.88;
+          f.vy *= 0.88;
+        }
+
+        f.x = clamp(f.x + f.vx * dt, ARENA.left, ARENA.right);
+        f.y = clamp(f.y + f.vy * dt, ARENA.top, ARENA.bottom);
+        resolvePillarCollision(f, f.data.radius);
       }
 
       function finishMatch(winnerTeam) {
@@ -2266,11 +2587,11 @@
         if (winnerTeam === 1) {
           resultTitle.textContent = "CHIẾN THẮNG!";
           resultSub.textContent = "Đội của bạn đã quét sạch đối thủ khỏi đấu trường!";
-          if (getP1()) getP1().state = "victory";
+          if (getP1()) { getP1().combo = null; getP1().state = "victory"; }
         } else {
           resultTitle.textContent = "THẤT BẠI";
           resultSub.textContent = "Đội đối thủ đã giành phần thắng. Thử né đòn bằng [Shift] hoặc chặn bằng [F]!";
-          if (getP2()) getP2().state = "victory";
+          if (getP2()) { getP2().combo = null; getP2().state = "victory"; }
         }
         resultOverlay.classList.remove("hidden");
       }
@@ -2331,7 +2652,7 @@
         const dy = p2.y - p1.y;
         const dist = Math.hypot(dx, dy);
         const minD = p1.data.radius + p2.data.radius;
-        if (dist > 0.1 && dist < minD && !p1.ko && !p2.ko) {
+        if (dist > 0.1 && dist < minD && !p1.ko && !p2.ko && p1.jumpY > -20 && p2.jumpY > -20) {
           const push = (minD - dist) * 0.5;
           p1.x -= (dx / dist) * push;
           p1.y -= (dy / dist) * push;
@@ -2352,7 +2673,7 @@
           }
 
           const target = pr.ownerTeam === 1 ? p2 : p1;
-          if (!target.ko && Math.hypot(pr.x - target.x, pr.y - (target.y - 34)) < pr.radius + target.data.radius) {
+          if (!target.ko && Math.hypot(pr.x - target.x, pr.y - (target.y + target.jumpY - 34)) < pr.radius + target.data.radius) {
             const hit = applyDamage(pr.owner, target, pr.damage, {
               color: pr.color,
               status: pr.status,
@@ -2372,6 +2693,28 @@
           }
         }
 
+        // Cập nhật hiệu ứng ảnh rời 23 (Eruption) & 24 (Burst)
+        for (let i = fxSprites.length - 1; i >= 0; i--) {
+          const fx = fxSprites[i];
+          fx.x += fx.vx * dt;
+          fx.y += fx.vy * dt;
+          fx.life -= dt;
+
+          if (fx.damage > 0 && !fx.hitDone && fx.owner) {
+            const opp = fx.ownerTeam === 1 ? p2 : p1;
+            if (!opp.ko && Math.hypot(opp.x - fx.x, opp.y - fx.y) < fx.radius + opp.data.radius) {
+              fx.hitDone = true;
+              applyDamage(fx.owner, opp, fx.damage, {
+                color: fx.color,
+                knockAng: Math.atan2(opp.y - fx.y, opp.x - fx.x),
+                knockback: fx.knockback,
+              });
+            }
+          }
+
+          if (fx.life <= 0) fxSprites.splice(i, 1);
+        }
+
         for (let i = slashes.length - 1; i >= 0; i--) {
           slashes[i].life -= dt;
           if (slashes[i].life <= 0) slashes.splice(i, 1);
@@ -2379,6 +2722,10 @@
         for (let i = aoeRings.length - 1; i >= 0; i--) {
           aoeRings[i].life -= dt;
           if (aoeRings[i].life <= 0) aoeRings.splice(i, 1);
+        }
+        for (let i = groundCracks.length - 1; i >= 0; i--) {
+          groundCracks[i].life -= dt;
+          if (groundCracks[i].life <= 0) groundCracks.splice(i, 1);
         }
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
@@ -2390,7 +2737,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
         for (let i = afterimages.length - 1; i >= 0; i--) {
-          afterimages[i].alpha -= dt * 2.1;
+          afterimages[i].alpha -= dt * 2.2;
           if (afterimages[i].alpha <= 0) afterimages.splice(i, 1);
         }
         for (let i = popups.length - 1; i >= 0; i--) {
@@ -2518,15 +2865,85 @@
         ctx.restore();
       }
 
-      function drawFighter(f) {
-        const img = sprites[f.charId]?.[f.state] || sprites[f.charId]?.idle;
-        const isMoving = f.state === "walk" || f.state === "run";
-        const bob = isMoving ? Math.abs(Math.sin(gameTime * 15)) * -7 : Math.sin(gameTime * 4) * 2;
+      function drawGroundCrack(cr) {
+        const a = Math.max(0, cr.life / cr.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a * 0.78;
+        ctx.strokeStyle = "#3b0764";
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < 7; i++) {
+          const ang = (i / 7) * Math.PI * 2 + 0.3;
+          ctx.beginPath();
+          ctx.moveTo(cr.x, cr.y);
+          ctx.lineTo(cr.x + Math.cos(ang) * cr.r * 0.55, cr.y + Math.sin(ang) * cr.r * 0.3);
+          ctx.lineTo(cr.x + Math.cos(ang + 0.14) * cr.r, cr.y + Math.sin(ang + 0.14) * cr.r * 0.55);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFxSprite(fx) {
+        const img = sungFxSprites[fx.key];
+        const progress = 1 - Math.max(0, fx.life / fx.maxLife);
+        const alpha = progress < 0.7 ? 1 : (1 - progress) / 0.3;
+        const sc = fx.scaleStart + (fx.scaleEnd - fx.scaleStart) * Math.pow(progress, 0.5);
 
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.translate(fx.x, fx.y);
+        ctx.scale(fx.facing, 1);
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          const h = fx.size * sc;
+          const w = h * (img.naturalWidth / Math.max(1, img.naturalHeight));
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(img, -w / 2, -h + 24, w, h);
+        } else {
+          ctx.fillStyle = "rgba(168, 85, 247, 0.55)";
+          ctx.beginPath();
+          ctx.ellipse(0, -24, 65 * sc, 36 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFighter(f) {
+        let img = null;
+        let scaleBoost = 1;
+        let comboStep = null;
+
+        if (f.combo && f.combo.frames[f.combo.stepIdx]) {
+          comboStep = f.combo.frames[f.combo.stepIdx];
+          const fxImg = sungFxSprites[comboStep.key];
+          if (fxImg && fxImg.complete && fxImg.naturalWidth > 0) {
+            img = fxImg;
+            scaleBoost = comboStep.scale || 1.15;
+          }
+        }
+        if (!img) {
+          img = sprites[f.charId]?.[f.state] || sprites[f.charId]?.idle;
+        }
+
+        const isMoving = !f.combo && (f.state === "walk" || f.state === "run");
+        const bob = f.combo ? 0 : isMoving ? Math.abs(Math.sin(gameTime * 15)) * -7 : Math.sin(gameTime * 4) * 2;
+        const airScale = clamp(1 - Math.abs(f.jumpY) / 360, 0.5, 1);
+
+        ctx.save();
+        // Vòng báo hiệu vùng bổ nhào khi đang trên không (khung 14/15/21)
+        if (comboStep && comboStep.telegraph) {
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.9)";
+          ctx.fillStyle = "rgba(147, 51, 234, 0.22)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(f.combo.targetX, f.combo.targetY, 120, 68, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Bóng đổ trên sân (thu nhỏ dần khi nhảy lên cao)
+        ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
         ctx.beginPath();
-        ctx.ellipse(f.x, f.y + 4, f.data.radius * 1.15, f.data.radius * 0.48, 0, 0, Math.PI * 2);
+        ctx.ellipse(f.x, f.y + 4, f.data.radius * 1.15 * airScale, f.data.radius * 0.48 * airScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.strokeStyle = f.teamId === 1 ? "rgba(52, 211, 153, 0.92)" : "rgba(251, 113, 133, 0.92)";
@@ -2535,7 +2952,7 @@
         ctx.ellipse(f.x, f.y + 2, f.data.radius * 1.25, f.data.radius * 0.54, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        if (f.teamId === 1 && !f.ko && phase === "fight" && getP2()) {
+        if (f.teamId === 1 && !f.ko && phase === "fight" && getP2() && !f.combo) {
           const ang = getAimAngle(f, getP2());
           ctx.fillStyle = "#fde047";
           ctx.beginPath();
@@ -2544,23 +2961,23 @@
         }
 
         if (f.awakenTimer > 0) {
-          const g = ctx.createRadialGradient(f.x, f.y - 36, 12, f.x, f.y - 36, 78 + Math.sin(gameTime * 22) * 8);
+          const g = ctx.createRadialGradient(f.x, f.y + f.jumpY - 36, 12, f.x, f.y + f.jumpY - 36, 78 + Math.sin(gameTime * 22) * 8);
           g.addColorStop(0, f.data.accent + "cc");
           g.addColorStop(0.55, f.data.color + "77");
           g.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(f.x, f.y - 36, 86, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y + f.jumpY - 36, 86, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.translate(f.x, f.y + bob);
+        ctx.translate(f.x, f.y + f.jumpY + bob);
         ctx.scale(f.facing, 1);
-        const h = f.data.size * (f.awakenTimer > 0 ? 1.1 : 1);
+        const h = f.data.size * scaleBoost * (f.awakenTimer > 0 ? 1.08 : 1);
         if (img && img.complete && img.naturalWidth > 0) {
           const w = h * (img.naturalWidth / Math.max(1, img.naturalHeight));
-          ctx.imageSmoothingEnabled = false;
-          if (f.hitFlash > 0) ctx.filter = "brightness(2.4)";
+          ctx.imageSmoothingEnabled = true;
+          if (f.hitFlash > 0) ctx.filter = "brightness(2.2)";
           ctx.drawImage(img, -w / 2, -h + 10, w, h);
           ctx.filter = "none";
         } else {
@@ -2597,7 +3014,7 @@
             ctx.shadowColor = "#a855f7";
             ctx.shadowBlur = 14;
             ctx.beginPath();
-            ctx.arc(f.x + Math.cos(a) * 56, f.y - 32 + Math.sin(a) * 24, 10, 0, Math.PI * 2);
+            ctx.arc(f.x + Math.cos(a) * 56, f.y + f.jumpY - 32 + Math.sin(a) * 24, 10, 0, Math.PI * 2);
             ctx.fill();
             ctx.shadowBlur = 0;
           }
@@ -2688,6 +3105,8 @@
         }
         ctx.globalAlpha = 1;
 
+        for (const cr of groundCracks) drawGroundCrack(cr);
+
         for (const ring of aoeRings) {
           const p = 1 - ring.life / ring.maxLife;
           ctx.save();
@@ -2703,7 +3122,7 @@
         }
 
         for (const a of afterimages) {
-          const img = sprites[a.charId]?.[a.state];
+          const img = a.fxKey ? sungFxSprites[a.fxKey] : sprites[a.charId]?.[a.state];
           if (!img || !img.complete || img.naturalWidth === 0) continue;
           ctx.save();
           ctx.globalAlpha = a.alpha;
@@ -2719,9 +3138,10 @@
         if (team1.length && team2.length && getP1() && getP2()) {
           const f1 = getP1();
           const f2 = getP2();
-          drawList.push({ y: f1.y, fn: () => drawFighter(f1) });
-          drawList.push({ y: f2.y, fn: () => drawFighter(f2) });
+          drawList.push({ y: f1.y + (f1.jumpY < -30 ? 4 : 0), fn: () => drawFighter(f1) });
+          drawList.push({ y: f2.y + (f2.jumpY < -30 ? 4 : 0), fn: () => drawFighter(f2) });
         }
+        fxSprites.forEach((fx) => drawList.push({ y: fx.y + 8, fn: () => drawFxSprite(fx) }));
         drawList.sort((a, b) => a.y - b.y);
         drawList.forEach((it) => it.fn());
 
