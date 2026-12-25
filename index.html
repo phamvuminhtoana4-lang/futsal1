@@ -3,104 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solo Leveling 2D Arena</title>
+  <title>Solo Leveling Arena 3v3 (PC)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
-    <!-- Top HUD -->
-    <header class="hud" id="hud">
-      <div class="fighter-hud left">
-        <div class="portrait-box"><img id="p1-portrait" alt="P1" /></div>
-        <div class="bars">
-          <div class="name-row">
-            <span id="p1-name" class="fighter-name">P1</span>
-            <span id="p1-hp-text" class="hp-text">1000/1000</span>
-          </div>
-          <div class="bar hp-bar"><div id="p1-hp-fill" class="fill hp-fill"></div></div>
-          <div class="bar mp-bar"><div id="p1-mp-fill" class="fill mp-fill"></div></div>
-          <div id="p1-skills-label" class="skill-tags"></div>
-        </div>
-      </div>
-
-      <div class="center-hud">
-        <div class="timer" id="round-timer">99</div>
-        <button id="btn-menu" class="mini-btn" type="button">Đổi Tướng</button>
-      </div>
-
-      <div class="fighter-hud right">
-        <div class="bars">
-          <div class="name-row reverse">
-            <span id="p2-name" class="fighter-name">P2</span>
-            <span id="p2-hp-text" class="hp-text">1000/1000</span>
-          </div>
-          <div class="bar hp-bar"><div id="p2-hp-fill" class="fill hp-fill right-align"></div></div>
-          <div class="bar mp-bar"><div id="p2-mp-fill" class="fill mp-fill right-align"></div></div>
-          <div id="p2-skills-label" class="skill-tags right-text"></div>
-        </div>
-        <div class="portrait-box"><img id="p2-portrait" alt="P2" /></div>
-      </div>
-    </header>
-
-    <!-- Game Canvas Wrapper -->
-    <main class="stage-wrap">
+  <div class="viewport">
+    <div class="arena-shell">
       <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- In-Game HUD Overlay (giống bố cục đấu trường mẫu) -->
+      <div class="hud-layer hidden" id="hud-layer">
+        <!-- Top Bar -->
+        <div class="hud-top">
+          <!-- Player Card -->
+          <div class="chamfer-wrap player-wrap">
+            <div class="chamfer-inner status-card">
+              <div class="card-head">
+                <span class="trainer-tag" id="p1-owner">Thợ Săn (P1)</span>
+                <div class="team-dots" id="p1-dots"></div>
+              </div>
+              <div class="fighter-title" id="p1-name">Sung Jin-Woo</div>
+              <div class="hp-track"><div class="hp-fill p1-hp" id="p1-hp-fill"></div></div>
+              <div class="card-foot">
+                <span class="hp-num" id="p1-hp-text">1100 / 1100 HP</span>
+                <div class="badges" id="p1-status"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Clock & Pause -->
+          <div class="clock-col">
+            <div class="chamfer-wrap clock-wrap">
+              <div class="chamfer-inner clock-box" id="timer">5:00</div>
+            </div>
+            <button type="button" class="pause-pill" id="btn-pause">PAUSE</button>
+            <div class="weather-text" id="weather-label">WEATHER CLEAR</div>
+            <button type="button" class="aim-pill" id="aim-indicator" title="Nhấn Tab để đổi">AIM: KHÓA MỤC TIÊU [Tab]</button>
+          </div>
+
+          <!-- Opponent Card -->
+          <div class="chamfer-wrap enemy-wrap">
+            <div class="chamfer-inner status-card">
+              <div class="card-head reverse">
+                <span class="trainer-tag" id="p2-owner">Đội Đối Thủ (AI)</span>
+                <div class="team-dots" id="p2-dots"></div>
+              </div>
+              <div class="fighter-title right" id="p2-name">Beru</div>
+              <div class="hp-track"><div class="hp-fill p2-hp" id="p2-hp-fill"></div></div>
+              <div class="card-foot reverse">
+                <span class="hp-num" id="p2-hp-text">1120 / 1120 HP</span>
+                <div class="badges" id="p2-status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="hud-bottom">
+          <!-- Team Switch Dock (Left) -->
+          <div class="team-dock-wrap">
+            <div class="team-dock" id="team-dock"></div>
+            <div class="pc-hint">
+              <span><b>WASD</b> Di chuyển</span>
+              <span><b>Chuột trái / J</b> Đánh thường</span>
+              <span><b>1 / 2 / 3</b> Đổi tướng</span>
+            </div>
+          </div>
+
+          <!-- Skills & Dodge Dock (Right) -->
+          <div class="action-dock">
+            <div class="dodge-row">
+              <button type="button" class="dodge-btn" id="btn-dodge">
+                <span class="key-badge dark">SHIFT</span>
+                <span class="btn-main">DODGE</span>
+                <div class="cd-mask" id="cd-dodge"></div>
+              </button>
+            </div>
+
+            <div class="skills-grid">
+              <button type="button" class="skill-btn blue" id="skill-0">
+                <span class="key-badge">Q</span>
+                <span class="sk-name" id="sk0-name">Ice Dagger</span>
+                <span class="sk-pp" id="sk0-pp">24 / 24 PP</span>
+                <div class="cd-mask" id="cd-sk0"></div>
+              </button>
+              <button type="button" class="skill-btn slate" id="skill-1">
+                <span class="key-badge">E</span>
+                <span class="sk-name" id="sk1-name">Shadow Slash</span>
+                <span class="sk-pp" id="sk1-pp">20 / 20 PP</span>
+                <div class="cd-mask" id="cd-sk1"></div>
+              </button>
+              <button type="button" class="skill-btn teal" id="skill-2">
+                <span class="key-badge">SPACE</span>
+                <span class="sk-name" id="sk2-name">Ruler's Wave</span>
+                <span class="sk-pp" id="sk2-pp">16 / 16 PP</span>
+                <div class="cd-mask" id="cd-sk2"></div>
+              </button>
+              <button type="button" class="skill-btn olive" id="skill-3">
+                <span class="key-badge">F</span>
+                <span class="sk-name" id="sk3-name">Protect</span>
+                <span class="sk-pp" id="sk3-pp">10 / 10 PP</span>
+                <div class="cd-mask" id="cd-sk3"></div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-edge Awakening Diamond Button (tương ứng nút MEGA) -->
+        <button type="button" class="mega-wrap" id="btn-mega" title="Nhấn R khi đầy 100%">
+          <div class="mega-diamond">
+            <div class="mega-fill" id="mega-fill"></div>
+          </div>
+          <span class="mega-label" id="mega-text">ARISE<br /><small>0% [R]</small></span>
+        </button>
+      </div>
 
       <!-- Loading Overlay -->
       <div class="overlay" id="loading-overlay">
-        <div class="panel">
-          <h1>SOLO LEVELING 2D</h1>
+        <div class="modal">
+          <h1>SOLO LEVELING ARENA 3v3</h1>
           <p id="loading-text">Đang tải ảnh nhân vật... 0%</p>
-          <div class="progress-track"><div id="loading-bar" class="progress-fill"></div></div>
+          <div class="load-track"><div class="load-bar" id="loading-bar"></div></div>
         </div>
       </div>
 
-      <!-- Character Select Overlay -->
+      <!-- Team Select Overlay -->
       <div class="overlay hidden" id="select-overlay">
-        <div class="panel select-panel">
-          <h1>CHỌN NHÂN VẬT</h1>
+        <div class="modal select-modal">
+          <h1>CHỌN ĐỘI HÌNH 3v3</h1>
 
-          <div class="mode-row">
-            <button id="mode-ai" class="mode-btn active" type="button">1P vs Máy (AI)</button>
-            <button id="mode-pvp" class="mode-btn" type="button">1P vs 2P (Cùng máy)</button>
-          </div>
-
-          <div class="pick-columns">
-            <div class="pick-col">
-              <h2 class="p1-color">Người chơi 1 (P1)</h2>
-              <div id="p1-grid" class="char-grid"></div>
+          <div class="options-row">
+            <div class="opt-group">
+              <span class="opt-label">Sân đấu:</span>
+              <button type="button" class="opt-btn active" id="theme-ice">Đấu Trường Băng</button>
+              <button type="button" class="opt-btn" id="theme-shadow">Hầm Ngục Tím</button>
             </div>
-            <div class="pick-col">
-              <h2 class="p2-color" id="p2-header">Đối thủ (AI)</h2>
-              <div id="p2-grid" class="char-grid"></div>
+            <div class="opt-group">
+              <span class="opt-label">Độ khó AI:</span>
+              <button type="button" class="opt-btn" id="diff-easy">Dễ</button>
+              <button type="button" class="opt-btn active" id="diff-normal">Vừa</button>
+              <button type="button" class="opt-btn" id="diff-hard">Khó</button>
             </div>
           </div>
 
-          <button id="btn-start" class="start-btn" type="button">BẮT ĐẦU TRẬN ĐẤU</button>
+          <div class="team-columns">
+            <div class="team-col">
+              <h2 class="p1-accent">Đội của bạn (Chọn đúng 3 tướng)</h2>
+              <div class="pick-grid" id="p1-select-grid"></div>
+              <div class="picked-row" id="p1-picked-list"></div>
+            </div>
+            <div class="team-col">
+              <h2 class="p2-accent">Đội đối thủ AI (Chọn đúng 3 tướng)</h2>
+              <div class="pick-grid" id="p2-select-grid"></div>
+              <div class="picked-row" id="p2-picked-list"></div>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn" id="btn-start">VÀO ĐẤU TRƯỜNG</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pause-overlay">
+        <div class="modal small-modal">
+          <h1>TẠM DỪNG</h1>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="btn-resume">TIẾP TỤC</button>
+            <button type="button" class="opt-btn" id="btn-restart-pause">ĐẤU LẠI</button>
+            <button type="button" class="opt-btn" id="btn-menu-pause">ĐỔI ĐỘI HÌNH</button>
+          </div>
         </div>
       </div>
 
       <!-- Result Overlay -->
       <div class="overlay hidden" id="result-overlay">
-        <div class="panel">
+        <div class="modal small-modal">
           <h1 id="result-title">CHIẾN THẮNG!</h1>
           <p id="result-sub"></p>
-          <div class="result-actions">
-            <button id="btn-rematch" class="start-btn" type="button">ĐẤU LẠI</button>
-            <button id="btn-back-select" class="mode-btn" type="button">CHỌN TƯỚNG KHÁC</button>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="btn-rematch">ĐẤU LẠI</button>
+            <button type="button" class="opt-btn" id="btn-back-select">CHỌN LẠI ĐỘI</button>
           </div>
         </div>
       </div>
 
-      <!-- Missing Image Warning (nếu có tên file sai) -->
-      <div id="error-banner" class="error-banner hidden"></div>
-    </main>
-
-    <!-- Controls Legend -->
-    <footer class="controls-bar">
-      <div><strong class="p1-color">P1:</strong> <code>A/D</code> Di chuyển · <code>W</code> Nhảy · <code>S</code> Thủ · <code>Q</code> Lướt · <code>F</code> Thường · <code>G</code> Mạnh · <code>H</code> Chiêu tầm xa/đặc biệt · <code>R</code> Tuyệt kỹ (100% MP)</div>
-      <div><strong class="p2-color">P2:</strong> <code>←/→</code> Di chuyển · <code>↑</code> Nhảy · <code>↓</code> Thủ · <code>/</code> Lướt · <code>J</code> Thường · <code>K</code> Mạnh · <code>L</code> Chiêu tầm xa/đặc biệt · <code>U</code> Tuyệt kỹ (hoặc <code>Numpad 1/2/3/4</code>)</div>
-    </footer>
+      <!-- Missing Image Warning -->
+      <div class="error-banner hidden" id="error-banner"></div>
+    </div>
   </div>
 
   <script src="game.js"></script>
